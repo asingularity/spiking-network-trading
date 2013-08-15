@@ -61,8 +61,8 @@ class CheatingFilteredAlg(Alg):
 	def step(self):
 		super(CheatingFilteredAlg, self).step()
 		
-
-def Run():
+# ************ Main ************
+if __name__ == "__main__":
 	T=20*23400 #15*23400
 	
 	data_source_0 = DataSourceFile(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
@@ -102,6 +102,3 @@ def Run():
 	fig1.savefig(results_folder + '/' + file_name + '.png', dpi=100)
 	commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
 
-# ************ Main ************
-if __name__ == "__main__":
-	Run()
