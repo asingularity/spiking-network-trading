@@ -1,0 +1,102 @@
+# Copyright ME
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+import math
+import commands
+import scipy.io as sio
+import os
+		
+# ************ TradingInterface: Buy/Sell ************
+
+class TradingInterface(object):
+	def __init__(self):
+		pass
+	
+class TradingInterfaceHistorical(TradingInterface):
+	def __init__(self, data_source):
+	# only requires DataSource because this is historical data: must read price from DataSource
+		self.data_source = data_source
+		
+		self.holding = False
+		self.short_sell_now = False
+		
+		self.open_price = 0.0
+		self.open_time = 0
+		
+		self.ratios = []
+		self.ratio_times = []
+		
+	def close(self):
+		if self.holding:
+			self.holding = False
+			self.close_price = self.data_source.get_current_value(self.holding_data_index)
+		
+			if self.short_sell_now:
+				self.ratios.append(self.open_price / self.close_price)
+				self.ratio_times.append(self.data_source.get_current_time())
+			else:
+				self.ratios.append(self.close_price / self.open_price)
+				self.ratio_times.append(self.data_source.get_current_time())
+				
+	def buy(self, data_index):
+		# DELAY- need to incorporate delay for buy/sell into this scheme.
+		
+		# !!! TIME- how does this class know time step? from data source?? !!!
+		#	!!! -- this class should not be responsible for storing ratios and other data. !!!
+		#		(for storing open/close times)
+		
+		# ERROR- needs to try/fail if already holding. Or Default:
+		self.close()
+		self.holding_data_index = data_index
+		
+		self.holding = True
+		self.short_sell_now = False
+		
+		self.open_price = self.data_source.get_current_value(data_index)
+		self.open_time = self.data_source.get_current_time()
+	
+	def short_sell(self, data_index):
+		self.close()
+		self.holding_data_index = data_index
+		
+		self.holding = True
+		self.short_sell_now = True
+		
+		self.open_price = self.data_source.get_current_value(data_index)
+		self.open_time = self.data_source.get_current_time()
+		
+	def get_holding(self):
+	# return true/false
+		return self.holding
+	
+	def get_holding_time(self):
+		if self.holding:
+			return self.data_source.get_current_time() - self.open_time
+		else:	
+			return -1
+			
+	def get_last_trade_ratio(self):
+		return self.ratios[-1]
+
+	def get_all_trade_ratios(self):
+		return self.ratios
+
+# DEFINE SOME PLOTTING FUNCTIONS
+
+
+if __name__ == '__main__':
+	pass
+
+
+
+
+
+
+
+
+
+
+
