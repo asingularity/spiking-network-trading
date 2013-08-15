@@ -83,48 +83,24 @@ def Run():
 	ratio_times = alg_0.trading_interface.ratio_times
 	print 'Mean Ratios: '+str(np.mean(ratios))
 	print 'Prod Ratios: '+str(np.prod(ratios))
+	
+	results_folder = '/Users/ibolyaszuromi/sp/plots/'
+	
+	# if ResultsFolder does not exist, create it
+	if not os.path.exists(results_folder):
+		print 'Creating '+results_folder
+		os.mkdir(results_folder)
 
-	if False:
-		
-		ResultsFolder='/Users/intec/Work/Analyses2/'
-		# if ResultsFolder does not exist, create it
-		if not os.path.exists(ResultsFolder):
-			print 'Creating '+ResultsFolder
-			os.mkdir(ResultsFolder)
-		FileName='Test_'
+	file_name = 'Test_'
 
-		print DataSource0.GetCurrentTime()
+	fig1 = plt.figure(figsize=(14, 8))
 
-		fig1=plt.figure(figsize=(14,8))
-		ax1=fig1.add_subplot(2,1,1) 
-
-		P_t=Alg0.P_t[AlgParams['em_num_delays']*AlgParams['em_delay_length']:-AlgParams['predict_time']]
-		prediction_array=Alg0.prediction_array[AlgParams['em_num_delays']*AlgParams['em_delay_length']:-AlgParams['predict_time']]
-
-		#P_t[np.nonzero(P_t==0.0)]=np.nan #np.mean(P_t[np.nonzero(P_t!=0.0)])
-
-		#prediction_array[np.nonzero(prediction_array==0.0)]=np.nan #np.mean(prediction_array[np.nonzero(prediction_array!=0.0)])
-		#P_t[np.nonzero(P_t==0.0)]=np.nan
-
-		start_i=5000
-		end_i=T
-
-		ax1.plot(P_t[start_i:end_i],'-')
-		ax1.plot(prediction_array[start_i:end_i],'-')
-
-		#ax1.plot(P_t[-10000:-1],'-')
-		#ax1.plot(prediction_array[-10000:-1],'-')
-
-		#ax1.plot(prediction_array+0.2,'-') #+0.2
-		#ax1.set_ylim(-1.3,1.3)
-		#ax1.plot(DataSource0.GetPastValues('filtered',AlgParams['T'],1,order=1))
-		#ax1.axhline(y=0.0,color='r')
-
-		ax1=fig1.add_subplot(2,1,2) 
-		ax1.plot(RatioTimes,np.cumprod(Ratios),'r.-')
-		ax1.axhline(y=1.0)
-		fig1.savefig(ResultsFolder+'/'+FileName+'.png',dpi=100)
-		commands.getstatusoutput('open -a Preview '+ResultsFolder+'/'+FileName+'.png')
+	ax1 = fig1.add_subplot(1, 1, 1) 
+	ax1.plot(ratio_times, np.cumprod(ratios), 'r.-')
+	ax1.axhline(y=1.0)
+	
+	fig1.savefig(results_folder + '/' + file_name + '.png', dpi=100)
+	commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
 
 # ************ Main ************
 if __name__ == "__main__":
