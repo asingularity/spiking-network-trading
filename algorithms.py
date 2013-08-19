@@ -54,6 +54,35 @@ class CheatingAlg(Alg):
 		super(CheatingAlg, self).step()
 
 
+class SimpleAlg(Alg):
+	def __init__(self, data_source, trading_interface, data_index=0):
+
+		self.data_index = data_index
+
+		super(SimpleAlg, self).__init__(data_source, trading_interface)
+
+	def step(self):
+
+		# see what filter applied here would lead to best ratio
+
+		if self.data_source.get_current_time() > 0:
+
+			current_price = self.data_source.get_current_value(self.data_index)
+			future_price = self.data_source.get_future_value(self.data_index, steps_ahead=127)
+
+
+			if self.trading_interface.get_holding() and self.trading_interface.get_holding_time() > 127:
+				self.trading_interface.close()
+
+			if (not self.trading_interface.get_holding()) and future_price / current_price > 1.0 + 0.003:
+				self.trading_interface.buy(self.data_index)
+
+			if (not self.trading_interface.get_holding()) and future_price / current_price < 1.0 - 0.003:
+				self.trading_interface.short_sell(self.data_index)
+
+		super(SimpleAlg, self).step()
+
+
 class CheatingFilteredAlg(Alg):
 	def __init__(self, data_source, trading_interface):
 		super(CheatingFilteredAlg, self).__init__(data_source, trading_interface)

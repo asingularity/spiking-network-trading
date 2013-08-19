@@ -23,16 +23,59 @@ class network(object):
 
 
 class spiking_network(network):
-	def __init__(self, num_units, spectral_radius, weight_offset):
+	def __init__(self, num_units, max_delay, spectral_radius, weight_offset):
+		# define parameters
+		self.num_units = num_units
+		self.max_delay = max_delay
+		self.spectral_radius = spectral_radius
+		self.weight_offset = weight_offset
+		
+		# simulation parameters 
+		self.dt = 1.0
+		self.t = 0
+		
+		# depends on neural model
+		self.num_unit_state_vars = 1
 	
 		# define weight matrix
-	
+		self.W = 2.0 * np.random.random((self.num_units, self.num_units * self.max_delay)) + self.weight_offset
+		
+		# how is spectral radius defined for delayed matrix?
+		# for now, independently set spectral radius of each delay value
+		for delay in range(self.max_delay):
+			print 'delay: '+str(delay)
+			w,v = np.linalg.eig(self.W[:, self.num_units * delay : self.num_units * (delay+1) ])
+			print np.amax(np.abs(w))
+			self.W[:, self.num_units * delay : self.num_units * (delay+1) ] = self.W[:, self.num_units * delay : self.num_units * (delay+1) ] * 1.0/(np.amax(np.abs(w))*(1.0/self.spectral_radius))
+			w,v = np.linalg.eig(self.W[:, self.num_units * delay : self.num_units * (delay+1) ])
+			print np.amax(np.abs(w))
+		
+		# unit input array and state variables
+		self.units_I = np.zeros(self.n_units)
+		self.units_S = np.zeros(self.n_units, self.num_unit_state_vars)
+		
+		# unit delayed activity matrix, and reshaped array (flattened matrix)
+		self.delayed_unit_activity = np.zeros((self.num_units, self.max_delay))
+		# indexing right here??? when we step
+		self.delayed_unit_activity_flat = self.delayed_unit_activity.reshape(self.num_units * self.max_delay) 
+		
 		super(spiking_network, self).__init__()
 		
-	def step(self, input=0.0):
+	def step(self, input_I=0.0):
 		# if input is scalar: assigned to all units
 		# if input is array or list: assigned to individual units
 		
+		# update I from input
+		self.units_I[:] = 0.0
+		self.units_I += input_I
+		
+		# update I from network with delayed connections (need delayed activity matrix and reshaped array!)
+		self.I[:] = self.I[:] + np.sum(np.multiply(self.W, alpha(ms - self.last_active_W)), axis=1)
+		
+		# update neural dynamics (move to separate function!)
+		self.V[:] = self.V[:] + self.I * (1.0/self.IF_C) * self.dt
+		
+		self.t = self.t + self.dt
 		
 		super(spiking_network, self).step()
 
@@ -90,16 +133,24 @@ class spiking_network(network):
 		fig.savefig(filename, dpi=100)
 
 
-class spiking_network_feedback_stochastic(spiking_network):
-#	we define a single stochastic spiking input neuron and back-connect it to the network
+class spiking_network_input_stochastic(spiking_network):
+#	we define a single stochastic spiking neuron and connect it to the network as input
 
-	def __init__(self):
+	def __init__(self, num_units, spectral_radius, weight_offset):
 	
-		super(spiking_network_readout_train_direct, self).__init__()
+		# define delayed connectivity matrix for stochastic neuron to network neurons
+		
+		
+		
+		super(spiking_network_readout_train_direct, self).__init__(num_units, spectral_radius, weight_offset)
 		
 	def step(self):
 		
-		super(spiking_network_readout_train_direct, self).step()
+		# determine if stochastic neuron spiked
+		
+		# calculate input_array using alpha function and delays
+		
+		super(spiking_network_readout_train_direct, self).step(input=input_array)
 	
 
 class spiking_network_readout_feedback_train_direct(spiking_network):

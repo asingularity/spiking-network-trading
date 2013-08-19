@@ -9,7 +9,9 @@ import commands
 import scipy.io as sio
 import os
 
-
+from data_sources import DataSourceFile
+from interfaces import TradingInterfaceHistorical
+from algorithms import CheatingAlg, SimpleAlg
 
 if __name__ == '__main__':
 	T=20*23400 #15*23400
