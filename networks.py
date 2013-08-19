@@ -55,9 +55,8 @@ class spiking_network(network):
 		self.units_S = np.zeros(self.n_units, self.num_unit_state_vars)
 		
 		# unit delayed activity matrix, and reshaped array (flattened matrix)
-		self.delayed_unit_activity = np.zeros((self.num_units, self.max_delay))
-		# indexing right here??? when we step
-		self.delayed_unit_activity_flat = self.delayed_unit_activity.reshape(self.num_units * self.max_delay) 
+		self.delayed_unit_activity = np.zeros((self.max_delay, self.num_units))
+		# can't have reshape of this activity array for now because we have to .roll it, which can't be done in place.
 		
 		super(spiking_network, self).__init__()
 		
@@ -69,11 +68,23 @@ class spiking_network(network):
 		self.units_I[:] = 0.0
 		self.units_I += input_I
 		
+		delayed_unit_activity_flat = self.delayed_unit_activity.reshape((self.num_units * self.max_delay, 1)) 
+		
 		# update I from network with delayed connections (need delayed activity matrix and reshaped array!)
-		self.I[:] = self.I[:] + np.sum(np.multiply(self.W, alpha(ms - self.last_active_W)), axis=1)
+		
+		# what is this following doing?? how do we use alpha function here
+		self.I[:] = self.I[:] + np.sum(np.multiply(self.W, alpha(self.t - self.weights_last_active)), axis=1)
 		
 		# update neural dynamics (move to separate function!)
 		self.V[:] = self.V[:] + self.I * (1.0/self.IF_C) * self.dt
+		new_spike_activity = 
+		self.weights_last_active[:] =  
+		
+		
+		# roll and update activity array (shift rows down 1 and apply new activity to row 0)
+		#A2 = np.roll(A, 1, axis=0)
+		self.delayed_unit_activity = np.roll(self.delayed_unit_activity, 1, axis=0)
+		self.delayed_unit_activity[0, :] = new_spike_activity[:]
 		
 		self.t = self.t + self.dt
 		
