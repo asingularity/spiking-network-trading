@@ -68,23 +68,25 @@ class spiking_network(network):
 		self.units_I[:] = 0.0
 		self.units_I += input_I
 		
-		delayed_unit_activity_flat = self.delayed_unit_activity.reshape((self.num_units * self.max_delay, 1)) 
+		delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_units * self.max_delay, 1)) 
 		
-		# update I from network with delayed connections (need delayed activity matrix and reshaped array!)
-		
-		# what is this following doing?? how do we use alpha function here
-		self.I[:] = self.I[:] + np.sum(np.multiply(self.W, alpha(self.t - self.weights_last_active)), axis=1)
+		# update I from network with delayed connections
+		I += W * alpha(t - delayed_unit_activity_times_flat)
 		
 		# update neural dynamics (move to separate function!)
 		self.V[:] = self.V[:] + self.I * (1.0/self.IF_C) * self.dt
-		new_spike_activity = 
-		self.weights_last_active[:] =  
 		
+		# check if any fired
+		spiked_units = np.nonzero(self.V_temp >= 1.0)[0]
+		self.V[spiked_units] = 0.0
 		
-		# roll and update activity array (shift rows down 1 and apply new activity to row 0)
-		#A2 = np.roll(A, 1, axis=0)
-		self.delayed_unit_activity = np.roll(self.delayed_unit_activity, 1, axis=0)
-		self.delayed_unit_activity[0, :] = new_spike_activity[:]
+		self.delayed_unit_activity_spikes = np.roll(self.delayed_unit_activity, 1, axis=0)
+		self.delayed_unit_activity_spikes[0, spiked_units] = 1
+				
+		# delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
+		# this works, because postsynatic arrival time is what matters- after delay
+		
+		self.delayed_unit_activity_times[np.nonzero(self.delayed_unit_activity_spikes)] = self.t
 		
 		self.t = self.t + self.dt
 		
