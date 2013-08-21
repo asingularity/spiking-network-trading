@@ -55,8 +55,9 @@ class spiking_network(network):
 		self.units_S = np.zeros(self.n_units, self.num_unit_state_vars)
 		
 		# unit delayed activity matrix, and reshaped array (flattened matrix)
-		self.delayed_unit_activity = np.zeros((self.max_delay, self.num_units))
 		# can't have reshape of this activity array for now because we have to .roll it, which can't be done in place.
+		self.delayed_unit_activity_times = np.zeros((self.max_delay, self.num_units))
+		self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_units))
 		
 		super(spiking_network, self).__init__()
 		
@@ -71,10 +72,10 @@ class spiking_network(network):
 		delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_units * self.max_delay, 1)) 
 		
 		# update I from network with delayed connections
-		I += W * alpha(t - delayed_unit_activity_times_flat)
+		self.units_I += self.W * alpha(t - delayed_unit_activity_times_flat)
 		
 		# update neural dynamics (move to separate function!)
-		self.V[:] = self.V[:] + self.I * (1.0/self.IF_C) * self.dt
+		self.units_S[:, 0] = self.units_S[:, 0] + self.units_I * (1.0/self.IF_C) * self.dt
 		
 		# check if any fired
 		spiked_units = np.nonzero(self.V_temp >= 1.0)[0]
