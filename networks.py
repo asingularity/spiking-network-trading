@@ -237,8 +237,8 @@ if __name__ == '__main__':
 	# test spiking_network with random input, measure criticality
 	
 	print 'initializing network...'
-	net = spiking_network_input_stochastic(input_firing_rate_hz=40, input_weight_scale=0.5, 
-		input_weight_offset=-0.0, input_max_delay=5, num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0)
+	net = spiking_network_input_stochastic(input_firing_rate_hz=80, input_weight_scale=0.5, 
+		input_weight_offset=-0.35, input_max_delay=10, num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0)
 	
 	print 'starting simulation...'
 	for k in range(0, 1000):
