@@ -53,46 +53,50 @@ class CheatingAlg(Alg):
 		
 		super(CheatingAlg, self).step()
 
+# ************ Network Algorithm ************
 
-class SimpleAlg(Alg):
+class NetAlgLearnStochastic(Alg):
 	def __init__(self, data_source, trading_interface, data_index=0):
-
+		
 		self.data_index = data_index
-
-		super(SimpleAlg, self).__init__(data_source, trading_interface)
-
-	def step(self):
-
-		# see what filter applied here would lead to best ratio
-
-		if self.data_source.get_current_time() > 0:
-
-			current_price = self.data_source.get_current_value(self.data_index)
-			future_price = self.data_source.get_future_value(self.data_index, steps_ahead=127)
-
-
-			if self.trading_interface.get_holding() and self.trading_interface.get_holding_time() > 127:
-				self.trading_interface.close()
-
-			if (not self.trading_interface.get_holding()) and future_price / current_price > 1.0 + 0.003:
-				self.trading_interface.buy(self.data_index)
-
-			if (not self.trading_interface.get_holding()) and future_price / current_price < 1.0 - 0.003:
-				self.trading_interface.short_sell(self.data_index)
-
-		super(SimpleAlg, self).step()
-
-
-class CheatingFilteredAlg(Alg):
-	def __init__(self, data_source, trading_interface):
-		super(CheatingFilteredAlg, self).__init__(data_source, trading_interface)
+		
+		# initialize network
+		
+		super(NetAlgLearnStochastic, self).__init__(data_source, trading_interface)
 		
 	def step(self):
-		super(CheatingFilteredAlg, self).step()
+		
+		# get delayed input to network from self.data_source
+		
+		# step network with delayed input
+		
+		# get current output (spike or no spike)
+		
+		# do learning in past - requires stored spikes for length of prediction
+		
+		# do trading based on current output, if there was spike, or if it is time to close position.
+		
+		if self.data_source.get_current_time() > 0:
+			
+			current_price = self.data_source.get_current_value(self.data_index)
+			future_price = self.data_source.get_future_value(self.data_index, steps_ahead=127)
+				
+				
+			if self.trading_interface.get_holding() and self.trading_interface.get_holding_time() > 127:
+				self.trading_interface.close()
+				
+			if (not self.trading_interface.get_holding()) and future_price / current_price > 1.0 + 0.003:
+				self.trading_interface.buy(self.data_index)
+				
+			if (not self.trading_interface.get_holding()) and future_price / current_price < 1.0 - 0.003:
+				self.trading_interface.short_sell(self.data_index)
+		
+		super(NetAlgLearnStochastic, self).step()
+
 		
 # ************ Main ************
 if __name__ == "__main__":
-	T=20*23400 #15*23400
+	T = 20 * 23400 #15*23400
 	
 	data_source_0 = DataSourceFile(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
 		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
