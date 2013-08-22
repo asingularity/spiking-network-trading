@@ -68,6 +68,9 @@ class spiking_network(network):
 		self.store_spike_times = []
 		self.store_spike_units = []
 		
+		self.cluster_counts = []
+		self.curr_cluster_count = 0
+		
 		super(spiking_network, self).__init__()
 		
 	def step(self, input_I=0.0):
@@ -100,6 +103,8 @@ class spiking_network(network):
 		self.delayed_unit_activity_spikes[0, spiked_units] = 1
 		
 		
+		self.curr_cluster_count += len(spiked_units)
+		
 		if len(spiked_units) > 0:
 			spike_neurons_step = spiked_units
 			spike_times_step = np.ones(len(spiked_units))*self.t
@@ -107,7 +112,9 @@ class spiking_network(network):
 			if self.t > self.record_spikes_begin:
 				self.store_spike_units.extend(spike_neurons_step)
 				self.store_spike_times.extend(spike_times_step)
-		
+		else:
+			self.cluster_counts.append(self.curr_cluster_count)
+			self.curr_cluster_count = 0
 				
 		# delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
 		# this works, because postsynatic arrival time is what matters- after delay
@@ -146,7 +153,7 @@ class spiking_network(network):
 
 		ax.set_xlim([1e-2, 1e2])
 
-		filename = folder + '/clusters_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
+		filename = folder + '/clusters_' + prefix + '.png'
 		fig.savefig(filename, dpi=100)
 
 
@@ -227,6 +234,8 @@ class spiking_network_readout_feedback_train_explore(spiking_network):
 
 
 if __name__ == '__main__':
+	# test spiking_network with random input, measure criticality
+	
 	print 'initializing network...'
 	net = spiking_network_input_stochastic(input_firing_rate_hz=40, input_weight_scale=0.5, 
 		input_weight_offset=-0.0, input_max_delay=5, num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0)
@@ -234,8 +243,7 @@ if __name__ == '__main__':
 	print 'starting simulation...'
 	for k in range(0, 1000):
 		net.step()
-		
-		
+	
 	fig = plt.figure(figsize=(20, 10))
 	ax = fig.add_subplot(1, 1, 1)
 	
@@ -243,9 +251,7 @@ if __name__ == '__main__':
 	folder = '/Users/'+computer_name+'/sp/plots'
 	
 	net.print_spike_raster(folder, fig, ax, prefix='')
-				
-	# test spiking_network with random input, measure criticality
-	#	spiking_network_feedback_stochastic
+	net.print_avalanche_plot(folder, fig, ax, prefix='')
 	
 	
 	
