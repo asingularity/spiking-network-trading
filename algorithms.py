@@ -31,7 +31,7 @@ class CheatingAlg(Alg):
 	def __init__(self, data_source, trading_interface, data_index=0):
 		
 		self.data_index = data_index
-
+	
 		super(CheatingAlg, self).__init__(data_source, trading_interface)
 		
 	def step(self):
@@ -41,7 +41,6 @@ class CheatingAlg(Alg):
 			current_price = self.data_source.get_current_value(self.data_index)
 			future_price = self.data_source.get_future_value(self.data_index, steps_ahead=127)
 				
-				
 			if self.trading_interface.get_holding() and self.trading_interface.get_holding_time() > 127:
 				self.trading_interface.close()
 				
@@ -50,7 +49,7 @@ class CheatingAlg(Alg):
 				
 			if (not self.trading_interface.get_holding()) and future_price / current_price < 1.0 - 0.003:
 				self.trading_interface.short_sell(self.data_index)
-		
+			
 		super(CheatingAlg, self).step()
 
 # ************ Network Algorithm ************
@@ -66,16 +65,36 @@ class NetAlgLearnStochastic(Alg):
 		
 	def step(self):
 		
-		# get delayed input to network from self.data_source
+		self.net.step()
 		
-		# step network with delayed input
+		# get current output (+ spike, - spike, or no spike)
+		# spike is -1, 1, or 0
+		spike = self.net.last_step_spike()
 		
-		# get current output (spike or no spike)
-		
-		# do learning in past - requires stored spikes for length of prediction
-		
-		# do trading based on current output, if there was spike, or if it is time to close position.
-		
+		if self.data_source.get_current_time() > 0:
+			if spike == 1:
+				if net.previous_spike() == 1:
+					pass
+				else:
+					self.trading_interface.close()
+					self.trading_interface.buy(self.data_index)
+			
+					# learn with price now, price at time of previous spike
+					# assume network kept a record of input to last spike
+					self.net.learn_previous_spike()
+			if spike == -1:
+				if net.previous_spike() == -1:
+					pass
+				else:
+					self.trading_interface.close()
+					self.trading_interface.short_sell(self.data_index)
+			
+					# learn with price now, price at time of previous spike
+					# assume network kept a record of input to last spike
+					self.net.learn_previous_spike()
+			else:
+				pass
+			
 		if self.data_source.get_current_time() > 0:
 			
 			current_price = self.data_source.get_current_value(self.data_index)
