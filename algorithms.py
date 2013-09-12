@@ -11,7 +11,7 @@ import os
 
 from data_sources import DataSourceFile
 from interfaces import TradingInterfaceHistorical
-#from spiking_net import network
+from networks import spiking_network_readout_feedback_train_direct
 
 
 # ************ Algorithm Base Class ************
@@ -52,7 +52,7 @@ class CheatingAlg(Alg):
 			
 		super(CheatingAlg, self).step()
 
-# ************ Network Algorithm ************
+# ************ Network Algorithm - Stochastic ************
 
 class NetAlgLearnStochastic(Alg):
 	def __init__(self, data_source, trading_interface, data_index=0):
@@ -73,17 +73,22 @@ class NetAlgLearnStochastic(Alg):
 		
 		if self.data_source.get_current_time() > 0:
 			if spike == 1:
-				if net.previous_spike() == 1:
+				if self.net.previous_spike() == 1:
 					pass
 				else:
 					self.trading_interface.close()
 					self.trading_interface.buy(self.data_index)
-			
-					# learn with price now, price at time of previous spike
-					# assume network kept a record of input to last spike
-					self.net.learn_previous_spike()
+				
+					if self.net.previous_spike == -1:
+						# learn with price now, price at time of previous spike
+						# assume network kept a record of input to last spike
+					
+						price_now = self.data_source.get_current_value(self.data_index)
+						price_previous = self.data_source.get_past_values(self.data_index, steps=1, step_size=self.net.previous_spike_time(), order=-1)
+						
+						self.net.learn_previous_spike(price_now, price_previous)
 			if spike == -1:
-				if net.previous_spike() == -1:
+				if self.net.previous_spike() == -1:
 					pass
 				else:
 					self.trading_interface.close()
@@ -91,26 +96,87 @@ class NetAlgLearnStochastic(Alg):
 			
 					# learn with price now, price at time of previous spike
 					# assume network kept a record of input to last spike
-					self.net.learn_previous_spike()
+					
+					if self.net.previous_spike == 1:
+						# learn with price now, price at time of previous spike
+						# assume network kept a record of input to last spike
+					
+						price_now = self.data_source.get_current_value(self.data_index)
+						price_previous = self.data_source.get_past_values(self.data_index, steps=1, step_size=self.net.previous_spike_time(), order=-1)
+						
+						self.net.learn_previous_spike(price_now, price_previous)
 			else:
 				pass
-			
-		if self.data_source.get_current_time() > 0:
-			
-			current_price = self.data_source.get_current_value(self.data_index)
-			future_price = self.data_source.get_future_value(self.data_index, steps_ahead=127)
-				
-				
-			if self.trading_interface.get_holding() and self.trading_interface.get_holding_time() > 127:
-				self.trading_interface.close()
-				
-			if (not self.trading_interface.get_holding()) and future_price / current_price > 1.0 + 0.003:
-				self.trading_interface.buy(self.data_index)
-				
-			if (not self.trading_interface.get_holding()) and future_price / current_price < 1.0 - 0.003:
-				self.trading_interface.short_sell(self.data_index)
 		
 		super(NetAlgLearnStochastic, self).step()
+
+
+
+# ************ Network Algorithm - Learn Prediction Directly ************
+
+class NetAlgLearnPredict(Alg):
+	def __init__(self, data_source, trading_interface, data_index=0):
+		# which stock to trade
+		self.data_index = data_index
+		
+		# prediction time in seconds
+		self.t_p = 128
+		
+		# initialize network
+		self.net = spiking_network_readout_feedback_train_direct(input_firing_rate_hz=80, input_weight_scale=0.5, 
+			input_weight_offset=-0.35, input_max_delay=10, num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0)
+		
+		super(NetAlgLearnPredict, self).__init__(data_source, trading_interface)
+
+	def step(self):
+		
+		self.net.step()
+
+		# get current output (spike or no spike)
+		spike = self.net.last_step_spike()
+
+		# if there was a spike, buy or sell
+		# NEED TO ADD: and there was a previous spike that was learned (self.previous_spike_was_buy is meaningful)
+		if self.data_source.get_current_time() > 0 and spike:
+			
+			# this is previous desired spike (last desired spike that was learned)
+			# true if it was a "buy" spike, false if it was a "sell" spike
+			
+			if self.previous_desired_spike_was_buy:
+				self.trading_interface.close()
+				self.trading_interface.short_sell(self.data_index)
+			else:
+				self.trading_interface.close()
+				self.trading_interface.buy(self.data_index)
+
+		# learn for (t - t_p)
+		# learn either if there was a desired spike at (t - t_p), or an actual spike at (t - t_p)	
+		
+		# algorithm determines here if current step corresponds to a desired spike time
+		# desired spike: based on a function of input data calculated here, in the algorithm		
+		if desired_spike_t_minus_predict:
+			# learn with price now, price at time of previous spike
+			# assume network kept a record of input to last spike
+			
+			price_now = self.data_source.get_current_value(self.data_index)
+			price_previous = self.data_source.get_past_values(self.data_index, steps=1, step_size=self.net.previous_spike_time(), order=-1)
+			
+			# learn positive (exponential STDP)
+			self.net.learn_desired_spike(price_now, price_previous)
+		
+		# actual spike depends on network
+		#actual_spike_t_minus_predict:
+		if self.net.output_spike_in_past(self.t_p):
+			# learn with price now, price at time of previous spike
+			# assume network kept a record of input to last spike
+
+			price_now = self.data_source.get_current_value(self.data_index)
+			price_previous = self.data_source.get_past_values(self.data_index, steps=1, step_size=self.net.previous_spike_time(), order=-1)
+
+			# learn negative (exponential STDP)
+			self.net.learn_actual_spike(price_now, price_previous)
+					
+		super(NetAlgLearnPredict, self).step()
 
 		
 # ************ Main ************
