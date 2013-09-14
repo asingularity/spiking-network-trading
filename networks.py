@@ -256,7 +256,15 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 
 		#input_I = 0.0
 		super(spiking_network_readout_feedback_train_direct, self).step(input_I=input_I)
-
+	
+	
+	# TODO: implement these functions
+	# output_spike(steps_back=0)
+	# learn_desired_spike(steps_back=self.t_p)
+	# learn_actual_spike(steps_back=self.t_p)
+	
+	# the learning functions call the same exponential STDP function but one with negative
+	
 
 class spiking_network_readout_feedback_train_explore(spiking_network):
 	def __init__(self):
