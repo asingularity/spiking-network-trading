@@ -9,14 +9,14 @@ import commands
 import scipy.io as sio
 import os
 
-from data_sources import DataSourceFile
-from interfaces import TradingInterfaceHistorical
+from data_sources import data_source_file
+from interfaces import trading_interface_historical
 from networks import spiking_network_readout_feedback_train_direct
+from encoders import derivative_encoder
 
+# ************ algorithm Base Class ************
 
-# ************ Algorithm Base Class ************
-
-class Alg(object):
+class alg(object):
 	def __init__(self, data_source, trading_interface, alg_params=None):
 		self.data_source = data_source
 		self.trading_interface = trading_interface
@@ -25,14 +25,14 @@ class Alg(object):
 	def step(self):
 		self.data_source.step()
 
-# ************ Simple Testing Algorithm ************
+# ************ Simple Testing algorithm ************
 
-class CheatingAlg(Alg):
+class cheating_alg(alg):
 	def __init__(self, data_source, trading_interface, data_index=0):
 		
 		self.data_index = data_index
 	
-		super(CheatingAlg, self).__init__(data_source, trading_interface)
+		super(cheating_alg, self).__init__(data_source, trading_interface)
 		
 	def step(self):
 		
@@ -50,13 +50,13 @@ class CheatingAlg(Alg):
 			if (not self.trading_interface.get_holding()) and future_price / current_price < 1.0 - 0.003:
 				self.trading_interface.short_sell(self.data_index)
 			
-		super(CheatingAlg, self).step()
+		super(cheating_alg, self).step()
 
 
 
-# ************ Network Algorithm - Learn Prediction Directly ************
+# ************ Network algorithm - Learn Prediction Directly ************
 
-class NetAlgLearnPredict(Alg):
+class net_alg_learn_predict(alg):
 	def __init__(self, data_source, trading_interface, data_index=0):
 		# which stock to trade
 		self.data_index = data_index
@@ -65,38 +65,35 @@ class NetAlgLearnPredict(Alg):
 		self.t_p = 128
 		
 		# initialize network
-		self.net = spiking_network_readout_feedback_train_direct(input_weight_scale=0.5, 
-			input_weight_offset=-0.35, input_max_delay=10, num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0)
+		self.net = spiking_network_readout_feedback_train_direct(num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0,
+			feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10, 
+			readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1
+			)
 		
-		super(NetAlgLearnPredict, self).__init__(data_source, trading_interface)
-
-	def _step_data_to_spike_train(self):
-		# TODO: implement spike train function in to_do.txt as a function, use it here
+		# initialize data -> spike train encoder
+		# TODO: finish and test this class
+		self.encoder = derivative_encoder(bandwidth=1.0/1024.0, pulse_rate=1.0/512.0, max_deriv=0.0002)
 		
-		# both of these variables must be set:
-		self.data_spike_now = False
-		self.previous_desired_spike_was_buy = False
-
+		super(net_alg_learn_predict, self).__init__(data_source, trading_interface)
+	
 	def step(self):
 		# step network (includes output/feedback neuron)
+		# TODO: should this happen before/after interface/data is stepped?
 		self.net.step()
 
 		# updates data -> spike train function based on latest data (corresponds to t - t_p in network)
 		# 	assigns variable self.data_spike_now to True or False
 		#	also responsible for setting self.previous_desired_spike_was_buy
-		self._step_data_to_spike_train()
-
+		[self.data_spike_now, self.previous_desired_spike_was_buy] = self.encoder.step(data=self.data_source.get_current_value(self.data_index))
+		
 		# get current network output (spike or no spike)
 		spike = self.net.output_spike(steps_back=0)
 
 		# if there was a spike, buy or sell
-		# TODO: and there was a previous spike that was learned (self.previous_spike_was_buy is meaningful)
-		if self.data_source.get_current_time() > 0 and spike:
-			
-			# this is previous desired spike (last desired spike that was learned)
+		# TODO: implement this function in encoder (self.previous_spike_was_buy is meaningful)
+		if self.encoder.prev_spike_buy_is_valid() and spike:
 			# true if it was a "buy" spike, false if it was a "sell" spike
 			
-			# TODO: at the beginning this is undefined
 			if self.previous_desired_spike_was_buy:
 				self.trading_interface.close()
 				self.trading_interface.short_sell(self.data_index)
@@ -109,7 +106,7 @@ class NetAlgLearnPredict(Alg):
 		# can't learn sooner spikes because spike train derived from data only goes up to (t - t_p) in network's timescale
 		
 		# algorithm determines here if current step corresponds to a desired spike time
-		# desired spike: based on a function of input data calculated here, in the algorithm		
+		# desired spike: based on a function of input data calculated in encoder		
 		
 		# self.data_spike_now is true if there was a spike, false otherwise
 		desired_spike_t_minus_predict = self.data_spike_now
@@ -126,19 +123,19 @@ class NetAlgLearnPredict(Alg):
 			# learn negative (exponential STDP)
 			self.net.learn_actual_spike(steps_back=self.t_p)
 					
-		super(NetAlgLearnPredict, self).step()
+		super(net_alg_learn_predict, self).step()
 
 		
 # ************ Main ************
 if __name__ == "__main__":
 	T = 20 * 23400 #15*23400
 	
-	data_source_0 = DataSourceFile(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
+	data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
 		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
 	
-	trading_interface_0 = TradingInterfaceHistorical(data_source_0)
+	trading_interface_0 = trading_interface_historical(data_source_0)
 	
-	alg_0 = NetAlgLearningPredict(data_source_0, trading_interface_0)
+	alg_0 = net_alg_learn_predict(data_source_0, trading_interface_0)
 	
 	for t in range(0,T):
 		alg_0.step()

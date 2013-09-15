@@ -12,19 +12,19 @@ from scipy.signal import chirp
 
 # ************ Data Sources ************
 
-class DataSource(object):
+class data_source(object):
 	def __init__(self):		
 		pass
 
-class DataSourceRealTimeMySql(DataSource):
+class data_source_real_time_mysql(data_source):
 	def __init__(self):
 		pass
 
-class DataSourceHistoricalMySql(DataSource):
+class data_source_historical_mysql(data_source):
 	def __init__(self):
 		pass
 
-class DataSourceFile(DataSource):
+class data_source_file(data_source):
 	def __init__(self, data_file_list, skip_steps=0):
 		
 		self.all_data = None
@@ -100,15 +100,15 @@ if __name__ == '__main__':
 	
 	
 	# has inconsistent length of data:
-	#data_source_1 = DataSourceFile(['ABT_21_days', 'BMY_21_days', 'ESRX_21_days', 'GILD_21_days', 'HCA_21_days', 'HLF_21_days', 'HOLX_21_days',
+	#data_source_1 = data_source_file(['ABT_21_days', 'BMY_21_days', 'ESRX_21_days', 'GILD_21_days', 'HCA_21_days', 'HLF_21_days', 'HOLX_21_days',
 	#	'HUM_21_days', 'JNJ_21_days', 'KERX_21_days', 'MDT_21_days', 'MRK_21_days', 'PFE_21_days', 'STJ_21_days', 'TMO_21_days', 'UNH_21_days'])		
 			
 	# KERX and GILD have weird data:
-	#data_source_1 = DataSourceFile(['ABT_21_days', 'ESRX_21_days', 'GILD_21_days', 'HLF_21_days', 'HOLX_21_days',
+	#data_source_1 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'GILD_21_days', 'HLF_21_days', 'HOLX_21_days',
 	#	'JNJ_21_days', 'KERX_21_days', 'MRK_21_days', 'PFE_21_days'])		
 	
 	# consistent data
-	data_source_1 = DataSourceFile(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
+	data_source_1 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
 		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'])		
 	
 	#data_source_1.plot_all_data(folder='/Users/ibolyaszuromi/sp/plots/', start_time=0, end_time=-1)

@@ -9,13 +9,13 @@ import commands
 import scipy.io as sio
 import os
 		
-# ************ TradingInterface: Buy/Sell ************
+# ************ trading_interface: Buy/Sell ************
 
-class TradingInterface(object):
+class trading_interface(object):
 	def __init__(self):
 		pass
 	
-class TradingInterfaceHistorical(TradingInterface):
+class trading_interface_historical(trading_interface):
 	def __init__(self, data_source):
 	# only requires DataSource because this is historical data: must read price from DataSource
 		self.data_source = data_source
