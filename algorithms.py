@@ -64,10 +64,11 @@ class net_alg_learn_predict(alg):
 		# prediction time in seconds
 		self.t_p = 128
 		
-		# initialize network
-		self.net = spiking_network_readout_feedback_train_direct(num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0,
-			feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10, 
-			readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1
+		# initialize network		
+		self.net = spiking_network_readout_feedback_train_direct(
+			feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
+			readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
+			num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
 			)
 		
 		# initialize data -> spike train encoder

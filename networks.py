@@ -217,13 +217,21 @@ class spiking_network_input_stochastic(spiking_network):
 class spiking_network_readout_feedback_train_direct(spiking_network):
 	
 	# TODO:
-	# update class for:
-	#self.net = spiking_network_readout_feedback_train_direct(num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0,
-	#	feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10, 
-	#	readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1
-	#	)
 	
-	def __init__(self, input_weight_scale, input_weight_offset, input_max_delay, num_units, **kwargs):
+	# spiking network:
+	# def __init__(self, num_units, max_delay, spectral_radius, weight_offset=-1.0):
+
+	# how we will call now:
+	# self.net = spiking_network_readout_feedback_train_direct(
+	#	feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
+	#	readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
+	#	num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
+	# 	)
+	
+	# define now:
+	def __init__(self, feedback_input_weight_scale, feedback_input_weight_offset, feedback_input_max_delay, 
+		readout_init_weight_scale, readout_init_weight_offset, readout_max_delay, readout_learning_rate,
+		num_units, **kwargs):
 
 		self.input_W = input_weight_scale * ( np.random.random((num_units, 1 * input_max_delay)) + input_weight_offset )
 

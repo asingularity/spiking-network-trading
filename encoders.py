@@ -29,6 +29,11 @@ import numpy as np
 # g3 = g1 * (bStar / b) = 0.4491
 # delta = g1 * deltaStar = 0.5613
 
+# TODO
+#	guarantee minimum inter-spike distance here? need manual discarding of too soon spikes.
+#	do we need to worry? we unlearn all real spikes anyways? but we still need to know what desired spike was?
+#		no... problem is we need to know what current spike is for current real-time action
+
 class derivative_encoder(object):
 	def __init__(self):
 		#specify: bandwidth (BW), pulse rate (fp), uindMax (max derivative)
