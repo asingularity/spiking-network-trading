@@ -268,6 +268,15 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	# learn_desired_spike(steps_back=self.t_p)
 	# learn_actual_spike(steps_back=self.t_p)
 	
+	def output_spike(steps_back=0):
+		return False
+	
+	def learn_desired_spike(steps_back=10):
+		pass
+	
+	def learn_actual_spike(steps_back=10):
+		pass
+	
 	# the learning functions call the same exponential STDP function but one with negative
 	
 

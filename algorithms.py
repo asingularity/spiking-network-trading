@@ -119,7 +119,7 @@ class net_alg_learn_predict(alg):
 			self.net.learn_desired_spike(steps_back=self.t_p)
 		
 		# actual spike depends on network
-		if self.output_spike(steps_back=self.t_p)
+		if self.output_spike(steps_back=self.t_p):
 			# learn negative (exponential STDP)
 			self.net.learn_actual_spike(steps_back=self.t_p)
 					
@@ -135,7 +135,7 @@ if __name__ == "__main__":
 	
 	trading_interface_0 = trading_interface_historical(data_source_0)
 	
-	alg_0 = net_alg_learn_predict(data_source_0, trading_interface_0)
+	alg_0 = cheating_alg(data_source_0, trading_interface_0)
 	
 	for t in range(0,T):
 		alg_0.step()
