@@ -82,6 +82,7 @@ class spiking_network(network):
 		self.units_I += input_I
 		
 		delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_units * self.max_delay, 1)) 
+		self.delayed_unit_activity_times_flat = delayed_unit_activity_times_flat
 		
 		# update I from network with delayed connections
 		self.units_I += np.dot(self.W, alpha(self.t - delayed_unit_activity_times_flat))
@@ -215,48 +216,51 @@ class spiking_network_input_stochastic(spiking_network):
 	
 
 class spiking_network_readout_feedback_train_direct(spiking_network):
-	
-	# TODO:
-	
-	# spiking network:
-	# def __init__(self, num_units, max_delay, spectral_radius, weight_offset=-1.0):
-
-	# how we will call now:
-	# self.net = spiking_network_readout_feedback_train_direct(
-	#	feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
-	#	readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
-	#	num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
-	# 	)
-	
-	# define now:
-	def __init__(self, feedback_input_weight_scale, feedback_input_weight_offset, feedback_input_max_delay, 
+	def __init__(self, readout_spike_history_steps, feedback_input_weight_scale, feedback_input_weight_offset, feedback_input_max_delay, 
 		readout_init_weight_scale, readout_init_weight_offset, readout_max_delay, readout_learning_rate,
 		num_units, **kwargs):
+		
+		self.readout_spike_history_steps = readout_spike_history_steps
+		self.readout_spike_history=np.zeros(readout_spike_history_steps)
+		
+		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_units, 1 * feedback_input_max_delay)) + feedback_input_weight_offset )
+		self.delayed_input_activity_times = -1000 * np.ones((feedback_input_max_delay, 1))
+		self.delayed_input_activity_spikes = np.zeros((feedback_input_max_delay, 1))
 
-		self.input_W = input_weight_scale * ( np.random.random((num_units, 1 * input_max_delay)) + input_weight_offset )
-
-		self.delayed_input_activity_times = -1000 * np.ones((input_max_delay, 1))
-		self.delayed_input_activity_spikes = np.zeros((input_max_delay, 1))
-
-
+		self.readout_W = readout_init_weight_scale * ( np.random.random((1, num_units * readout_max_delay)) + readout_init_weight_offset )
+		
+		# readout unit state variable:
+		self.readout_S = 0.0
+		
+		# TODO
+		#	how are we storing unit, presynaptic input activity for learning?
+		#	unit: use readout_spike_history_steps
+		
 		super(spiking_network_readout_feedback_train_direct, self).__init__(num_units, **kwargs)
 
 	def step(self):
-
-		# determine if stochastic neuron spiked
-		spike_prob = self.input_firing_rate_hz / 1000.0
-
-		input_spiked = False
-		if random.random() < spike_prob:
-			input_spiked = True
+		
+		# input to readout neuron
+		input_I_to_readout = np.dot(self.readout_W, alpha(self.t - self.delayed_unit_activity_times_flat))
+		
+		# update readout neuron
+		temp = input_I_to_readout * (1.0/self.IF_C) * self.dt
+		self.readout_S = self.readout_S + temp
+		V = self.readout_S
+		input_spiked = (V >= 1.0)
+		
+		self.readout_spike_history = np.roll(self.readout_spike_history, 1)
+		self.readout_spike_history[0] = int(input_spiked)
+		
+		# determine if readout neuron spiked
+		if input_spiked:
+			self.readout_S = 0.0
 			print self.t
-
-		# calculate input_array using alpha function and delays
-
+			
 		delayed_input_activity_times_flat = self.delayed_input_activity_times
 
 		# update I from network with delayed connections
-		input_I = np.dot(self.input_W, alpha(self.t - delayed_input_activity_times_flat))
+		input_I = np.dot(self.feedback_input_W, alpha(self.t - delayed_input_activity_times_flat))
 
 		self.delayed_input_activity_spikes = np.roll(self.delayed_input_activity_spikes, 1, axis=0)
 
@@ -277,7 +281,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	# learn_actual_spike(steps_back=self.t_p)
 	
 	def output_spike(steps_back=0):
-		return False
+		return bool(self.readout_spike_history[steps_back])
 	
 	def learn_desired_spike(steps_back=10):
 		pass
