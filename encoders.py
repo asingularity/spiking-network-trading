@@ -35,23 +35,25 @@ import numpy as np
 #		no... problem is we need to know what current spike is for current real-time action
 
 class derivative_encoder(object):
-	def __init__(self):
+	def __init__(self, bandwidth=1.0/1024.0, pulse_rate=1.0/512.0, max_deriv=0.0002):
 		#specify: bandwidth (BW), pulse rate (fp), uindMax (max derivative)
-		pass
+		BW = bandwidth
+		fp = pulse_rate
+		uindMax = max_deriv
 		
 		# BW = 0.1 Hz
 		# fp = 0.2 Hz
 		# uindMax = |uin(t) / dt| max < 0.2245 V/sec
+		
+		b = 1.0
+		g1 = 1.0
+		
+		m = (1-BW/fp) # = 0.5
+		bStar=uindMax/m # = 0.4491
+		deltaStar = bStar/(4*fp) #= 0.5613
 		# 
-		# b = 1
-		# g1 = 1
-		# 
-		# m = (1-BW/fp) = 0.5
-		# bStar=uindMax/m = 0.4491
-		# deltaStar = bStar/(4*fp) = 0.5613
-		# 
-		# g3 = g1 * (bStar / b) = 0.4491
-		# delta = g1 * deltaStar = 0.5613
+		g3 = g1 * (bStar / b) # = 0.4491
+		delta = g1 * deltaStar # = 0.5613
 		
 	def step(self, data):
 		
@@ -76,6 +78,16 @@ class derivative_encoder(object):
 		# 	out=z_updated
 		# 
 		# 
+		
+		# x_updated = (1-dt*gf1)*x_current-dt*g3*z_current
+		# y_updated = x_updated+g1*in
+		# x_pred=(1-1.5*dt*gf1)*x_current-1.5*dt*g3*z_current
+		# y_pred=x_pred+g1*in
+		# z_updated=z_current
+		# z_updated(y_pred>=delta)=b
+		# z_updated(y_pred<=-delta)=-b
+		# out=z_updated
+		
 		
 		spike = True
 		spike_is_buy = True
