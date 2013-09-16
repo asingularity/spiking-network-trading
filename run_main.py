@@ -9,49 +9,33 @@ import commands
 import scipy.io as sio
 import os
 
-from data_sources import DataSourceFile
-from interfaces import TradingInterfaceHistorical
-from algorithms import CheatingAlg, SimpleAlg
+from data_sources import data_source_file
+from interfaces import trading_interface_historical
+from networks import spiking_network_readout_feedback_train_direct
+from encoders import derivative_encoder
 
 if __name__ == '__main__':
-	T=20*23400 #15*23400
+	print 'initializing network...'
 	
-	data_source_0 = DataSourceFile(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
-		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
+	t_p = 128
+	net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=t_p*2,
+		feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
+		readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
+		num_units=100, max_delay=10, spectral_radius=0.5, weight_offset=-1.0
+		)
 	
-	trading_interface_0 = TradingInterfaceHistorical(data_source_0)
+	print 'starting simulation...'
+	for k in range(0, 1000):
+		net.step()
 	
-	alg_0 = CheatingAlg(data_source_0, trading_interface_0)
+	fig = plt.figure(figsize=(20, 10))
+	ax = fig.add_subplot(1, 1, 1)
 	
-	for t in range(0,T):
-		alg_0.step()
-
-	alg_0.trading_interface.close()
-
-	# ***** post-analysis *****
-
-	ratios = alg_0.trading_interface.ratios
-	ratio_times = alg_0.trading_interface.ratio_times
-	print 'Mean Ratios: '+str(np.mean(ratios))
-	print 'Prod Ratios: '+str(np.prod(ratios))
+	computer_name = 'ibolyaszuromi'
+	folder = '/Users/'+computer_name+'/sp/plots'
 	
-	results_folder = '/Users/ibolyaszuromi/sp/plots/'
-	
-	# if ResultsFolder does not exist, create it
-	if not os.path.exists(results_folder):
-		print 'Creating '+results_folder
-		os.mkdir(results_folder)
-
-	file_name = 'Test_'
-
-	fig1 = plt.figure(figsize=(14, 8))
-
-	ax1 = fig1.add_subplot(1, 1, 1) 
-	ax1.plot(ratio_times, np.cumprod(ratios), 'r.-')
-	ax1.axhline(y=1.0)
-	
-	fig1.savefig(results_folder + '/' + file_name + '.png', dpi=100)
-	commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
+	net.print_spike_raster(folder, fig, ax, prefix='')
+	net.print_avalanche_plot(folder, fig, ax, prefix='')
 	
 	
 	

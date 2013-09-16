@@ -62,6 +62,7 @@ class spiking_network(network):
 		# can't have reshape of this activity array for now because we have to .roll it, which can't be done in place.
 		self.delayed_unit_activity_times = -1000 * np.ones((self.max_delay, self.num_units))
 		self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_units))
+		self.delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_units * self.max_delay, 1))
 		
 		# storing activity
 		self.record_spikes_begin = 0
@@ -134,29 +135,32 @@ class spiking_network(network):
 
 		cluster_counts = np.array(self.cluster_counts)
 		cluster_counts = cluster_counts[np.nonzero(cluster_counts>0)]
+		
+		try:
+			# now we bin cluster_counts and find probability of each bin
+			max_count = np.amax(cluster_counts)
+			bins = 400
+			bin_size = max_count*1.0/(bins-1)
+			binned_cluster_counts = np.zeros(bins)
+			cluster_count_bins=np.arange(bins)*bin_size
 
-		# now we bin cluster_counts and find probability of each bin
-		max_count = np.amax(cluster_counts)
-		bins = 400
-		bin_size = max_count*1.0/(bins-1)
-		binned_cluster_counts = np.zeros(bins)
-		cluster_count_bins=np.arange(bins)*bin_size
+			for cluster in range(len(cluster_counts)):
+				# find bin
+				bin = math.floor(cluster_counts[cluster]/bin_size)
 
-		for cluster in range(len(cluster_counts)):
-			# find bin
-			bin = math.floor(cluster_counts[cluster]/bin_size)
+				binned_cluster_counts[bin] += 1
 
-			binned_cluster_counts[bin] += 1
+			p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
 
-		p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
+			ax.plot(cluster_count_bins, p_cluster_count_bins, '.')
 
-		ax.plot(cluster_count_bins, p_cluster_count_bins, '.')
+			ax.set_xlim([1e-2, 1e2])
 
-		ax.set_xlim([1e-2, 1e2])
-
-		filename = folder + '/clusters_' + prefix + '.png'
-		fig.savefig(filename, dpi=100)
-
+			filename = folder + '/clusters_' + prefix + '.png'
+			fig.savefig(filename, dpi=100)
+		except:
+			print 'Failed to make avalanche plot. Probably no spikes. cluster_counts: '
+			print cluster_counts
 
 	def print_spike_raster(self, folder, fig, ax, prefix=''):
 
@@ -237,7 +241,10 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		#	unit: use readout_spike_history_steps
 		
 		super(spiking_network_readout_feedback_train_direct, self).__init__(num_units, **kwargs)
-
+		
+		# inject spikes to kick-start network
+		self.units_S += 1.1*np.random.random((self.num_unit_state_vars, self.num_units))
+		
 	def step(self):
 		
 		# input to readout neuron
