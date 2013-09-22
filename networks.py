@@ -262,7 +262,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		# determine if readout neuron spiked
 		if input_spiked:
 			self.readout_S = 0.0
-			print self.t
+			#print self.t
 			
 		delayed_input_activity_times_flat = self.delayed_input_activity_times
 
@@ -287,13 +287,13 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	# learn_desired_spike(steps_back=self.t_p)
 	# learn_actual_spike(steps_back=self.t_p)
 	
-	def output_spike(steps_back=0):
+	def output_spike(self, steps_back=0):
 		return bool(self.readout_spike_history[steps_back])
 	
-	def learn_desired_spike(steps_back=10):
+	def learn_desired_spike(self, steps_back=10):
 		pass
 	
-	def learn_actual_spike(steps_back=10):
+	def learn_actual_spike(self, steps_back=10):
 		pass
 	
 	# the learning functions call the same exponential STDP function but one with negative

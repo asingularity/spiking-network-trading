@@ -53,7 +53,46 @@ class cheating_alg(alg):
 		super(cheating_alg, self).step()
 
 
+# ************ Encoder algorithm ************
 
+class encoder_predict_alg(alg):
+	def __init__(self, data_source, trading_interface, data_index=0):
+		self.data_index = data_index
+		
+		self.encoder = derivative_encoder(bandwidth=1.0/1024.0, pulse_rate=1.0/512.0, max_deriv=0.0002, data_0=data_source.get_current_value(data_index)) 
+		self.next_step_buy = False
+		self.next_step_short_sell = False
+		
+		super(encoder_predict_alg, self).__init__(data_source, trading_interface)
+		
+	def step(self):
+		
+		[data_spike_now, previous_desired_spike_was_buy] = self.encoder.step(self.data_source.get_current_value(self.data_index))
+		
+
+		if self.next_step_buy:
+			self.trading_interface.close()
+			self.trading_interface.buy(self.data_index)
+			#print 'BUY: '+str(self.data_source.t)
+			
+		if self.next_step_short_sell:	
+			self.trading_interface.close()
+			self.trading_interface.short_sell(self.data_index)
+			#print 'SELL: '+str(self.data_source.t)
+		
+		self.next_step_buy = False
+		self.next_step_short_sell = False
+		
+		if data_spike_now and previous_desired_spike_was_buy:
+			self.next_step_buy=True
+		
+		if data_spike_now and not previous_desired_spike_was_buy:
+			self.next_step_short_sell=True
+		
+		#x_store.append(-(1.0/encoder.g1)*encoder.x)
+		
+		super(encoder_predict_alg, self).step()	
+		
 # ************ Network algorithm - Learn Prediction Directly ************
 
 class net_alg_learn_predict(alg):
@@ -96,9 +135,11 @@ class net_alg_learn_predict(alg):
 			# true if it was a "buy" spike, false if it was a "sell" spike
 			
 			if self.previous_desired_spike_was_buy:
+				print 'short sell!'
 				self.trading_interface.close()
 				self.trading_interface.short_sell(self.data_index)
 			else:
+				print 'buy!'
 				self.trading_interface.close()
 				self.trading_interface.buy(self.data_index)
 
@@ -120,7 +161,7 @@ class net_alg_learn_predict(alg):
 			self.net.learn_desired_spike(steps_back=self.t_p)
 		
 		# actual spike depends on network
-		if self.output_spike(steps_back=self.t_p):
+		if self.net.output_spike(steps_back=self.t_p):
 			# learn negative (exponential STDP)
 			self.net.learn_actual_spike(steps_back=self.t_p)
 					
