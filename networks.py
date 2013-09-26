@@ -219,20 +219,47 @@ class spiking_network_input_stochastic(spiking_network):
 		super(spiking_network_input_stochastic, self).step(input_I=input_I)
 	
 
+
+# initialize network		
+# self.net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=self.t_p*2,
+#	feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
+#	readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
+#	num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
+#	)
+
 class spiking_network_readout_feedback_train_direct(spiking_network):
 	def __init__(self, readout_spike_history_steps, feedback_input_weight_scale, feedback_input_weight_offset, feedback_input_max_delay, 
-		readout_init_weight_scale, readout_init_weight_offset, readout_max_delay, readout_learning_rate,
+		readout_init_weight_scale, readout_init_weight_offset, readout_learning_rate,
+		num_cloned_readouts, cloned_readout_delay_step,
 		num_units, **kwargs):
+		
+		#TODO:
+		#	new parameters:
+		#		num_cloned_readouts, cloned_readout_delay_step
+		#	removed readout_max_delay, assume readout is always delay 1 (then cloned for multiple delays for cloned_readout units)
 		
 		self.readout_spike_history_steps = readout_spike_history_steps
 		self.readout_spike_history=np.zeros(readout_spike_history_steps)
 		
-		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_units, 1 * feedback_input_max_delay)) + feedback_input_weight_offset )
-		self.delayed_input_activity_times = -1000 * np.ones((feedback_input_max_delay, 1))
-		self.delayed_input_activity_spikes = np.zeros((feedback_input_max_delay, 1))
-
-		self.readout_W = readout_init_weight_scale * ( np.random.random((1, num_units * readout_max_delay)) + readout_init_weight_offset )
+		# define connectivities
+		# *** reservoir->reservoir ***: defined in superclass
 		
+		# *** reservoir->readout ***
+		self.readout_W = readout_init_weight_scale * ( np.random.random((1, num_units)) + readout_init_weight_offset )
+		
+		# *** reservoir->cloned readouts ***
+		# 	can we make these directly point to readout_W?
+		#	do we need to do a tile on every time step?
+		#	need to copy readout_W at every time step to correct locations in cloned_readout_W
+		cloned_readout_max_delay = cloned_readout_delay_step * num_cloned_readouts
+		self.cloned_readout_W = np.zeros((num_cloned_readouts, num_units * cloned_readout_max_delay))
+		
+		# *** cloned readouts->reservoir ***
+		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_units, num_cloned_readouts * feedback_input_max_delay)) + feedback_input_weight_offset )
+		
+		self.delayed_input_activity_times = -1000 * np.ones((feedback_input_max_delay, num_cloned_readouts))
+		self.delayed_input_activity_spikes = np.zeros((feedback_input_max_delay, num_cloned_readouts))
+
 		# readout unit state variable:
 		self.readout_S = 0.0
 		

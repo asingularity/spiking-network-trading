@@ -40,12 +40,14 @@ def test_network():
 	net.print_avalanche_plot(folder, fig, ax, prefix='')
 
 def test_alg():
-	T = 20 * 23400 #15*23400
-	
+	T = 21 * 23400 #15*23400
 	data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
 		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
 	
-	data_index=0
+	#T = 20 * 23400 #15*23400
+	#data_source_0 = data_source_file(['FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=0*23400)
+	
+	data_index=6
 	
 	trading_interface_0 = trading_interface_historical(data_source_0)
 	
@@ -58,10 +60,14 @@ def test_alg():
 	for t in range(0,T):
 		if t % 10000 == 0:
 			print 't: '+str(t)+' of '+str(T)
+		
+		if t==T-1:
+			alg_0.trading_interface.close()
+			final_price = data_source_0.get_current_value(data_index)
+			
 		alg_0.step()
 
-	alg_0.trading_interface.close()
-	final_price = data_source_0.get_current_value(data_index)
+	#alg_0.trading_interface.close()
 	
 	
 	# ***** post-analysis *****
@@ -71,6 +77,10 @@ def test_alg():
 	print 'Mean Ratios: '+str(np.mean(ratios))
 	print 'Prod Ratios: '+str(np.prod(ratios))
 	print 'Final/initial price: '+str(final_price/initial_price)
+	print 'mean holding time: '+str(np.mean(np.diff(ratio_times)))
+	print 'median holding time: '+str(np.median(np.diff(ratio_times)))
+	print 'min holding time: '+str(np.min(np.diff(ratio_times)))
+	print 'max holding time: '+str(np.max(np.diff(ratio_times)))
 	
 	
 	results_folder = '/Users/ibolyaszuromi/sp/plots/'

@@ -59,13 +59,14 @@ class encoder_predict_alg(alg):
 	def __init__(self, data_source, trading_interface, data_index=0):
 		self.data_index = data_index
 		
-		self.encoder = derivative_encoder(bandwidth=1.0/1024.0, pulse_rate=1.0/512.0, max_deriv=0.0002, data_0=data_source.get_current_value(data_index)) 
+		self.encoder = derivative_encoder(bandwidth=8.0/1024.0, pulse_rate=8.0/512.0, max_deriv=0.0002*0.5, data_0=data_source.get_current_value(data_index)) 
 		self.next_step_buy = False
 		self.next_step_short_sell = False
 		
 		super(encoder_predict_alg, self).__init__(data_source, trading_interface)
 		
 	def step(self):
+		
 		
 		[data_spike_now, previous_desired_spike_was_buy] = self.encoder.step(self.data_source.get_current_value(self.data_index))
 		
