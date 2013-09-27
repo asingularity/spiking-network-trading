@@ -40,14 +40,16 @@ def test_network():
 	net.print_avalanche_plot(folder, fig, ax, prefix='')
 
 def test_alg():
-	T = 21 * 23400 #15*23400
-	data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
-		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
+	#T = 21 * 23400 #15*23400
+	#data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
+	#	'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
 	
-	#T = 20 * 23400 #15*23400
+	T = 20 * 23400 - 10 #20*23400
 	#data_source_0 = data_source_file(['FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=0*23400)
+	#data_source_0 = data_source_file(['FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
+	data_source_0 = data_source_file(['FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
-	data_index=6
+	data_index=0
 	
 	trading_interface_0 = trading_interface_historical(data_source_0)
 	
