@@ -40,14 +40,14 @@ def test_network():
 	net.print_avalanche_plot(folder, fig, ax, prefix='')
 
 def test_alg():
-	T = 21 * 23400 #15*23400
-	data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
-		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
+	#T = 1 * 23400 #21*23400
+	#data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
+	#	'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=1*23400)
 	
-	#T = 20 * 23400 - 10 #20*23400
+	T = 20 * 23400-10 #20*23400
 	#data_source_0 = data_source_file(['FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=0*23400)
 	#data_source_0 = data_source_file(['FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
-	#data_source_0 = data_source_file(['FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
+	data_source_0 = data_source_file(['FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
 	#T = 20*23400
 	#data_source_0 = data_source_file(['FAS_original'], skip_steps=0*23400)
@@ -80,8 +80,17 @@ def test_alg():
 
 	ratios = alg_0.trading_interface.ratios
 	ratio_times = alg_0.trading_interface.ratio_times
+	#print ratios
+	print 'Num RT trades: '+str(len(ratios))
 	print 'Mean Ratios: '+str(np.mean(ratios))
 	print 'Prod Ratios: '+str(np.prod(ratios))
+	print 'Median Ratios: '+str(np.median(ratios))
+	print 'Max Ratios: '+str(np.amax(ratios))
+	print 'Min Ratios: '+str(np.amin(ratios))
+	ratios=np.array(ratios)
+	print 'Prop ratios > 1.0: '+str(len(ratios[np.nonzero(ratios>1.0)])*1.0/( len(ratios)*1.0 ))
+	print 'Prop ratios < 1.0: '+str(len(ratios[np.nonzero(ratios<1.0)])*1.0/( len(ratios)*1.0 ))
+	print 'Prop ratios = 1.0: '+str(len(ratios[np.nonzero(ratios==1.0)])*1.0/( len(ratios)*1.0 ))
 	print 'Final/initial price: '+str(final_price/initial_price)
 	print 'mean holding time: '+str(np.mean(np.diff(ratio_times)))
 	print 'median holding time: '+str(np.median(np.diff(ratio_times)))
