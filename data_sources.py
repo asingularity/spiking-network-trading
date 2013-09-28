@@ -37,7 +37,8 @@ class data_source_file(data_source):
 			
 			a=sio.loadmat('DATA/'+data_file+'.mat')			
 			a=np.array(a['close'][skip_steps::]).flatten()
-			
+			#a=np.array(a[data_file][skip_steps::]).flatten()
+			#print a.shape
 			#print data_file
 			#print a.shape[0]
 			
@@ -45,6 +46,7 @@ class data_source_file(data_source):
 				self.all_data = np.zeros((len(data_file_list), a.shape[0]))
 			
 			self.all_data[index, :] = a[:]
+			print self.all_data.shape
 			self.data_names.append(data_file)
 			
 			index += 1
