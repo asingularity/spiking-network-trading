@@ -16,6 +16,8 @@ from encoders import derivative_encoder
 from algorithms import net_alg_learn_predict
 from algorithms import encoder_predict_alg
 
+results_folder = '/Users/ibolyaszuromi/sp/plots/'
+
 def test_network():
 	print 'initializing network...'
 	
@@ -33,8 +35,7 @@ def test_network():
 	fig = plt.figure(figsize=(20, 10))
 	ax = fig.add_subplot(1, 1, 1)
 	
-	computer_name = 'ibolyaszuromi'
-	folder = '/Users/'+computer_name+'/sp/plots'
+	folder = results_folder
 	
 	net.print_spike_raster(folder, fig, ax, prefix='')
 	net.print_avalanche_plot(folder, fig, ax, prefix='')
@@ -47,7 +48,7 @@ def test_alg():
 	T = 20 * 23400-10 #20*23400
 	#data_source_0 = data_source_file(['FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=0*23400)
 	#data_source_0 = data_source_file(['FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
-	data_source_0 = data_source_file(['FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
+	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
 	#T = 20*23400
 	#data_source_0 = data_source_file(['FAS_original'], skip_steps=0*23400)
@@ -97,8 +98,6 @@ def test_alg():
 	print 'min holding time: '+str(np.min(np.diff(ratio_times)))
 	print 'max holding time: '+str(np.max(np.diff(ratio_times)))
 	
-	
-	results_folder = '/Users/ibolyaszuromi/sp/plots/'
 	
 	# if ResultsFolder does not exist, create it
 	if not os.path.exists(results_folder):
