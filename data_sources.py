@@ -15,15 +15,8 @@ from scipy.signal import chirp
 class data_source(object):
 	def __init__(self):		
 		pass
-
-class data_source_real_time_mysql(data_source):
-	def __init__(self):
-		pass
-
-class data_source_historical_mysql(data_source):
-	def __init__(self):
-		pass
-
+	
+	
 class data_source_file(data_source):
 	def __init__(self, data_file_list, skip_steps=0):
 		
@@ -96,8 +89,41 @@ class data_source_file(data_source):
 		
 	def plot_all_data(self, folder, start_time=0, end_time=-1):
 		for r in range(self.all_data.shape[0]):
-			self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time)	
-			
+			self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time)
+
+
+class data_source_realtime_mysql(data_source):
+	def __init__(self):
+		pass
+
+	def step(self):
+		self.t+=1
+		# TODO - has to wait until next time step
+
+	def get_current_time(self):
+		return self.t
+
+	def get_past_values(self, data_row, steps=1, step_size=1, order=-1):
+		# how many steps into the past?
+		# returns array
+		pass
+
+	def get_past_value(self,data_row,steps_back=0):
+		pass
+
+	def get_current_value(self,data_row):
+		pass
+
+	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1):		
+
+		fig1 = plt.figure(figsize=(14,8))
+		ax1 = fig1.add_subplot(1,1,1)
+
+		#ax1.plot(self.all_data[data_row, start_time:end_time], '-')
+		fig1.savefig(folder + '/' + self.data_names[data_row] + '.png', dpi=100)
+
+
+	
 if __name__ == '__main__':
 	
 	
