@@ -54,7 +54,7 @@ def test_alg():
 	#T = 20*23400
 	#data_source_0 = data_source_file(['FAS_original'], skip_steps=0*23400)
 	
-	data_index=3
+	data_index=6
 	
 	trading_interface_0 = trading_interface_historical(data_source_0)
 	

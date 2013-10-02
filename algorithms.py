@@ -60,7 +60,7 @@ class encoder_predict_alg(alg):
 		self.data_index = data_index
 		
 		#self.encoder = derivative_encoder(bandwidth=0.1*8.0/1024.0, pulse_rate=0.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=data_source.get_current_value(data_index)) 
-		self.encoder = derivative_encoder(bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=data_source.get_current_value(data_index)) 
+		self.encoder = derivative_encoder(bandwidth=1.1*8.0/1024.0, pulse_rate=1.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=data_source.get_current_value(data_index)) 
 		self.next_step_buy = False
 		self.next_step_short_sell = False
 		
@@ -81,7 +81,7 @@ class encoder_predict_alg(alg):
 			do_not_trade = False
 		
 		if self.data_source.t%23400 == 0:
-			self.encoder = derivative_encoder(bandwidth=2.1*8.0/1024.0, pulse_rate=2.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source.get_current_value(self.data_index)) 
+			self.encoder = derivative_encoder(bandwidth=1.1*8.0/1024.0, pulse_rate=1.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source.get_current_value(self.data_index)) 
 				
 		#do_not_trade = False
 			
