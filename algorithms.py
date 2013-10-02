@@ -71,7 +71,20 @@ class encoder_predict_alg(alg):
 		
 		[data_spike_now, previous_desired_spike_was_buy] = self.encoder.step(self.data_source.get_current_value(self.data_index))
 		
-
+		if self.data_source.t % 23400 == 23395:
+			self.trading_interface.close()
+			
+		do_not_trade = True
+		#do_not_trade = False
+			
+		if self.data_source.t % 23400 > 300 and self.data_source.t % 23400 < 23380:
+			do_not_trade = False
+		
+		if self.data_source.t%23400 == 0:
+			self.encoder = derivative_encoder(bandwidth=2.1*8.0/1024.0, pulse_rate=2.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source.get_current_value(self.data_index)) 
+				
+		#do_not_trade = False
+			
 		if self.next_step_buy:
 			self.trading_interface.close()
 			self.trading_interface.buy(self.data_index)
@@ -81,14 +94,16 @@ class encoder_predict_alg(alg):
 			self.trading_interface.close()
 			self.trading_interface.short_sell(self.data_index)
 			#print 'SELL: '+str(self.data_source.t)
-		
+		if self.data_source.t%23400 == 23999:
+			self.trading_interface.close()
+			
 		self.next_step_buy = False
 		self.next_step_short_sell = False
 		
-		if data_spike_now and previous_desired_spike_was_buy:
+		if data_spike_now and previous_desired_spike_was_buy and not do_not_trade:
 			self.next_step_buy=True
 		
-		if data_spike_now and not previous_desired_spike_was_buy:
+		if data_spike_now and not previous_desired_spike_was_buy and not do_not_trade:
 			self.next_step_short_sell=True
 		
 		#x_store.append(-(1.0/encoder.g1)*encoder.x)

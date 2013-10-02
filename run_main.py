@@ -42,18 +42,19 @@ def test_network():
 
 def test_alg():
 	#T = 1 * 23400 #21*23400
-	#data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
-	#	'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=1*23400)
+	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
+		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
 	
 	T = 20 * 23400-10 #20*23400
-	#data_source_0 = data_source_file(['FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=0*23400)
-	#data_source_0 = data_source_file(['FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
-	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=19*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	
 	#T = 20*23400
 	#data_source_0 = data_source_file(['FAS_original'], skip_steps=0*23400)
 	
-	data_index=0
+	data_index=3
 	
 	trading_interface_0 = trading_interface_historical(data_source_0)
 	
