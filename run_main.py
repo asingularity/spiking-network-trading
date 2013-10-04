@@ -45,18 +45,25 @@ def test_alg():
 	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
 		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
 	
+	# PFE IS THE BEST: 6
+	data_index=6
+	
 	T = 20 * 23400-10 #20*23400
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=19*23400)
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
+	
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=0*23400)
+	#data_index = 0
 	
 	#T = 20*23400
 	#data_source_0 = data_source_file(['FAS_original'], skip_steps=0*23400)
 	
-	data_index=6
 	
-	trading_interface_0 = trading_interface_historical(data_source_0)
+	
+	
+	trading_interface_0 = trading_interface_historical(data_source_0, use_commissions=True)
 	
 	initial_price = data_source_0.get_current_value(data_index)
 	print 'iiniti price'

@@ -47,11 +47,7 @@ class derivative_encoder(object):
 		# fp = 0.2 Hz
 		# uindMax = |uin(t) / dt| max < 0.2245 V/sec
 		
-		print 'bandwidth: '+str(bandwidth)
-		print 'pulse_rate: '+str(pulse_rate)
-		print 'max_deriv: '+str(max_deriv)
-		
-		
+	
 		b = 1.0
 		g1 = 19.5312
 		self.g1 = g1
@@ -64,12 +60,20 @@ class derivative_encoder(object):
 		self.g3 = g1 * (bStar / b) # = 0.4491
 		self.delta = g1 * deltaStar # = 0.5613
 		
-		print 'm: '+str(m)
-		print 'bStar: '+str(bStar)
-		print 'deltaStar: '+str(deltaStar)
-		print 'g3: '+str(self.g3)
-		print 'delta: '+str(self.delta)
-		print 'g1: '+str(self.g1)
+		
+		if False:
+			print 'bandwidth: '+str(bandwidth)
+			print 'pulse_rate: '+str(pulse_rate)
+			print 'max_deriv: '+str(max_deriv)
+
+		
+		
+			print 'm: '+str(m)
+			print 'bStar: '+str(bStar)
+			print 'deltaStar: '+str(deltaStar)
+			print 'g3: '+str(self.g3)
+			print 'delta: '+str(self.delta)
+			print 'g1: '+str(self.g1)
 		
 		self.dt = 1.0
 			

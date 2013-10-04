@@ -16,9 +16,13 @@ class trading_interface(object):
 		pass
 	
 class trading_interface_historical(trading_interface):
-	def __init__(self, data_source):
+	def __init__(self, data_source, use_commissions=False):
 	# only requires DataSource because this is historical data: must read price from DataSource
 		self.data_source = data_source
+		
+		self.use_commissions = use_commissions
+		self.spread_amount = 0.01
+		self.shares = 100
 		
 		self.holding = False
 		self.short_sell_now = False
@@ -35,11 +39,22 @@ class trading_interface_historical(trading_interface):
 			self.close_price = self.data_source.get_current_value(self.holding_data_index)
 		
 			if self.short_sell_now:
-				self.ratios.append(self.open_price / self.close_price)
-				self.ratio_times.append(self.data_source.get_current_time())
+				if self.use_commissions:
+					commissions = max(0.01 * self.shares, 2.0)
+					self.ratios.append( ( self.open_price * self.shares - commissions - self.spread_amount * self.shares) / ( self.close_price * self.shares )  )
+					self.ratio_times.append(self.data_source.get_current_time())
+				else:
+					self.ratios.append(self.open_price / self.close_price)
+					self.ratio_times.append(self.data_source.get_current_time())
 			else:
-				self.ratios.append(self.close_price / self.open_price)
-				self.ratio_times.append(self.data_source.get_current_time())
+				if self.use_commissions:
+					
+					commissions = max(0.01 * self.shares, 2.0)
+					self.ratios.append( ( self.close_price * self.shares - commissions - self.spread_amount * self.shares) / ( self.open_price * self.shares )  )
+					self.ratio_times.append(self.data_source.get_current_time())
+				else:
+					self.ratios.append(self.close_price / self.open_price)
+					self.ratio_times.append(self.data_source.get_current_time())
 				
 	def buy(self, data_index):
 		# DELAY- need to incorporate delay for buy/sell into this scheme.
