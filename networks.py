@@ -315,8 +315,29 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	def _kick_start_network(self):
 		self.units_S += 1.1*np.random.random((self.num_unit_state_vars, self.num_units))
 	
-	def step(self):
+	def step(self, learn=None):
 		
+		input_to_readout_neuron = self._step_reservoir_readout_connectivity()
+		self._step_readout_neuron(input_to_readout_neuron)
+		
+		# ???		
+		self._step_reservoir_delayed_readouts_connectivity()
+		self._step_delayed_readouts()
+		
+		input_to_reservoir = self._step_delayed_readouts_reservoir_connectivity()
+		
+		super(spiking_network_readout_feedback_train_direct, self).step(input_I=input_to_reservoir)
+	
+	def _step_reservoir_readout_connectivity(self):
+		pass
+	
+	def _step_reservoir_delayed_readouts_connectivity(self):
+		pass
+	
+	def _step_delayed_readouts_reservoir_connectivity(self):
+		pass
+	
+	def _step_readout_neuron(self):
 		# input to readout neuron
 		input_I_to_readout = np.dot(self.readout_W, alpha(self.t - self.delayed_unit_activity_times_flat))
 		
@@ -333,7 +354,8 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		if input_spiked:
 			self.readout_S = 0.0
 			#print self.t
-			
+	
+	def _step_delayed_readouts(self):
 		delayed_input_activity_times_flat = self.delayed_input_activity_times
 
 		# update I from network with delayed connections
@@ -347,10 +369,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 			self.delayed_input_activity_spikes[0, 0] = 0
 
 		self.delayed_input_activity_times[np.nonzero(self.delayed_input_activity_spikes)] = self.t
-
-		#input_I = 0.0
-		super(spiking_network_readout_feedback_train_direct, self).step(input_I=input_I)
-	
+		
 	
 	# TODO: implement these functions
 	# TODO
