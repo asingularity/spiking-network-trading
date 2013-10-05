@@ -17,7 +17,6 @@ class trading_interface(object):
 	
 class trading_interface_historical(trading_interface):
 	def __init__(self, data_source, use_commissions=False):
-	# only requires DataSource because this is historical data: must read price from DataSource
 		self.data_source = data_source
 		
 		self.use_commissions = use_commissions
@@ -32,9 +31,6 @@ class trading_interface_historical(trading_interface):
 		
 		self.ratios = []
 		self.ratio_times = []
-	
-	def step(self):
-		self.data_source.step()
 	
 	def close(self):
 		if self.holding:
@@ -60,13 +56,7 @@ class trading_interface_historical(trading_interface):
 					self.ratio_times.append(self.data_source.get_current_time())
 				
 	def buy(self, data_index):
-		# DELAY- need to incorporate delay for buy/sell into this scheme.
 		
-		# !!! TIME- how does this class know time step? from data source?? !!!
-		#	!!! -- this class should not be responsible for storing ratios and other data. !!!
-		#		(for storing open/close times)
-		
-		# ERROR- needs to try/fail if already holding. Or Default:
 		self.close()
 		self.holding_data_index = data_index
 		
