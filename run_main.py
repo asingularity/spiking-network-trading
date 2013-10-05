@@ -16,7 +16,7 @@ from encoders import derivative_encoder
 from algorithms import net_alg_learn_predict
 from algorithms import encoder_predict_alg
 
-results_folder = '/Users/ibolyaszuromi/sp/plots/'
+from set_results_folder import results_folder
 
 def test_network():
 	print 'initializing network...'

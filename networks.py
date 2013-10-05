@@ -10,6 +10,8 @@ import scipy.io as sio
 import os
 import random
 
+from set_results_folder import results_folder
+
 def alpha(dt, pre_alpha=1.0, tau=0.7):
 	#	technically, dt should extend into the past, and this function should sum over all historical spikes.	
 	return pre_alpha * (dt/tau) * np.exp(1 - dt/tau)
@@ -350,8 +352,7 @@ if __name__ == '__main__':
 	fig = plt.figure(figsize=(20, 10))
 	ax = fig.add_subplot(1, 1, 1)
 	
-	computer_name = 'ibolyaszuromi'
-	folder = '/Users/'+computer_name+'/sp/plots'
+	folder = results_folder
 	
 	net.print_spike_raster(folder, fig, ax, prefix='')
 	net.print_avalanche_plot(folder, fig, ax, prefix='')
