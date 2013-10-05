@@ -134,15 +134,16 @@ class net_alg_learn_predict(alg):
 			num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
 			)
 		
-		# initialize data -> spike train encoder
-		# TODO: finish and test this class
-		self.encoder = derivative_encoder(bandwidth=1.0/1024.0, pulse_rate=1.0/512.0, max_deriv=0.0002)
+		super(net_alg_learn_predict, self).__init__(data_source_prediction, data_source_trading, trading_interface)
 		
-		super(net_alg_learn_predict, self).__init__(data_source, trading_interface)
+		self.encoder = None
+		self.encoder = self._init_encoder()
+		
+	def _init_encoder(self):
+		enc = derivative_encoder(bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source_prediction.get_current_value(self.data_index)) 
+		return enc
 	
 	def step(self):
-		# step network (includes output/feedback neuron)
-		# TODO: should this happen before/after interface/data is stepped?
 		self.net.step()
 
 		# updates data -> spike train function based on latest data (corresponds to t - t_p in network)

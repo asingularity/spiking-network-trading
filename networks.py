@@ -26,12 +26,15 @@ class network(object):
 
 
 class spiking_network(network):
-	def __init__(self, num_units, max_delay, spectral_radius, weight_offset=-1.0):
+	'''
+	reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset
+	'''
+	def __init__(self, reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset=-1.0):
 		# define parameters
-		self.num_units = num_units
-		self.max_delay = max_delay
-		self.spectral_radius = spectral_radius
-		self.weight_offset = weight_offset
+		self.num_units = reservoir_num_units
+		self.max_delay = reservoir_reservoir_max_delay
+		self.spectral_radius = reservoir_reservoir_spectral_radius
+		self.weight_offset = reservoir_reservoir_weight_offset
 		
 		# simulation parameters 
 		self.dt = 1.0
@@ -180,7 +183,7 @@ class spiking_network(network):
 class spiking_network_input_stochastic(spiking_network):
 #	we define a single stochastic spiking neuron and connect it to the network as input
 
-	def __init__(self, input_firing_rate_hz, input_weight_scale, input_weight_offset, input_max_delay, num_units, **kwargs):
+	def __init__(self, input_firing_rate_hz, input_weight_scale, input_weight_offset, input_max_delay, num_units, max_delay, spectral_radius, weight_offset):
 		
 		self.input_firing_rate_hz = input_firing_rate_hz
 		self.input_W = input_weight_scale * ( np.random.random((num_units, 1 * input_max_delay)) + input_weight_offset )
@@ -188,8 +191,7 @@ class spiking_network_input_stochastic(spiking_network):
 		self.delayed_input_activity_times = -1000 * np.ones((input_max_delay, 1))
 		self.delayed_input_activity_spikes = np.zeros((input_max_delay, 1))
 		
-		
-		super(spiking_network_input_stochastic, self).__init__(num_units, **kwargs)
+		super(spiking_network_input_stochastic, self).__init__(reservoir_num_units=num_units, reservoir_reservoir_max_delay=max_delay, reservoir_reservoir_spectral_radius=spectral_radius, reservoir_reservoir_weight_offset=weight_offset)
 		
 	def step(self):
 		
@@ -226,54 +228,93 @@ class spiking_network_input_stochastic(spiking_network):
 # self.net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=self.t_p*2,
 #	feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
 #	readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
-#	num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
+#	reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset=-1.0):
+
 #	)
 
 class spiking_network_readout_feedback_train_direct(spiking_network):
-	def __init__(self, readout_spike_history_steps, feedback_input_weight_scale, feedback_input_weight_offset, feedback_input_max_delay, 
-		readout_init_weight_scale, readout_init_weight_offset, readout_learning_rate,
-		num_cloned_readouts, cloned_readout_delay_step,
-		num_units, **kwargs):
+	'''
+	Connectivity in this network:		
+		1)	reservoir -> readout
+				delay=0, learning
+				
+				parameters: 
+					reservoir_readout_init_weight_scale
+					reservoir_readout_init_weight_offset
+					reservoir_readout_learning_rate
+				
+		2)	reservoir -> delayed readouts
+				multiple delays, static (copied weights)
+				
+				parameters:
+					num_delayed_readouts
+					reservoir_delayed_readouts_delay_step
+					
+		3)	delayed readouts -> reservoir
+				delay=0, static random weights
+				
+				parameters:
+					delayed_readouts_reservoir_weight_scale
+					delayed_readouts_reservoir_weight_offset
+					
+		4)	reservoir -> reservoir
+				multiple delays, static random weights
+	
+				parameters:
+					reservoir_num_units
+					reservoir_reservoir_max_delay
+					reservoir_reservoir_spectral_radius
+					reservoir_reservoir_weight_offset
+	'''
+	def __init__(self, readout_spike_history_steps, 
+		reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset, reservoir_readout_learning_rate, 
+		num_delayed_readouts, reservoir_delayed_readouts_delay_step,
+		delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset,
+		reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset):
 		
-		#TODO:
-		#	new parameters:
-		#		num_cloned_readouts, cloned_readout_delay_step
-		#	removed readout_max_delay, assume readout is always delay 1 (then cloned for multiple delays for cloned_readout units)
-		
-		self.readout_spike_history_steps = readout_spike_history_steps
+		self.readout_spike_history_steps = reservoir_delayed_readouts_delay_step * num_delayed_readouts
 		self.readout_spike_history=np.zeros(readout_spike_history_steps)
 		
-		# define connectivities
-		# *** reservoir->reservoir ***: defined in superclass
+		self._init_readout_unit()
+		self._init_delayed_readout_units(num_delayed_readouts)
 		
-		# *** reservoir->readout ***
+		self._init_reservoir_readout_connectivity(reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset)
+		self._init_reservoir_delayed_readouts_connectivity(num_delayed_readouts, reservoir_delayed_readouts_delay_step)
+		self._init_delayed_readouts_reservoir_connectivity(delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset)
+		
+		super(spiking_network_readout_feedback_train_direct, self).__init__(reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset)
+		
+		self._kick_start_network()
+	
+	def _init_readout_unit(self):
+		self.readout_S = 0.0
+		
+	def _init_delayed_readout_units(self, num_delayed_readouts):
+		pass
+	
+	def _init_reservoir_readout_connectivity(self, reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset):
+	
 		self.readout_W = readout_init_weight_scale * ( np.random.random((1, num_units)) + readout_init_weight_offset )
-		
-		# *** reservoir->cloned readouts ***
+	
+	def _init_reservoir_delayed_readouts_connectivity(self, num_delayed_readouts, reservoir_delayed_readouts_delay_step):
 		# 	can we make these directly point to readout_W?
 		#	do we need to do a tile on every time step?
 		#	need to copy readout_W at every time step to correct locations in cloned_readout_W
+		
 		cloned_readout_max_delay = cloned_readout_delay_step * num_cloned_readouts
 		self.cloned_readout_W = np.zeros((num_cloned_readouts, num_units * cloned_readout_max_delay))
 		
-		# *** cloned readouts->reservoir ***
+	
+	def _init_delayed_readouts_reservoir_connectivity(self, delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset):
+		
 		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_units, num_cloned_readouts * feedback_input_max_delay)) + feedback_input_weight_offset )
 		
 		self.delayed_input_activity_times = -1000 * np.ones((feedback_input_max_delay, num_cloned_readouts))
 		self.delayed_input_activity_spikes = np.zeros((feedback_input_max_delay, num_cloned_readouts))
-
-		# readout unit state variable:
-		self.readout_S = 0.0
-		
-		# TODO
-		#	how are we storing unit, presynaptic input activity for learning?
-		#	unit: use readout_spike_history_steps
-		
-		super(spiking_network_readout_feedback_train_direct, self).__init__(num_units, **kwargs)
-		
-		# inject spikes to kick-start network
+	
+	def _kick_start_network(self):
 		self.units_S += 1.1*np.random.random((self.num_unit_state_vars, self.num_units))
-		
+	
 	def step(self):
 		
 		# input to readout neuron
@@ -312,9 +353,9 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	
 	
 	# TODO: implement these functions
-	# output_spike(steps_back=0)
-	# learn_desired_spike(steps_back=self.t_p)
-	# learn_actual_spike(steps_back=self.t_p)
+	# TODO
+	#	how are we storing unit, presynaptic input activity for learning?
+	#	unit: use readout_spike_history_steps
 	
 	def output_spike(self, steps_back=0):
 		return bool(self.readout_spike_history[steps_back])
