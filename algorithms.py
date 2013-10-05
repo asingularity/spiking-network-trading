@@ -120,9 +120,9 @@ class encoder_predict_alg(alg):
 # ************ Network algorithm - Learn Prediction Directly ************
 
 class net_alg_learn_predict(alg):
-	def __init__(self, data_source, trading_interface, data_index=0):
-		# which stock to trade
+	def __init__(self, data_source_prediction, data_source_trading, trading_interface, data_index=0, trading_index=0):
 		self.data_index = data_index
+		self.trading_index = trading_index
 		
 		# prediction time in seconds
 		self.t_p = 128
