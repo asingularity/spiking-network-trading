@@ -24,6 +24,7 @@ class alg(object):
 		
 	def step(self):
 		self.data_source.step()
+		self.trading_interface.step()
 
 # ************ Simple Testing algorithm ************
 
@@ -56,15 +57,28 @@ class cheating_alg(alg):
 # ************ Encoder algorithm ************
 
 class encoder_predict_alg(alg):
-	def __init__(self, data_source, trading_interface, data_index=0):
+	def __init__(self, data_source, trading_interface, data_index=0, trading_index=0):
 		self.data_index = data_index
-		
+		self.trading_index = trading_index
 		#self.encoder = derivative_encoder(bandwidth=0.1*8.0/1024.0, pulse_rate=0.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=data_source.get_current_value(data_index)) 
-		self.encoder = derivative_encoder(bandwidth=1.1*8.0/1024.0, pulse_rate=1.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=data_source.get_current_value(data_index)) 
+		
 		self.next_step_buy = False
 		self.next_step_short_sell = False
 		
 		super(encoder_predict_alg, self).__init__(data_source, trading_interface)
+		
+		self.encoder = None
+		self.encoder = self._init_encoder()
+		
+	def _init_encoder(self):
+		#if self.encoder is None:
+		enc = derivative_encoder(bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source.get_current_value(self.data_index)) 
+		#else:
+		#	enc = self.encoder
+			
+		self.next_step_buy = False
+		self.next_step_short_sell = False
+		return enc
 		
 	def step(self):
 		
@@ -81,20 +95,20 @@ class encoder_predict_alg(alg):
 			do_not_trade = False
 		
 		if self.data_source.t%23400 == 0:
-			self.encoder = derivative_encoder(bandwidth=1.1*8.0/1024.0, pulse_rate=1.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source.get_current_value(self.data_index)) 
-				
+			self.encoder = self._init_encoder()
+			
 		#do_not_trade = False
 			
 		if self.next_step_buy:
 			self.trading_interface.close()
-			self.trading_interface.buy(self.data_index)
+			self.trading_interface.buy(self.trading_index) #self.data_index)
 			#print 'BUY: '+str(self.data_source.t)
 			
 		if self.next_step_short_sell:	
 			self.trading_interface.close()
-			self.trading_interface.short_sell(self.data_index)
+			self.trading_interface.short_sell(self.trading_index) #self.data_index)
 			#print 'SELL: '+str(self.data_source.t)
-		if self.data_source.t%23400 == 23999:
+		if self.data_source.t%23400 == 23998: #or self.trading_interface.get_holding_time() > 30:
 			self.trading_interface.close()
 			
 		self.next_step_buy = False

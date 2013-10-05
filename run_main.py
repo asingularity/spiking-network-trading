@@ -41,35 +41,44 @@ def test_network():
 	net.print_avalanche_plot(folder, fig, ax, prefix='')
 
 def test_alg():
-	#T = 1 * 23400 #21*23400
-	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
-		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
-	
-	# PFE IS THE BEST: 6
-	data_index=6
-	
-	T = 20 * 23400-10 #20*23400
-	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=19*23400)
-	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
-	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
-	
-	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
-	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=0*23400)
-	#data_index = 0
 	
 	#T = 20*23400
 	#data_source_0 = data_source_file(['FAS_original'], skip_steps=0*23400)
 	
 	
+	#T = 1 * 23400 #21*23400
+	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
+		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
+	data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
+		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
+	
+	# PFE IS THE BEST: 6
+	# data_index=6
 	
 	
-	trading_interface_0 = trading_interface_historical(data_source_0, use_commissions=True)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SOCL_20_days_CLOSE'], skip_steps=19*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
-	initial_price = data_source_0.get_current_value(data_index)
-	print 'iiniti price'
-	print initial_price
-	#alg_0 = net_alg_learn_predict(data_source_0, trading_interface_0)
-	alg_0 = encoder_predict_alg(data_source_0, trading_interface_0, data_index=data_index)
+	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	
+	
+	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=0*23400)
+	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=0*23400)
+	
+	
+	data_index = 6
+	trading_index = 6
+	T = 20 * 23400-10
+	
+	
+	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
+	
+	initial_price = data_source_trading.get_current_value(trading_index)
+	
+	
+	alg_0 = encoder_predict_alg(data_source_prediction, trading_interface_0, data_index=data_index, trading_index=trading_index)
 	
 	
 	for t in range(0,T):
@@ -78,7 +87,7 @@ def test_alg():
 		
 		if t==T-1:
 			alg_0.trading_interface.close()
-			final_price = data_source_0.get_current_value(data_index)
+			final_price = data_source_trading.get_current_value(trading_index)
 			
 		alg_0.step()
 
@@ -90,6 +99,8 @@ def test_alg():
 	ratios = alg_0.trading_interface.ratios
 	ratio_times = alg_0.trading_interface.ratio_times
 	#print ratios
+	print 'initial price'
+	print initial_price
 	print 'Num RT trades: '+str(len(ratios))
 	print 'Mean Ratios: '+str(np.mean(ratios))
 	print 'Prod Ratios: '+str(np.prod(ratios))

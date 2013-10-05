@@ -32,7 +32,10 @@ class trading_interface_historical(trading_interface):
 		
 		self.ratios = []
 		self.ratio_times = []
-		
+	
+	def step(self):
+		self.data_source.step()
+	
 	def close(self):
 		if self.holding:
 			self.holding = False
