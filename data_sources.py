@@ -112,6 +112,7 @@ class data_source_realtime_mysql(data_source):
 		pass
 
 	def get_current_value(self,data_row):
+		# [open,close,high,low]=mysql(['select open,close,high,low from tickdata where symbol = "' symbol '" order by data_date desc limit 1']);
 		pass
 
 	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1):		
