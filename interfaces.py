@@ -8,6 +8,8 @@ import math
 import commands
 import scipy.io as sio
 import os
+
+#from mysql_connect import db_connection
 		
 # ************ trading_interface: Buy/Sell ************
 
@@ -113,9 +115,6 @@ class trading_interface_realtime_mysql(trading_interface):
 		
 		self.ratios = []
 		self.ratio_times = []
-	
-	def step(self):
-		self.data_source.step()
 	
 	def close(self):
 		if self.holding:
