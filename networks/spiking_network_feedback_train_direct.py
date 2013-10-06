@@ -141,26 +141,23 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		'''
 		
 		# !!! Here, copy W_reservoir_readout for each delay step to W_reservoir_delayed_readouts !!!
-		# 	W_reservoir_delayed_readouts = np.tile(readout_W, (num_delayed_readouts, 1))
-		#		but the above won't work because need to skip based on reservoir_delayed_readouts_delay_step
-		#		it doesn't work even then. does not actually have delay, need to have more delay
-		
+
 		#	question is: what does a stepped delay connectivity matrix look like? all delays between steps are zero
 		
-		#	5 reservoir units
-		#	3 delayed readouts
-		#	delay step = 4
 		
-		#	[w1 w2 w3 w4 w5	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0		/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0     	/ w1 w2 w3 w4 w5 / 0 0 0 0 0	]
-		#	[0 0 0 0 0		/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0		/ 0 0 0 0 0 	 / 0 0 0 0 0	]
-		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / w1 w2 w3 w4 w5]
-
+		# following example below:
+		# num_reservoir_units = 4
+		# num_delayed_readouts = 3
+		# delay_step = 2
+		
+		# max_delay = delay_step * num_delayed_readouts = 6
+		
+		# W_reservoir_delayed_readouts:
+		
+		# [w1,w2,w3,w4 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0]
+		# [0 0 0 0 / 0 0 0 0 / w1,w2,w3,w4 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0]
+		# [0 0 0 0 / 0 0 0 0 / 0 0 0 0  / 0 0 0 0 / w1,w2,w3,w4 / 0 0 0 0]
+		
 		# does this correspond to the way we use flatten for activity??
 		# yes:
 		# >>> max_delay=6
