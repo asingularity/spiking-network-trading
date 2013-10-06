@@ -17,7 +17,7 @@ class spiking_network(network):
 	'''
 	def __init__(self, reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset=-1.0):
 		# define parameters
-		self.num_units = reservoir_num_units
+		self.num_reservoir_units = reservoir_num_units
 		self.max_delay = reservoir_reservoir_max_delay
 		self.spectral_radius = reservoir_reservoir_spectral_radius
 		self.weight_offset = reservoir_reservoir_weight_offset
@@ -33,27 +33,27 @@ class spiking_network(network):
 		self.IF_C = 10.0
 	
 		# define weight matrix
-		self.W = 2.0 * np.random.random((self.num_units, self.num_units * self.max_delay)) + self.weight_offset
+		self.W = 2.0 * np.random.random((self.num_reservoir_units, self.num_reservoir_units * self.max_delay)) + self.weight_offset
 		
 		# how is spectral radius defined for delayed matrix?
 		# for now, independently set spectral radius of each delay value
 		for delay in range(self.max_delay):
 			#print 'delay: '+str(delay)
-			w,v = np.linalg.eig(self.W[:, self.num_units * delay : self.num_units * (delay+1) ])
+			w,v = np.linalg.eig(self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ])
 			#print np.amax(np.abs(w))
-			self.W[:, self.num_units * delay : self.num_units * (delay+1) ] = self.W[:, self.num_units * delay : self.num_units * (delay+1) ] * 1.0/(np.amax(np.abs(w))*(1.0/self.spectral_radius))
-			w,v = np.linalg.eig(self.W[:, self.num_units * delay : self.num_units * (delay+1) ])
+			self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ] = self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ] * 1.0/(np.amax(np.abs(w))*(1.0/self.spectral_radius))
+			w,v = np.linalg.eig(self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ])
 			#print np.amax(np.abs(w))
 		
 		# unit input array and state variables
-		self.units_I = np.zeros((self.num_units, 1))
-		self.units_S = np.zeros((self.num_unit_state_vars, self.num_units))
+		self.units_I = np.zeros((self.num_reservoir_units, 1))
+		self.units_S = np.zeros((self.num_unit_state_vars, self.num_reservoir_units))
 		
 		# unit delayed activity matrix, and reshaped array (flattened matrix)
 		# can't have reshape of this activity array for now because we have to .roll it, which can't be done in place.
-		self.delayed_unit_activity_times = -1000 * np.ones((self.max_delay, self.num_units))
-		self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_units))
-		self.delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_units * self.max_delay, 1))
+		self.delayed_unit_activity_times = -1000 * np.ones((self.max_delay, self.num_reservoir_units))
+		self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_reservoir_units))
+		self.delayed_reservoir_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1))
 		
 		# storing activity
 		self.record_spikes_begin = 0
@@ -73,11 +73,11 @@ class spiking_network(network):
 		self.units_I[:] = 0.0
 		self.units_I += input_I
 		
-		delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_units * self.max_delay, 1)) 
-		self.delayed_unit_activity_times_flat = delayed_unit_activity_times_flat
+		delayed_reservoir_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1)) 
+		self.delayed_reservoir_unit_activity_times_flat = delayed_reservoir_unit_activity_times_flat
 		
 		# update I from network with delayed connections
-		self.units_I += np.dot(self.W, alpha(self.t - delayed_unit_activity_times_flat))
+		self.units_I += np.dot(self.W, alpha(self.t - delayed_reservoir_unit_activity_times_flat))
 		
 		# update neural dynamics (move to separate function!)
 		
@@ -159,7 +159,7 @@ class spiking_network(network):
 
 		ax.plot(self.store_spike_times, self.store_spike_units, 'k.')
 
-		ax.set_ylim([-1, self.num_units])
+		ax.set_ylim([-1, self.num_reservoir_units])
 
 		#filename = folder + '/spikes_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
 		filename = folder + '/spikes_' + prefix + '.png'

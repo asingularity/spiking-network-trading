@@ -53,6 +53,9 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset,
 		reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset):
 		
+		self.num_delayed_readouts = num_delayed_readouts
+		self.reservoir_delayed_readouts_delay_step = reservoir_delayed_readouts_delay_step
+		
 		# !!! Where should this go? !!!
 		self.readout_spike_history_steps = reservoir_delayed_readouts_delay_step * num_delayed_readouts
 		self.readout_spike_history=np.zeros(readout_spike_history_steps)
@@ -76,33 +79,29 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	
 	def _init_reservoir_readout_connectivity(self, reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset):
 		
-		self.readout_W = readout_init_weight_scale * ( np.random.random((1, num_units)) + readout_init_weight_offset )
+		self.readout_W = readout_init_weight_scale * ( np.random.random((1,num_reservoir_units)) + readout_init_weight_offset )
 	
 	def _init_reservoir_delayed_readouts_connectivity(self, num_delayed_readouts, reservoir_delayed_readouts_delay_step):
-		# 	can we make these directly point to readout_W?
-		#	do we need to do a tile on every time step?
-		#	need to copy readout_W at every time step to correct locations in cloned_readout_W
-		
+
 		cloned_readout_max_delay = cloned_readout_delay_step * num_cloned_readouts
-		self.cloned_readout_W = np.zeros((num_cloned_readouts, num_units * cloned_readout_max_delay))
+		self.cloned_readout_W = np.zeros((num_cloned_readouts,num_reservoir_units * cloned_readout_max_delay))
 		
 	
 	def _init_delayed_readouts_reservoir_connectivity(self, delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset):
 		
-		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_units, num_cloned_readouts * feedback_input_max_delay)) + feedback_input_weight_offset )
+		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_reservoir_units, num_cloned_readouts * feedback_input_max_delay)) + feedback_input_weight_offset )
 		
 		self.delayed_input_activity_times = -1000 * np.ones((feedback_input_max_delay, num_cloned_readouts))
 		self.delayed_input_activity_spikes = np.zeros((feedback_input_max_delay, num_cloned_readouts))
 	
 	def _kick_start_network(self):
-		self.units_S += 1.1*np.random.random((self.num_unit_state_vars, self.num_units))
+		self.units_S += 1.1*np.random.random((self.num_unit_state_vars, self.num_reservoir_units))
 	
 	def step(self, learn=None):
 		
 		input_to_readout_neuron = self._step_reservoir_readout_connectivity()
 		self._step_readout_neuron(input_to_readout_neuron)
 		
-		# weights must be copied each step for delayed readouts. their inputs must be delayed however.
 		input_to_delayed_readouts = self._step_reservoir_delayed_readouts_connectivity()
 		self._step_delayed_readouts(input_to_delayed_readouts)
 		
@@ -124,8 +123,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				reservoir_readout_learning_rate
 		'''
 		
-		# input to readout neuron
-		input_I_to_readout = np.dot(self.readout_W, alpha(self.t - self.delayed_unit_activity_times_flat))
+		input_I_to_readout = np.dot(self.W_reservoir_readout, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat))
 		
 		return input_I_to_readout
 		
@@ -141,8 +139,76 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				num_delayed_readouts
 				reservoir_delayed_readouts_delay_step
 		'''
-		pass
-	
+		
+		# !!! Here, copy W_reservoir_readout for each delay step to W_reservoir_delayed_readouts !!!
+		# 	W_reservoir_delayed_readouts = np.tile(readout_W, (num_delayed_readouts, 1))
+		#		but the above won't work because need to skip based on reservoir_delayed_readouts_delay_step
+		#		it doesn't work even then. does not actually have delay, need to have more delay
+		
+		#	question is: what does a stepped delay connectivity matrix look like? all delays between steps are zero
+		
+		#	5 reservoir units
+		#	3 delayed readouts
+		#	delay step = 4
+		
+		#	[w1 w2 w3 w4 w5	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0		/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0     	/ w1 w2 w3 w4 w5 / 0 0 0 0 0	]
+		#	[0 0 0 0 0		/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0		/ 0 0 0 0 0 	 / 0 0 0 0 0	]
+		#	[0 0 0 0 0     	/ 0 0 0 0 0 	 / w1 w2 w3 w4 w5]
+
+		# does this correspond to the way we use flatten for activity??
+		# yes:
+		# >>> max_delay=6
+		# >>> num_reservoir_units=4
+		# >>> delayed_unit_activity_times=np.random.random((max_delay, num_reservoir_units))
+		# >>> delayed_unit_activity_times
+		#			unit 1 			unit 2		unit 3		unit 4
+		# array([[ 0.9575122 ,  0.18633628,  0.3653624 ,  0.47768722],	delay 1
+		#        [ 0.63794599,  0.14991412,  0.43869839,  0.32833303],	delay 2
+		#        [ 0.67512418,  0.38705918,  0.22904804,  0.46912911],	delay 3
+		#        [ 0.85790547,  0.81133504,  0.21855592,  0.66180229],	delay 4
+		#        [ 0.11238244,  0.88911976,  0.83759623,  0.25556721],	delay 5
+		#        [ 0.06458099,  0.75459446,  0.2080672 ,  0.11666728]])	delay 6
+		# >>> delayed_unit_activity_times_flat = delayed_unit_activity_times.reshape((num_reservoir_units * max_delay, 1))
+		# >>> delayed_unit_activity_times_flat
+		# array([[ 0.9575122 ],	unit 1, delay 1
+		#        [ 0.18633628],	unit 2, delay 1
+		#        [ 0.3653624 ],	unit 3, delay 1
+		#        [ 0.47768722],	unit 4, delay 1
+		#        [ 0.63794599],	unit 1, delay 2
+		#        [ 0.14991412],	unit 2, delay 2
+		#        [ 0.43869839],	unit 3, delay 2
+		#        [ 0.32833303], unit 4, delay 2
+		#        [ 0.67512418],
+		#        [ 0.38705918],
+		#        [ 0.22904804],
+		#        [ 0.46912911],
+		#        [ 0.85790547],
+		#        [ 0.81133504],
+		#        [ 0.21855592],
+		#        [ 0.66180229],
+		#        [ 0.11238244],
+		#        [ 0.88911976],
+		#        [ 0.83759623],
+		#        [ 0.25556721],
+		#        [ 0.06458099], unit 1, delay 6
+		#        [ 0.75459446], unit 2, delay 6
+		#        [ 0.2080672 ], unit 3, delay 6
+		#        [ 0.11666728]]) unit 4, delay 6
+		# 
+		
+		# W_reservoir_readout shape is (1, num_reservoir_units)
+		
+		
+		input_I_to_delayed_readouts = np.dot(self.W_reservoir_delayed_readouts, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat))
+		
+		return input_I_to_delayed_readouts
+		
 	def _step_delayed_readouts_reservoir_connectivity(self):
 		'''
 		calculates W_delayed_readouts_reservoir * activity vector of delayed readouts
@@ -155,7 +221,13 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				delayed_readouts_reservoir_weight_scale
 				delayed_readouts_reservoir_weight_offset
 		'''
-		pass
+		
+		# !!! need delayed_readout_units_activity_times_flat !!!
+		
+		input_I_to_reservoir = np.dot(self.W_delayed_readouts_reservoir, alpha(self.t - self.delayed_readout_units_activity_times_flat))
+		
+		return input_I_to_reservoir
+		
 	
 	def _step_readout_neuron(self, input_I):
 		'''
