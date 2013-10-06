@@ -320,21 +320,44 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		input_to_readout_neuron = self._step_reservoir_readout_connectivity()
 		self._step_readout_neuron(input_to_readout_neuron)
 		
-		# ???		
-		self._step_reservoir_delayed_readouts_connectivity()
-		self._step_delayed_readouts()
+		# weights must be copied each step for delayed readouts. their inputs must be delayed however.
+		input_to_delayed_readouts = self._step_reservoir_delayed_readouts_connectivity()
+		self._step_delayed_readouts(input_to_delayed_readouts)
 		
 		input_to_reservoir = self._step_delayed_readouts_reservoir_connectivity()
 		
 		super(spiking_network_readout_feedback_train_direct, self).step(input_I=input_to_reservoir)
 	
 	def _step_reservoir_readout_connectivity(self):
+		'''
+		delay=0, learning
+		
+		parameters: 
+			reservoir_readout_init_weight_scale
+			reservoir_readout_init_weight_offset
+			reservoir_readout_learning_rate
+		'''
+		
 		pass
 	
 	def _step_reservoir_delayed_readouts_connectivity(self):
+		'''
+		multiple delays, static (copied weights)
+		
+		parameters:
+			num_delayed_readouts
+			reservoir_delayed_readouts_delay_step
+		'''
 		pass
 	
 	def _step_delayed_readouts_reservoir_connectivity(self):
+		'''
+		delay=0, static random weights
+		
+		parameters:
+			delayed_readouts_reservoir_weight_scale
+			delayed_readouts_reservoir_weight_offset
+		'''
 		pass
 	
 	def _step_readout_neuron(self):
