@@ -72,9 +72,24 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._kick_start_network()
 	
 	def _init_readout_unit(self):
+		# !!! initialize !!!
+		# self.readout_v 
+		# self.readout_spike_history
+		
 		self.readout_v = 0.0
 		
 	def _init_delayed_readout_units(self, num_delayed_readouts):
+		# !!! initialize !!!
+		# self.delayed_readouts_v
+		# self.delayed_readouts_activity_spikes
+		# self.delayed_readouts_activity_times
+		# self.delayed_readouts_activity_times_flat
+		
+		self.delayed_readouts_activity_times = -1000 * np.ones((1, self.num_delayed_readouts))
+		self.delayed_readouts_activity_spikes = np.zeros((1, self.num_delayed_readouts))
+		self.delayed_readouts_activity_times_flat = self.delayed_readouts_activity_times.reshape((self.num_delayed_readouts * 1, 1))
+		
+		
 		self.delayed_readouts_v = np.zeros((1, num_delayed_readouts))
 	
 	def _init_reservoir_readout_connectivity(self, reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset):

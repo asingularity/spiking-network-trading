@@ -30,12 +30,20 @@ class net_alg_learn_predict(alg):
 		# prediction time in seconds
 		self.t_p = 128
 
-		# initialize network		
+		# initialize network
+		# this is wrong:	
 		self.net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=self.t_p*2,
 			feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
 			readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
 			num_units=100, max_delay=10, spectral_radius=2.0, weight_offset=-1.0
 			)
+			
+		# this might be less wrong:
+		self.net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=self.t_p*2, 
+			reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset, reservoir_readout_learning_rate, 
+			num_delayed_readouts, reservoir_delayed_readouts_delay_step,
+			delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset,
+			reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset):
 
 		super(net_alg_learn_predict, self).__init__(data_source_prediction, data_source_trading, trading_interface)
 
