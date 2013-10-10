@@ -72,10 +72,10 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._kick_start_network()
 	
 	def _init_readout_unit(self):
-		self.readout_S = 0.0
+		self.readout_v = 0.0
 		
 	def _init_delayed_readout_units(self, num_delayed_readouts):
-		pass
+		self.delayed_readouts_v = np.zeros((1, num_delayed_readouts))
 	
 	def _init_reservoir_readout_connectivity(self, reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset):
 		
@@ -140,69 +140,28 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				reservoir_delayed_readouts_delay_step
 		'''
 		
-		# !!! Here, copy W_reservoir_readout for each delay step to W_reservoir_delayed_readouts !!!
 
-		#	question is: what does a stepped delay connectivity matrix look like? all delays between steps are zero
-		
-		
-		# following example below:
-		# num_reservoir_units = 4
-		# num_delayed_readouts = 3
-		# delay_step = 2
-		
-		# max_delay = delay_step * num_delayed_readouts = 6
-		
-		# W_reservoir_delayed_readouts:
-		
-		# [w1,w2,w3,w4 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0]
-		# [0 0 0 0 / 0 0 0 0 / w1,w2,w3,w4 / 0 0 0 0 / 0 0 0 0 / 0 0 0 0]
-		# [0 0 0 0 / 0 0 0 0 / 0 0 0 0  / 0 0 0 0 / w1,w2,w3,w4 / 0 0 0 0]
-		
-		# does this correspond to the way we use flatten for activity??
-		# yes:
-		# >>> max_delay=6
-		# >>> num_reservoir_units=4
-		# >>> delayed_unit_activity_times=np.random.random((max_delay, num_reservoir_units))
-		# >>> delayed_unit_activity_times
-		#			unit 1 			unit 2		unit 3		unit 4
-		# array([[ 0.9575122 ,  0.18633628,  0.3653624 ,  0.47768722],	delay 1
-		#        [ 0.63794599,  0.14991412,  0.43869839,  0.32833303],	delay 2
-		#        [ 0.67512418,  0.38705918,  0.22904804,  0.46912911],	delay 3
-		#        [ 0.85790547,  0.81133504,  0.21855592,  0.66180229],	delay 4
-		#        [ 0.11238244,  0.88911976,  0.83759623,  0.25556721],	delay 5
-		#        [ 0.06458099,  0.75459446,  0.2080672 ,  0.11666728]])	delay 6
-		# >>> delayed_unit_activity_times_flat = delayed_unit_activity_times.reshape((num_reservoir_units * max_delay, 1))
-		# >>> delayed_unit_activity_times_flat
-		# array([[ 0.9575122 ],	unit 1, delay 1
-		#        [ 0.18633628],	unit 2, delay 1
-		#        [ 0.3653624 ],	unit 3, delay 1
-		#        [ 0.47768722],	unit 4, delay 1
-		#        [ 0.63794599],	unit 1, delay 2
-		#        [ 0.14991412],	unit 2, delay 2
-		#        [ 0.43869839],	unit 3, delay 2
-		#        [ 0.32833303], unit 4, delay 2
-		#        [ 0.67512418],
-		#        [ 0.38705918],
-		#        [ 0.22904804],
-		#        [ 0.46912911],
-		#        [ 0.85790547],
-		#        [ 0.81133504],
-		#        [ 0.21855592],
-		#        [ 0.66180229],
-		#        [ 0.11238244],
-		#        [ 0.88911976],
-		#        [ 0.83759623],
-		#        [ 0.25556721],
-		#        [ 0.06458099], unit 1, delay 6
-		#        [ 0.75459446], unit 2, delay 6
-		#        [ 0.2080672 ], unit 3, delay 6
-		#        [ 0.11666728]]) unit 4, delay 6
-		# 
-		
 		# W_reservoir_readout shape is (1, num_reservoir_units)
+		W_reservoir_readout = self.W_reservoir_readout
 		
+		num_reservoir_units = self.num_reservoir_units
+		num_delayed_readouts = self.num_delayed_readouts
+		delay_step = self.reservoir_delayed_readouts_delay_step
+		max_delay = delay_step * num_delayed_readouts
 		
-		input_I_to_delayed_readouts = np.dot(self.W_reservoir_delayed_readouts, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat))
+		W_temp = np.zeros((num_delayed_readouts, num_reservoir_units * max_delay))
+		index_array = np.tile(np.arange(num_reservoir_units), (num_delayed_readouts, 1))
+		add_to_indices = np.zeros((num_delayed_readouts, 1))
+		add_to_indices[:,0] = np.arange(num_delayed_readouts)*num_reservoir_units*delay_step
+		index_array = index_array+add_to_indices
+		
+		row_indices = np.zeros((num_delayed_readouts, 1))
+		row_indices[:, 0] = np.arange(num_delayed_readouts)
+		row_indices = np.tile(row_indices, (1, num_reservoir_units))
+		
+		W_temp[row_indices.astype(int), index_array.astype(int)] = np.tile(W_reservoir_readout, (num_delayed_readouts, 1))
+		
+		input_I_to_delayed_readouts = np.dot(W_temp, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat))
 		
 		return input_I_to_delayed_readouts
 		
@@ -219,9 +178,9 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				delayed_readouts_reservoir_weight_offset
 		'''
 		
-		# !!! need delayed_readout_units_activity_times_flat !!!
+		# !!! need delayed_readouts_activity_times_flat !!!
 		
-		input_I_to_reservoir = np.dot(self.W_delayed_readouts_reservoir, alpha(self.t - self.delayed_readout_units_activity_times_flat))
+		input_I_to_reservoir = np.dot(self.W_delayed_readouts_reservoir, alpha(self.t - self.delayed_readouts_activity_times_flat))
 		
 		return input_I_to_reservoir
 		
@@ -232,10 +191,14 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		steps readout neuron dynamics, checks for and stores spike
 		'''
 		
+		# !!! initialize !!!
+		# self.readout_v 
+		# self.readout_spike_history 
+		
 		# update readout neuron
 		temp = input_I * (1.0/self.IF_C) * self.dt
-		self.readout_S = self.readout_S + temp
-		V = self.readout_S
+		self.readout_v = self.readout_v + temp
+		V = self.readout_v
 		input_spiked = (V >= 1.0)
 		
 		self.readout_spike_history = np.roll(self.readout_spike_history, 1)
@@ -243,7 +206,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		
 		# determine if readout neuron spiked
 		if input_spiked:
-			self.readout_S = 0.0
+			self.readout_v = 0.0
 			#print self.t
 	
 	def _step_delayed_readouts(self, input_I):
@@ -252,20 +215,36 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		steps readout neuron dynamics, checks for and stores spikes
 		'''
 		
-		delayed_input_activity_times_flat = self.delayed_input_activity_times
-
-		# update I from network with delayed connections
-		input_I = np.dot(self.feedback_input_W, alpha(self.t - delayed_input_activity_times_flat))
-
-		self.delayed_input_activity_spikes = np.roll(self.delayed_input_activity_spikes, 1, axis=0)
-
-		if input_spiked:
-			self.delayed_input_activity_spikes[0, 0] = 1
-		else:
-			self.delayed_input_activity_spikes[0, 0] = 0
-
-		self.delayed_input_activity_times[np.nonzero(self.delayed_input_activity_spikes)] = self.t
+		# !!! initialize !!!
+		# self.delayed_readouts_v
+		# self.delayed_readouts_activity_spikes
+		# self.delayed_readouts_activity_times
+		# self.delayed_readouts_activity_times_flat
 		
+		temp = self.units_I * (1.0/self.IF_C) * self.dt
+		
+		self.delayed_readouts_v[0, :] = self.delayed_readouts_v[0, :] + temp[:, 0]
+		
+		# check if any fired
+		V = self.delayed_readouts_v[0, :].flatten()
+		spiked_units = np.nonzero(V >= 1.0)[0]
+		
+		self.delayed_readouts_v[0, spiked_units] = 0.0
+		
+		self.delayed_readouts_activity_spikes = np.roll(self.delayed_readouts_activity_spikes, 1, axis=0)
+		self.delayed_readouts_activity_spikes[0, :] = 0
+		self.delayed_readouts_activity_spikes[0, spiked_units] = 1
+				
+		# delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
+		# this works, because postsynatic arrival time is what matters- after delay
+		
+		self.delayed_readouts_activity_times[np.nonzero(self.delayed_unit_activity_spikes)] = self.t
+		
+		max_delay_from_delayed_readouts = 1
+		delayed_readouts_activity_times_flat = self.delayed_readouts_activity_times.reshape((self.num_delayed_readouts * max_delay_from_delayed_readouts, 1)) 
+		self.delayed_readouts_activity_times_flat = delayed_readouts_activity_times_flat
+		
+		 
 	
 	# TODO: implement these functions
 	# TODO
