@@ -9,12 +9,12 @@ import commands
 import scipy.io as sio
 import os
 
-from data_sources import data_source_file
-from interfaces import trading_interface_historical
-from networks import spiking_network_readout_feedback_train_direct
-from encoders import derivative_encoder
-from algorithms import net_alg_learn_predict
-from algorithms import encoder_predict_alg
+from net.data_sources import data_source_file
+from net.interfaces import trading_interface_historical
+from net.networks.spiking_network_feedback_train_direct import spiking_network_readout_feedback_train_direct
+from net.encoders import derivative_encoder
+#from net.algorithms.net_alg_learn_predict import net_alg_learn_predict
+from net.algorithms.encoder_predict_alg import encoder_predict_alg
 
 from set_results_folder import results_folder
 
@@ -79,8 +79,8 @@ def test_alg():
 	
 	initial_price = data_source_trading.get_current_value(trading_index)
 	
-	#alg_0 = encoder_predict_alg(data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index)
-	alg_0 = net_alg_learn_predict(data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index)
+	alg_0 = encoder_predict_alg(data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index)
+	#alg_0 = net_alg_learn_predict(data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index)
 	
 	
 	for t in range(0,T):

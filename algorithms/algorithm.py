@@ -11,7 +11,7 @@ import os
 
 from data_sources import data_source_file
 from interfaces import trading_interface_historical
-from networks import spiking_network_readout_feedback_train_direct
+from networks.spiking_network_feedback_train_direct import spiking_network_readout_feedback_train_direct
 from encoders import derivative_encoder
 
 # ************ algorithm Base Class ************
