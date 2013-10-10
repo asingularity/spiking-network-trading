@@ -13,7 +13,7 @@ from net.data_sources import data_source_file
 from net.interfaces import trading_interface_historical
 from net.networks.spiking_network_feedback_train_direct import spiking_network_readout_feedback_train_direct
 from net.encoders import derivative_encoder
-#from net.algorithms.net_alg_learn_predict import net_alg_learn_predict
+from net.algorithms.net_alg_learn_predict import net_alg_learn_predict
 from net.algorithms.encoder_predict_alg import encoder_predict_alg
 
 from set_results_folder import results_folder
