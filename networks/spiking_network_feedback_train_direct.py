@@ -327,9 +327,11 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		ax.cla()
 		
 		ax.plot(self.store_spike_times, self.store_spike_units, 'k.')
-
-		ax.set_ylim([-1, self.num_reservoir_units])
-
+		ax.plot(self.store_delayed_readout_spike_times, np.array(self.store_delayed_readout_spike_units) + self.num_reservoir_units, 'b.')
+		ax.plot(self.store_readout_spike_times, np.array(self.store_readout_spike_units) + self.num_reservoir_units + self.num_delayed_readouts, 'r.')
+		
+		ax.set_ylim([-1, self.num_reservoir_units + self.num_delayed_readouts + 1])
+		
 		#filename = folder + '/spikes_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
 		filename = folder + '/spikes_' + prefix + '.png'
 		fig.savefig(filename, dpi=100)
