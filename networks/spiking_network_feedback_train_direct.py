@@ -53,6 +53,11 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset,
 		reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset):
 		
+		
+		reservoir_reservoir_max_delay = max(reservoir_reservoir_max_delay, num_delayed_readouts * reservoir_delayed_readouts_delay_step)
+		
+		super(spiking_network_readout_feedback_train_direct, self).__init__(reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset)
+		
 		self.num_delayed_readouts = num_delayed_readouts
 		self.reservoir_delayed_readouts_delay_step = reservoir_delayed_readouts_delay_step
 		
@@ -67,7 +72,6 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._init_reservoir_delayed_readouts_connectivity(num_delayed_readouts, reservoir_delayed_readouts_delay_step)
 		self._init_delayed_readouts_reservoir_connectivity(delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset)
 		
-		super(spiking_network_readout_feedback_train_direct, self).__init__(reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset)
 		
 		self._kick_start_network()
 	
@@ -94,21 +98,18 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	
 	def _init_reservoir_readout_connectivity(self, reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset):
 		
-		self.readout_W = readout_init_weight_scale * ( np.random.random((1,num_reservoir_units)) + readout_init_weight_offset )
+		self.W_reservoir_readout = reservoir_readout_init_weight_scale * ( np.random.random((1,self.num_reservoir_units)) + reservoir_readout_init_weight_offset )
 	
 	def _init_reservoir_delayed_readouts_connectivity(self, num_delayed_readouts, reservoir_delayed_readouts_delay_step):
-
-		cloned_readout_max_delay = cloned_readout_delay_step * num_cloned_readouts
-		self.cloned_readout_W = np.zeros((num_cloned_readouts,num_reservoir_units * cloned_readout_max_delay))
+		pass
+		#cloned_readout_max_delay = cloned_readout_delay_step * num_cloned_readouts
+		#self.cloned_readout_W = np.zeros((num_cloned_readouts,num_reservoir_units * cloned_readout_max_delay))
 		
 	
 	def _init_delayed_readouts_reservoir_connectivity(self, delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset):
 		
-		self.feedback_input_W = feedback_input_weight_scale * ( np.random.random((num_reservoir_units, num_cloned_readouts * feedback_input_max_delay)) + feedback_input_weight_offset )
+		self.W_delayed_readouts_reservoir = delayed_readouts_reservoir_weight_scale * ( np.random.random((self.num_reservoir_units, self.num_delayed_readouts * 1)) + delayed_readouts_reservoir_weight_offset )
 		
-		self.delayed_input_activity_times = -1000 * np.ones((feedback_input_max_delay, num_cloned_readouts))
-		self.delayed_input_activity_spikes = np.zeros((feedback_input_max_delay, num_cloned_readouts))
-	
 	def _kick_start_network(self):
 		self.units_S += 1.1*np.random.random((self.num_unit_state_vars, self.num_reservoir_units))
 	
@@ -138,7 +139,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				reservoir_readout_learning_rate
 		'''
 		
-		input_I_to_readout = np.dot(self.W_reservoir_readout, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat))
+		input_I_to_readout = np.dot(self.W_reservoir_readout, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat[0:self.num_reservoir_units]))
 		
 		return input_I_to_readout
 		
@@ -236,7 +237,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		# self.delayed_readouts_activity_times
 		# self.delayed_readouts_activity_times_flat
 		
-		temp = self.units_I * (1.0/self.IF_C) * self.dt
+		temp = input_I * (1.0/self.IF_C) * self.dt
 		
 		self.delayed_readouts_v[0, :] = self.delayed_readouts_v[0, :] + temp[:, 0]
 		
@@ -253,7 +254,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		# delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
 		# this works, because postsynatic arrival time is what matters- after delay
 		
-		self.delayed_readouts_activity_times[np.nonzero(self.delayed_unit_activity_spikes)] = self.t
+		self.delayed_readouts_activity_times[np.nonzero(self.delayed_readouts_activity_spikes)] = self.t
 		
 		max_delay_from_delayed_readouts = 1
 		delayed_readouts_activity_times_flat = self.delayed_readouts_activity_times.reshape((self.num_delayed_readouts * max_delay_from_delayed_readouts, 1)) 

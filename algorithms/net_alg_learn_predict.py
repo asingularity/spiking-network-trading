@@ -43,7 +43,7 @@ class net_alg_learn_predict(alg):
 			reservoir_readout_init_weight_scale=0.5, reservoir_readout_init_weight_offset=-0.35, reservoir_readout_learning_rate=0.1, 
 			num_delayed_readouts=10, reservoir_delayed_readouts_delay_step=10,
 			delayed_readouts_reservoir_weight_scale=0.5, delayed_readouts_reservoir_weight_offset=-0.35,
-			reservoir_num_units=100, reservoir_reservoir_max_delay=10, reservoir_reservoir_spectral_radius=2.0, reservoir_reservoir_weight_offset=-1.0):
+			reservoir_num_units=100, reservoir_reservoir_max_delay=10, reservoir_reservoir_spectral_radius=2.0, reservoir_reservoir_weight_offset=-1.0)
 
 		super(net_alg_learn_predict, self).__init__(data_source_prediction, data_source_trading, trading_interface)
 
@@ -60,7 +60,7 @@ class net_alg_learn_predict(alg):
 		# updates data -> spike train function based on latest data (corresponds to t - t_p in network)
 		# 	assigns variable self.data_spike_now to True or False
 		#	also responsible for setting self.previous_desired_spike_was_buy
-		[self.data_spike_now, self.previous_desired_spike_was_buy] = self.encoder.step(data=self.data_source.get_current_value(self.data_index))
+		[self.data_spike_now, self.previous_desired_spike_was_buy] = self.encoder.step(data=self.data_source_prediction.get_current_value(self.data_index))
 
 		# get current network output (spike or no spike)
 		spike = self.net.output_spike(steps_back=0)

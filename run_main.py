@@ -72,7 +72,7 @@ def test_alg():
 	
 	data_index = 6
 	trading_index = 6
-	T = 20 * 23400-10
+	T = 1000 #20 * 23400-10
 	
 	
 	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
@@ -135,7 +135,15 @@ def test_alg():
 	
 	fig1.savefig(results_folder + '/' + file_name + '.png', dpi=100)
 	commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
+	
+	if True:
+		fig = plt.figure(figsize=(20, 10))
+		ax = fig.add_subplot(1, 1, 1)
 
+		folder = results_folder
+
+		alg_0.net.print_spike_raster(folder, fig, ax, prefix='')
+		alg_0.net.print_avalanche_plot(folder, fig, ax, prefix='')
 
 if __name__ == '__main__':
 	#test_network()
