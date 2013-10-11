@@ -72,6 +72,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._init_reservoir_delayed_readouts_connectivity(num_delayed_readouts, reservoir_delayed_readouts_delay_step)
 		self._init_delayed_readouts_reservoir_connectivity(delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset)
 		
+		self._init_spike_storing()
 		
 		self._kick_start_network()
 	
@@ -81,7 +82,18 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		# self.readout_spike_history
 		
 		self.readout_v = 0.0
-		
+	
+	def _init_spike_storing(self):
+
+		self.record_readout_spikes_begin = 0
+		self.store_readout_spike_times = []
+		self.store_readout_spike_units = []
+	
+		self.record_delayed_readout_spikes_begin = 0
+		self.store_delayed_readout_spike_times = []
+		self.store_delayed_readout_spike_units = []
+
+	
 	def _init_delayed_readout_units(self, num_delayed_readouts):
 		# !!! initialize !!!
 		# self.delayed_readouts_v
@@ -225,6 +237,14 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 			self.readout_v = 0.0
 			#print self.t
 	
+			spike_neurons_step = 0
+			spike_times_step = self.t
+
+			if self.t > self.record_readout_spikes_begin:
+				self.store_readout_spike_units.extend([spike_neurons_step])
+				self.store_readout_spike_times.extend([spike_times_step])
+	
+	
 	def _step_delayed_readouts(self, input_I):
 		'''
 		receives input current to delayed readout neurons
@@ -260,7 +280,13 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		delayed_readouts_activity_times_flat = self.delayed_readouts_activity_times.reshape((self.num_delayed_readouts * max_delay_from_delayed_readouts, 1)) 
 		self.delayed_readouts_activity_times_flat = delayed_readouts_activity_times_flat
 		
-		 
+		if len(spiked_units) > 0:
+			spike_neurons_step = spiked_units
+			spike_times_step = np.ones(len(spiked_units))*self.t
+
+			if self.t > self.record_delayed_readout_spikes_begin:
+				self.store_delayed_readout_spike_units.extend(spike_neurons_step)
+				self.store_delayed_readout_spike_times.extend(spike_times_step)
 	
 	# TODO: implement these functions
 	# TODO
@@ -286,7 +312,28 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		#print [np.amin(delta_W), np.amax(delta_W)]
 		
 		self.W[unit, :] += delta_W
-		
 	
+	
+	def print_spike_raster(self, folder, fig, ax, prefix=''):
+		
+		
+		# self.store_readout_spike_times = []
+		# self.store_readout_spike_units = []
+	
+		# self.store_delayed_readout_spike_times = []
+		# self.store_delayed_readout_spike_units = []
+		
+		
+		ax.cla()
+		
+		ax.plot(self.store_spike_times, self.store_spike_units, 'k.')
+
+		ax.set_ylim([-1, self.num_reservoir_units])
+
+		#filename = folder + '/spikes_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
+		filename = folder + '/spikes_' + prefix + '.png'
+		fig.savefig(filename, dpi=100)
+
+
 	# the learning functions call the same exponential STDP function but one with negative
 	
