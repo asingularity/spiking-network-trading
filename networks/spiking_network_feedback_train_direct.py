@@ -138,7 +138,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 				reservoir_readout_init_weight_offset
 				reservoir_readout_learning_rate
 		'''
-		
+
 		input_I_to_readout = np.dot(self.W_reservoir_readout, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat[0:self.num_reservoir_units]))
 		
 		return input_I_to_readout
@@ -250,7 +250,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self.delayed_readouts_activity_spikes = np.roll(self.delayed_readouts_activity_spikes, 1, axis=0)
 		self.delayed_readouts_activity_spikes[0, :] = 0
 		self.delayed_readouts_activity_spikes[0, spiked_units] = 1
-				
+		
 		# delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
 		# this works, because postsynatic arrival time is what matters- after delay
 		

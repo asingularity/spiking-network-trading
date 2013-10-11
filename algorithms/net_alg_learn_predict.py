@@ -71,11 +71,9 @@ class net_alg_learn_predict(alg):
 			# true if it was a "buy" spike, false if it was a "sell" spike
 
 			if self.previous_desired_spike_was_buy:
-				print 'short sell!'
 				self.trading_interface.close()
 				self.trading_interface.short_sell(self.data_index)
 			else:
-				print 'buy!'
 				self.trading_interface.close()
 				self.trading_interface.buy(self.data_index)
 
