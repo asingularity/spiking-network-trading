@@ -58,6 +58,8 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		
 		super(spiking_network_readout_feedback_train_direct, self).__init__(reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset)
 		
+		self._init_learning_params(reservoir_readout_learning_rate)
+		
 		self.num_delayed_readouts = num_delayed_readouts
 		self.reservoir_delayed_readouts_delay_step = reservoir_delayed_readouts_delay_step
 		
@@ -75,6 +77,10 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._init_spike_storing()
 		
 		self._kick_start_network()
+	
+	def _init_learning_params(self, reservoir_readout_learning_rate):
+		self.stdp_timescale = 20
+		self.reservoir_readout_learning_rate = reservoir_readout_learning_rate
 	
 	def _init_readout_unit(self):
 		# !!! initialize !!!
@@ -304,16 +310,19 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	
 	def _learn_spike_at_time(self, steps_back=10, sign=1.0):
 		'''
+		what should this function do?
+		should apply STDP to reservoir_readout connections, for a real or hypothetical input spike at t-steps_back
+		
 		sign is [1.0, -1.0]
 		'''
 		
-		delta_W = self.learning_rate * p_factor * np.exp(-delta_t/self.learning_timescale) * np.multiply(sign_W, np.exp(-(self.last_spiked[unit] - self.last_active_W_before_last_spike[unit, :])/self.stdp_timescale))
+		delta_W = self.reservoir_readout_learning_rate * np.multiply(sign_W, np.exp(-(self.last_spiked[unit] - self.last_active_W_before_last_spike[unit, :])/self.stdp_timescale))
 		
 		#print [np.amin(delta_W), np.amax(delta_W)]
 		
 		self.W[unit, :] += delta_W
-	
-	
+		
+		
 	def print_spike_raster(self, folder, fig, ax, prefix=''):
 		
 		
