@@ -312,15 +312,21 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		'''
 		what should this function do?
 		should apply STDP to reservoir_readout connections, for a real or hypothetical input spike at t-steps_back
+		needs last active time for all synapses before (t-steps_back)
+			reservoir_units_last_active_before_post_spike
 		
 		sign is [1.0, -1.0]
 		'''
 		
-		delta_W = self.reservoir_readout_learning_rate * np.multiply(sign_W, np.exp(-(self.last_spiked[unit] - self.last_active_W_before_last_spike[unit, :])/self.stdp_timescale))
+		post_spike_time = self.t - steps_back
+		
+		reservoir_units_last_active_before_post_spike = 
+		
+		delta_W = sign * self.reservoir_readout_learning_rate * np.exp(-(post_spike_time - reservoir_units_last_active_before_post_spike)/self.stdp_timescale)
 		
 		#print [np.amin(delta_W), np.amax(delta_W)]
 		
-		self.W[unit, :] += delta_W
+		self.W_reservoir_readout[unit, :] += delta_W
 		
 		
 	def print_spike_raster(self, folder, fig, ax, prefix=''):
