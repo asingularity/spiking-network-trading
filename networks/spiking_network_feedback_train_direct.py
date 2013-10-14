@@ -303,11 +303,11 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		return bool(self.readout_spike_history[steps_back])
 	
 	def learn_desired_spike(self, steps_back=10):
-		pass
+		self._learn_spike_at_time(steps_back, sign=1.0)
 	
 	def learn_actual_spike(self, steps_back=10):
-		pass
-	
+		self._learn_spike_at_time(steps_back, sign=-1.0)
+		
 	def _learn_spike_at_time(self, steps_back=10, sign=1.0):
 		'''
 		what should this function do?
@@ -320,13 +320,13 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		
 		post_spike_time = self.t - steps_back
 		
-		reservoir_units_last_active_before_post_spike = 
+		reservoir_units_last_active_before_post_spike = self.delayed_unit_activity_times[0, :]
 		
 		delta_W = sign * self.reservoir_readout_learning_rate * np.exp(-(post_spike_time - reservoir_units_last_active_before_post_spike)/self.stdp_timescale)
 		
 		#print [np.amin(delta_W), np.amax(delta_W)]
 		
-		self.W_reservoir_readout[unit, :] += delta_W
+		self.W_reservoir_readout[:] += delta_W
 		
 		
 	def print_spike_raster(self, folder, fig, ax, prefix=''):
