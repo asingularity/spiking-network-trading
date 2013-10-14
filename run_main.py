@@ -24,7 +24,7 @@ def test_network():
 	t_p = 128
 	net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=t_p*2,
 		feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
-		readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.1,
+		readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.001,
 		num_units=100, max_delay=10, spectral_radius=0.5, weight_offset=-1.0
 		)
 	
@@ -47,8 +47,8 @@ def test_alg():
 	
 	
 	#T = 1 * 23400 #21*23400
-	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
-		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
+	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
+	#	'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
 	#	'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
 	
@@ -60,7 +60,7 @@ def test_alg():
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
-	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	
 	data_source_trading = data_source_prediction
@@ -70,9 +70,9 @@ def test_alg():
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=0*23400)
 	
 	
-	data_index = 6
-	trading_index = 6
-	T = 1000 #20 * 23400-10
+	data_index = 0
+	trading_index = 0
+	T = 2000 #20 * 23400-10
 	
 	
 	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
@@ -84,7 +84,7 @@ def test_alg():
 	
 	
 	for t in range(0,T):
-		if t % 10000 == 0:
+		if t % 1000 == 0:
 			print 't: '+str(t)+' of '+str(T)
 		
 		if t==T-1:
@@ -116,8 +116,10 @@ def test_alg():
 	print 'Final/initial price: '+str(final_price/initial_price)
 	print 'mean holding time: '+str(np.mean(np.diff(ratio_times)))
 	print 'median holding time: '+str(np.median(np.diff(ratio_times)))
-	print 'min holding time: '+str(np.min(np.diff(ratio_times)))
-	print 'max holding time: '+str(np.max(np.diff(ratio_times)))
+	
+	#if len(ratio_times>0):
+	#	print 'min holding time: '+str(np.min(np.diff(ratio_times)))
+	#	print 'max holding time: '+str(np.max(np.diff(ratio_times)))
 	
 	
 	# if ResultsFolder does not exist, create it
@@ -125,7 +127,7 @@ def test_alg():
 		print 'Creating '+results_folder
 		os.mkdir(results_folder)
 
-	file_name = 'Test_'
+	file_name = 'ratios_'
 
 	fig1 = plt.figure(figsize=(14, 8))
 
@@ -134,7 +136,7 @@ def test_alg():
 	ax1.axhline(y=1.0)
 	
 	fig1.savefig(results_folder + '/' + file_name + '.png', dpi=100)
-	commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
+	#commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
 	
 	if True:
 		fig = plt.figure(figsize=(20, 10))
