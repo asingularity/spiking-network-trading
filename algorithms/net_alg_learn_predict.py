@@ -40,10 +40,10 @@ class net_alg_learn_predict(alg):
 			
 		# this might be less wrong:
 		self.net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=self.t_p*2, 
-			reservoir_readout_init_weight_scale=0.5, reservoir_readout_init_weight_offset=-0.35, reservoir_readout_learning_rate=0.0001, #0.00001, 
+			reservoir_readout_init_weight_scale=0.5, reservoir_readout_init_weight_offset=-0.35, reservoir_readout_learning_rate=0.000001, #1, #0.00001, 
 			num_delayed_readouts=20, reservoir_delayed_readouts_delay_step=1,
-			delayed_readouts_reservoir_weight_scale=0.5, delayed_readouts_reservoir_weight_offset=-0.5,
-			reservoir_num_units=100, reservoir_reservoir_max_delay=10, reservoir_reservoir_spectral_radius=2.0, reservoir_reservoir_weight_offset=-1.0)
+			delayed_readouts_reservoir_weight_scale=0.5, delayed_readouts_reservoir_weight_offset=-0.45,
+			reservoir_num_units=400, reservoir_reservoir_max_delay=10, reservoir_reservoir_spectral_radius=2.0, reservoir_reservoir_weight_offset=-1.0)
 
 		super(net_alg_learn_predict, self).__init__(data_source_prediction, data_source_trading, trading_interface)
 
@@ -72,11 +72,16 @@ class net_alg_learn_predict(alg):
 
 			if self.previous_desired_spike_was_buy:
 				self.trading_interface.close()
-				self.trading_interface.short_sell(self.data_index)
+				#self.trading_interface.short_sell(self.data_index)
+				
+				self.trading_interface.buy(self.data_index)
 			else:
 				self.trading_interface.close()
-				self.trading_interface.buy(self.data_index)
+				#self.trading_interface.buy(self.data_index)
 
+
+				self.trading_interface.short_sell(self.data_index)
+				
 		# learn for (t - t_p)
 		# learn either if there was a desired spike at (t - t_p), or an actual spike at (t - t_p)
 		# can't learn sooner spikes because spike train derived from data only goes up to (t - t_p) in network's timescale

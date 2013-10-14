@@ -84,7 +84,7 @@ def test_alg():
 	
 	
 	for t in range(0,T):
-		if t % 1000 == 0:
+		if t % 100 == 0:
 			print 't: '+str(t)+' of '+str(T)
 		
 		if t==T-1:
