@@ -74,7 +74,7 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._init_reservoir_delayed_readouts_connectivity(num_delayed_readouts, reservoir_delayed_readouts_delay_step)
 		self._init_delayed_readouts_reservoir_connectivity(delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset)
 		
-		self._init_spike_storing()
+		self._init_spike_storing(record_spikes_begin = 1000)
 		
 		self._kick_start_network()
 	
@@ -89,16 +89,16 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		
 		self.readout_v = 0.0
 	
-	def _init_spike_storing(self):
-
-		self.record_readout_spikes_begin = 0
+	def _init_spike_storing(self, record_spikes_begin=0):
+		self.record_readout_spikes_begin = record_spikes_begin
 		self.store_readout_spike_times = []
 		self.store_readout_spike_units = []
 	
-		self.record_delayed_readout_spikes_begin = 0
+		self.record_delayed_readout_spikes_begin = record_spikes_begin
 		self.store_delayed_readout_spike_times = []
 		self.store_delayed_readout_spike_units = []
-
+		
+		self.record_spikes_begin = record_spikes_begin
 	
 	def _init_delayed_readout_units(self, num_delayed_readouts):
 		# !!! initialize !!!
@@ -341,11 +341,15 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		
 		ax.cla()
 		
+		ax.set_xlim([self.record_spikes_begin, self.t])
+				
 		ax.plot(self.store_spike_times, self.store_spike_units, 'k.')
 		ax.plot(self.store_delayed_readout_spike_times, np.array(self.store_delayed_readout_spike_units) + self.num_reservoir_units, 'b.')
 		ax.plot(self.store_readout_spike_times, np.array(self.store_readout_spike_units) + self.num_reservoir_units + self.num_delayed_readouts, 'r.')
 		
 		ax.set_ylim([-1, self.num_reservoir_units + self.num_delayed_readouts + 1])
+
+		
 		
 		#filename = folder + '/spikes_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
 		filename = folder + '/spikes_' + prefix + '.png'

@@ -28,12 +28,17 @@ class data_source_file(data_source):
 		index=0
 		for data_file in data_file_list:
 			
-			a=sio.loadmat(data_file+'.mat')			
-			a=np.array(a['close'][skip_steps::]).flatten()
-			#a=np.array(a[data_file][skip_steps::]).flatten()
-			#print a.shape
-			#print data_file
-			#print a.shape[0]
+			fileName, fileExtension = os.path.splitext(data_file)
+			if fileExtension == '' or fileExtension == '.mat':
+				a=sio.loadmat(data_file+'.mat')			
+				a=np.array(a['close'][skip_steps::]).flatten()
+				#a=np.array(a[data_file][skip_steps::]).flatten()
+				#print a.shape
+				#print data_file
+				#print a.shape[0]
+			else:
+				a = np.loadtxt(data_file)
+			
 			
 			if self.all_data is None:
 				self.all_data = np.zeros((len(data_file_list), a.shape[0]))
