@@ -18,27 +18,27 @@ from net.algorithms.encoder_predict_alg import encoder_predict_alg
 
 from set_results_folder import results_folder
 
-def test_network():
-	print 'initializing network...'
-	
-	t_p = 128
-	net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=t_p*2,
-		feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
-		readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.001,
-		num_units=100, max_delay=10, spectral_radius=0.5, weight_offset=-1.0
-		)
-	
-	print 'starting simulation...'
-	for k in range(0, 1000):
-		net.step()
-	
-	fig = plt.figure(figsize=(20, 10))
-	ax = fig.add_subplot(1, 1, 1)
-	
-	folder = results_folder
-	
-	net.print_spike_raster(folder, fig, ax, prefix='')
-	net.print_avalanche_plot(folder, fig, ax, prefix='')
+# def test_network():
+# 	print 'initializing network...'
+# 	
+# 	t_p = 128
+# 	net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=t_p*2,
+# 		feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
+# 		readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.001,
+# 		num_units=100, max_delay=10, spectral_radius=0.5, weight_offset=-1.0
+# 		)
+# 	
+# 	print 'starting simulation...'
+# 	for k in range(0, 1000):
+# 		net.step()
+# 	
+# 	fig = plt.figure(figsize=(20, 10))
+# 	ax = fig.add_subplot(1, 1, 1)
+# 	
+# 	folder = results_folder
+# 	
+# 	net.print_spike_raster(folder, fig, ax, prefix='')
+# 	net.print_avalanche_plot(folder, fig, ax, prefix='')
 
 def test_alg():
 	
@@ -60,10 +60,10 @@ def test_alg():
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
-	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	
-	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/testing_data/MackeyGlass_t17.txt'], skip_steps=0)
+	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/testing_data/MackeyGlass_t17.txt'], skip_steps=0)
 	
 	data_source_trading = data_source_prediction
 	
@@ -74,15 +74,15 @@ def test_alg():
 	
 	data_index = 0
 	trading_index = 0
-	T = 2000 #20 * 23400-10
-	
-	
+	T = 4500 #20 * 23400-10
+	record_spikes_begin = 4100
+	t_p = 40 #128
 	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
 	
 	initial_price = data_source_trading.get_current_value(trading_index)
 	
 	#alg_0 = encoder_predict_alg(data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index)
-	alg_0 = net_alg_learn_predict(data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index)
+	alg_0 = net_alg_learn_predict(t_p, data_source_prediction, data_source_trading, trading_interface_0, data_index=data_index, trading_index=trading_index, record_spikes_begin=record_spikes_begin)
 	
 	
 	for t in range(0,T):
@@ -105,19 +105,21 @@ def test_alg():
 	#print ratios
 	print 'initial price'
 	print initial_price
-	print 'Num RT trades: '+str(len(ratios))
-	print 'Mean Ratios: '+str(np.mean(ratios))
-	print 'Prod Ratios: '+str(np.prod(ratios))
-	print 'Median Ratios: '+str(np.median(ratios))
-	print 'Max Ratios: '+str(np.amax(ratios))
-	print 'Min Ratios: '+str(np.amin(ratios))
-	ratios=np.array(ratios)
-	print 'Prop ratios > 1.0: '+str(len(ratios[np.nonzero(ratios>1.0)])*1.0/( len(ratios)*1.0 ))
-	print 'Prop ratios < 1.0: '+str(len(ratios[np.nonzero(ratios<1.0)])*1.0/( len(ratios)*1.0 ))
-	print 'Prop ratios = 1.0: '+str(len(ratios[np.nonzero(ratios==1.0)])*1.0/( len(ratios)*1.0 ))
-	print 'Final/initial price: '+str(final_price/initial_price)
-	print 'mean holding time: '+str(np.mean(np.diff(ratio_times)))
-	print 'median holding time: '+str(np.median(np.diff(ratio_times)))
+	
+	if len(ratios)>0:
+		print 'Num RT trades: '+str(len(ratios))
+		print 'Mean Ratios: '+str(np.mean(ratios))
+		print 'Prod Ratios: '+str(np.prod(ratios))
+		print 'Median Ratios: '+str(np.median(ratios))
+		print 'Max Ratios: '+str(np.amax(ratios))
+		print 'Min Ratios: '+str(np.amin(ratios))
+		ratios=np.array(ratios)
+		print 'Prop ratios > 1.0: '+str(len(ratios[np.nonzero(ratios>1.0)])*1.0/( len(ratios)*1.0 ))
+		print 'Prop ratios < 1.0: '+str(len(ratios[np.nonzero(ratios<1.0)])*1.0/( len(ratios)*1.0 ))
+		print 'Prop ratios = 1.0: '+str(len(ratios[np.nonzero(ratios==1.0)])*1.0/( len(ratios)*1.0 ))
+		print 'Final/initial price: '+str(final_price/initial_price)
+		print 'mean holding time: '+str(np.mean(np.diff(ratio_times)))
+		print 'median holding time: '+str(np.median(np.diff(ratio_times)))
 	
 	#if len(ratio_times>0):
 	#	print 'min holding time: '+str(np.min(np.diff(ratio_times)))
@@ -146,9 +148,21 @@ def test_alg():
 
 		folder = results_folder
 
-		alg_0.net.print_spike_raster(folder, fig, ax, prefix='')
+		alg_0.net.print_spike_raster(folder, fig, ax, prefix='', extra_data=alg_0.desired_spike_store)
 		alg_0.net.print_avalanche_plot(folder, fig, ax, prefix='')
+		
+		
+		# encoder output
+		
+		ax.cla()
+		ax.plot(alg_0.enc_x_store, 'k-')
+		filename = folder + '/encoder_output.png'
+		fig.savefig(filename, dpi=100)
 
+		alg_0.data_source_prediction.plot_data(folder, data_row=0, start_time=0, end_time=T)
+		
+
+		
 if __name__ == '__main__':
 	#test_network()
 	test_alg()

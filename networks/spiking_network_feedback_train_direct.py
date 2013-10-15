@@ -51,7 +51,8 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset, reservoir_readout_learning_rate, 
 		num_delayed_readouts, reservoir_delayed_readouts_delay_step,
 		delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset,
-		reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset):
+		reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset, 
+		record_spikes_begin=0):
 		
 		
 		reservoir_reservoir_max_delay = max(reservoir_reservoir_max_delay, num_delayed_readouts * reservoir_delayed_readouts_delay_step)
@@ -74,12 +75,12 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		self._init_reservoir_delayed_readouts_connectivity(num_delayed_readouts, reservoir_delayed_readouts_delay_step)
 		self._init_delayed_readouts_reservoir_connectivity(delayed_readouts_reservoir_weight_scale, delayed_readouts_reservoir_weight_offset)
 		
-		self._init_spike_storing(record_spikes_begin = 1000)
+		self._init_spike_storing(record_spikes_begin = record_spikes_begin)
 		
 		self._kick_start_network()
 	
 	def _init_learning_params(self, reservoir_readout_learning_rate):
-		self.stdp_timescale = 20
+		self.stdp_timescale = 10
 		self.reservoir_readout_learning_rate = reservoir_readout_learning_rate
 	
 	def _init_readout_unit(self):
@@ -117,7 +118,10 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 	def _init_reservoir_readout_connectivity(self, reservoir_readout_init_weight_scale, reservoir_readout_init_weight_offset):
 		
 		self.W_reservoir_readout = reservoir_readout_init_weight_scale * ( np.random.random((1,self.num_reservoir_units)) + reservoir_readout_init_weight_offset )
-	
+		
+		#print 'WFAPSJGASG'
+		#print self.W_reservoir_readout
+		
 	def _init_reservoir_delayed_readouts_connectivity(self, num_delayed_readouts, reservoir_delayed_readouts_delay_step):
 		pass
 		#cloned_readout_max_delay = cloned_readout_delay_step * num_cloned_readouts
@@ -230,6 +234,8 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		# self.readout_spike_history 
 		
 		# update readout neuron
+		#print 'input to readout: '+str(input_I)
+		
 		temp = input_I * (1.0/self.IF_C) * self.dt
 		self.readout_v = self.readout_v + temp
 		V = self.readout_v
@@ -303,9 +309,11 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		return bool(self.readout_spike_history[steps_back])
 	
 	def learn_desired_spike(self, steps_back=10):
+		print 'learning desired spike at: '+str(self.t-steps_back)
 		self._learn_spike_at_time(steps_back, sign=1.0)
 	
 	def learn_actual_spike(self, steps_back=10):
+		print 'learning actual spike at: '+str(self.t-steps_back)
 		self._learn_spike_at_time(steps_back, sign=-1.0)
 		
 	def _learn_spike_at_time(self, steps_back=10, sign=1.0):
@@ -324,13 +332,16 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		
 		delta_W = sign * self.reservoir_readout_learning_rate * np.exp(-(post_spike_time - reservoir_units_last_active_before_post_spike)/self.stdp_timescale)
 		
+		#print 'delta_W'
+		#print delta_W
+		
 		#print [np.amin(delta_W), np.amax(delta_W)]
-		
+		#print 'before: '+str(np.sum(self.W_reservoir_readout)) 
 		self.W_reservoir_readout[:] += delta_W
+		#print 'after: '+str(np.sum(self.W_reservoir_readout))
 		
-		
-	def print_spike_raster(self, folder, fig, ax, prefix=''):
-		
+	def print_spike_raster(self, folder, fig, ax, prefix='', extra_data=None):
+		# if extra data not none: extra spike train to plot
 		
 		# self.store_readout_spike_times = []
 		# self.store_readout_spike_units = []
@@ -347,7 +358,11 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		ax.plot(self.store_delayed_readout_spike_times, np.array(self.store_delayed_readout_spike_units) + self.num_reservoir_units, 'b.')
 		ax.plot(self.store_readout_spike_times, np.array(self.store_readout_spike_units) + self.num_reservoir_units + self.num_delayed_readouts, 'r.')
 		
-		ax.set_ylim([-1, self.num_reservoir_units + self.num_delayed_readouts + 1])
+		if extra_data is not None:
+			ax.plot(np.array(extra_data), (0 + 1 + self.num_reservoir_units + self.num_delayed_readouts) * np.ones(len(extra_data)), 'g.')
+			
+		
+		ax.set_ylim([-1, self.num_reservoir_units + self.num_delayed_readouts + 2])
 
 		
 		

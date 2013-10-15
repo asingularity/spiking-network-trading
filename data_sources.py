@@ -86,11 +86,12 @@ class data_source_file(data_source):
 
 	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1):		
 		
-		fig1 = plt.figure(figsize=(14,8))
+		fig1 = plt.figure(figsize=(20, 10))
 		ax1 = fig1.add_subplot(1,1,1)
 		
 		ax1.plot(self.all_data[data_row, start_time:end_time], '-')
-		fig1.savefig(folder + '/' + self.data_names[data_row] + '.png', dpi=100)
+		#self.data_names[data_row]
+		fig1.savefig(folder + '/' + 'DataSource' + '.png', dpi=100)
 		
 	def plot_all_data(self, folder, start_time=0, end_time=-1):
 		for r in range(self.all_data.shape[0]):

@@ -23,12 +23,12 @@ from net.net_utils.set_results_folder import results_folder
 # ************ Network algorithm - Learn Prediction Directly ************
 
 class net_alg_learn_predict(alg):
-	def __init__(self, data_source_prediction, data_source_trading, trading_interface, data_index=0, trading_index=0):
+	def __init__(self, t_p, data_source_prediction, data_source_trading, trading_interface, data_index=0, trading_index=0, record_spikes_begin=0):
 		self.data_index = data_index
 		self.trading_index = trading_index
 
 		# prediction time in seconds
-		self.t_p = 128
+		self.t_p = t_p
 
 		# initialize network
 		# this is wrong:	
@@ -40,20 +40,26 @@ class net_alg_learn_predict(alg):
 			
 		# this might be less wrong:
 		self.net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=self.t_p*2, 
-			reservoir_readout_init_weight_scale=0.5, reservoir_readout_init_weight_offset=-0.35, reservoir_readout_learning_rate=0.000001, #1, #0.00001, 
+			reservoir_readout_init_weight_scale=0.5, reservoir_readout_init_weight_offset=0.0, reservoir_readout_learning_rate=0.0001, #0.000001, #1, #0.00001, 
 			num_delayed_readouts=20, reservoir_delayed_readouts_delay_step=1,
 			delayed_readouts_reservoir_weight_scale=0.5, delayed_readouts_reservoir_weight_offset=-0.45,
-			reservoir_num_units=200, reservoir_reservoir_max_delay=10, reservoir_reservoir_spectral_radius=2.0, reservoir_reservoir_weight_offset=-1.0)
+			reservoir_num_units=100, reservoir_reservoir_max_delay=20, reservoir_reservoir_spectral_radius=2.0, reservoir_reservoir_weight_offset=-1.0,
+			record_spikes_begin=record_spikes_begin)
 
 		super(net_alg_learn_predict, self).__init__(data_source_prediction, data_source_trading, trading_interface)
 
 		self.encoder = None
 		self.encoder = self._init_encoder()
-
+		
+		self.desired_spike_store = []
+		
 	def _init_encoder(self):
-		enc = derivative_encoder(bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, max_deriv=0.0002*0.5, data_0=self.data_source_prediction.get_current_value(self.data_index)) 
+		#enc = derivative_encoder(bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, max_deriv=0.002*0.5, data_0=self.data_source_prediction.get_current_value(self.data_index)) 
+		
+		enc = derivative_encoder(bandwidth=8.1*8.0/1024.0, pulse_rate=8.1*8.0/512.0, max_deriv=0.002*0.5, data_0=self.data_source_prediction.get_current_value(self.data_index)) 
+		self.enc_x_store = []
 		return enc
-
+		
 	def step(self):
 		self.net.step()
 
@@ -61,7 +67,11 @@ class net_alg_learn_predict(alg):
 		# 	assigns variable self.data_spike_now to True or False
 		#	also responsible for setting self.previous_desired_spike_was_buy
 		[self.data_spike_now, self.previous_desired_spike_was_buy] = self.encoder.step(data=self.data_source_prediction.get_current_value(self.data_index))
-
+		self.enc_x_store.append(-(1.0/self.encoder.g1)*self.encoder.x)
+		
+		if self.data_source_prediction.t%23400 == 0:
+			self.encoder = self._init_encoder()
+		
 		# get current network output (spike or no spike)
 		spike = self.net.output_spike(steps_back=0)
 
@@ -98,6 +108,9 @@ class net_alg_learn_predict(alg):
 		if desired_spike_t_minus_predict:
 			# learn positive (exponential STDP)
 			self.net.learn_desired_spike(steps_back=self.t_p)
+			
+			if self.net.t-self.t_p > 0:
+				self.desired_spike_store.append(self.net.t-self.t_p)
 
 		# actual spike depends on network
 		if self.net.output_spike(steps_back=self.t_p):
