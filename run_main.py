@@ -47,8 +47,8 @@ def test_alg():
 	
 	
 	#T = 1 * 23400 #21*23400
-	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
-	#	'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
+	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
+		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
 	#	'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0*23400)
 	
@@ -60,7 +60,7 @@ def test_alg():
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SDIV_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=19*23400)
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/FREE_ETFS/SIL_21_days_MISSING_1SEC_SOMEDAYS'], skip_steps=0*23400)
 	
-	data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	
 	#data_source_prediction = data_source_file(['transfer/SPNET_SHARE/DATA/testing_data/MackeyGlass_t17.txt'], skip_steps=0)
@@ -72,11 +72,12 @@ def test_alg():
 	#data_source_trading = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=0*23400)
 	
 	
-	data_index = 0
-	trading_index = 0
-	T = 4500 #20 * 23400-10
+	data_index = 6
+	trading_index = 6
+	
+	T = 3*23400 #20 * 23400-10
 	record_spikes_begin = 4100
-	t_p = 40 #128
+	t_p = 30 #128
 	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
 	
 	initial_price = data_source_trading.get_current_value(trading_index)
@@ -159,7 +160,7 @@ def test_alg():
 		filename = folder + '/encoder_output.png'
 		fig.savefig(filename, dpi=100)
 
-		alg_0.data_source_prediction.plot_data(folder, data_row=0, start_time=0, end_time=T)
+		alg_0.data_source_prediction.plot_data(folder, data_row=data_index, start_time=0, end_time=T)
 		
 
 		
