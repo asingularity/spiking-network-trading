@@ -198,8 +198,8 @@ class spiking_network_readout_feedback_train_direct(spiking_network):
 		row_indices = np.tile(row_indices, (1, num_reservoir_units))
 		
 		W_temp[row_indices.astype(int), index_array.astype(int)] = np.tile(W_reservoir_readout, (num_delayed_readouts, 1))
-		
-		input_I_to_delayed_readouts = np.dot(W_temp, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat))
+				
+		input_I_to_delayed_readouts = np.dot(W_temp, alpha(self.t - self.delayed_reservoir_unit_activity_times_flat[0:W_temp.shape[1]]))
 		
 		return input_I_to_delayed_readouts
 		

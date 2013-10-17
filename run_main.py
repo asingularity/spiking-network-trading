@@ -75,7 +75,7 @@ def test_alg():
 	data_index = 6
 	trading_index = 6
 	
-	T = 3*23400 #20 * 23400-10
+	T = 1*23400 #20 * 23400-10
 	record_spikes_begin = 4100
 	t_p = 30 #128
 	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
