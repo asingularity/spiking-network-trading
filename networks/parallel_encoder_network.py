@@ -13,10 +13,42 @@ from net.networks.network import alpha
 
 class parallel_encoder_network(network):
 	'''
+	fix random seed.
+	
+	also: use sum of 3 sine waves as an artifical data source.
+		set up as data source type.
+	
 	network of parallel encoders with all-to-all connectivity, random, fixed delays (1 to start)
 	one external input (same per encoder)
 	sum and (optional) integration of output
 	no learning
+	
+	for wr:
+		>>> a = np.random.random((3,3))
+		>>> a
+		array([[ 0.11406851,  0.33612477,  0.76468697],
+		       [ 0.28805521,  0.4202426 ,  0.9479862 ],
+		       [ 0.23120481,  0.96756049,  0.81102732]])
+		>>> 0.5 * (a - np.transpose(a))
+		array([[ 0.        ,  0.02403478,  0.26674108],
+		       [-0.02403478,  0.        , -0.00978714],
+		       [-0.26674108,  0.00978714,  0.        ]])
+	
+	multiply output by Wr also (instead of summing with 1/N)
+	
+	fixed (vector) negative weight feedback of error (reconstructed (integrated) signal, actual signal) 
+	- same delay, as reservoir (1 for exampe), then comparison
+	
+	as if you subtract from input the error in the past
+	adapting the input?
+	modulating the input so the output is correct?
+	if I had added this much to input, output would have been correct
+	
+	based on output derivative can make prediction - taylor expansion
+	
+	or, classify with bits
+	
+	
 	'''
 	def __init__(self, num_units, input_weight, max_inter_delay, min_inter_weight, max_inter_weight):
 		# define parameters

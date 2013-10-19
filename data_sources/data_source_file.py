@@ -10,13 +10,8 @@ import scipy.io as sio
 import os
 from scipy.signal import chirp
 
-# ************ Data Sources ************
+from data_source import data_source
 
-class data_source(object):
-	def __init__(self):		
-		pass
-	
-	
 class data_source_file(data_source):
 	def __init__(self, data_file_list, skip_steps=0):
 		
@@ -84,7 +79,7 @@ class data_source_file(data_source):
 	def get_future_value(self, data_row, steps_ahead=0):
 		return self.get_future_values(data_row, start_steps_ahead=steps_ahead)
 
-	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None):		
+	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None, additional_v_lines=None):		
 		
 		fig1 = plt.figure(figsize=(20, 10))
 		ax1 = fig1.add_subplot(1,1,1)
@@ -94,6 +89,10 @@ class data_source_file(data_source):
 		if additional_data is not None:
 			ax1.plot(additional_data)
 		
+		if additional_v_lines is not None:
+			for t in additional_v_lines:
+				ax1.axvline(x=t, color='r')
+		
 		#self.data_names[data_row]
 		fig1.savefig(folder + '/' + 'DataSource' + '.png', dpi=100)
 		
@@ -102,60 +101,6 @@ class data_source_file(data_source):
 			self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time)
 
 
-class data_source_realtime_mysql(data_source):
-	def __init__(self):
-		pass
-
-	def step(self):
-		self.t+=1
-		# TODO - has to wait until next time step
-
-	def get_current_time(self):
-		return self.t
-
-	def get_past_values(self, data_row, steps=1, step_size=1, order=-1):
-		# how many steps into the past?
-		# returns array
-		pass
-
-	def get_past_value(self,data_row,steps_back=0):
-		pass
-
-	def get_current_value(self,data_row):
-		# [open,close,high,low]=mysql(['select open,close,high,low from tickdata where symbol = "' symbol '" order by data_date desc limit 1']);
-		pass
-
-	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1):		
-
-		fig1 = plt.figure(figsize=(14,8))
-		ax1 = fig1.add_subplot(1,1,1)
-
-		#ax1.plot(self.all_data[data_row, start_time:end_time], '-')
-		fig1.savefig(folder + '/' + self.data_names[data_row] + '.png', dpi=100)
-
-
-	
-if __name__ == '__main__':
-	
-	
-	# has inconsistent length of data:
-	#data_source_1 = data_source_file(['ABT_21_days', 'BMY_21_days', 'ESRX_21_days', 'GILD_21_days', 'HCA_21_days', 'HLF_21_days', 'HOLX_21_days',
-	#	'HUM_21_days', 'JNJ_21_days', 'KERX_21_days', 'MDT_21_days', 'MRK_21_days', 'PFE_21_days', 'STJ_21_days', 'TMO_21_days', 'UNH_21_days'])		
-			
-	# KERX and GILD have weird data:
-	#data_source_1 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'GILD_21_days', 'HLF_21_days', 'HOLX_21_days',
-	#	'JNJ_21_days', 'KERX_21_days', 'MRK_21_days', 'PFE_21_days'])		
-	
-	# consistent data
-	data_source_1 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
-		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'])		
-	
-	#data_source_1.plot_all_data(folder='/Users/ibolyaszuromi/sp/plots/', start_time=0, end_time=-1)
-	data_source_1.plot_all_data(folder='/Users/ibolyaszuromi/sp/plots/', start_time=23400*14, end_time=23400*15)
-		
-			
-			
-			
 			
 			
 			
