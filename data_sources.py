@@ -84,12 +84,16 @@ class data_source_file(data_source):
 	def get_future_value(self, data_row, steps_ahead=0):
 		return self.get_future_values(data_row, start_steps_ahead=steps_ahead)
 
-	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1):		
+	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None):		
 		
 		fig1 = plt.figure(figsize=(20, 10))
 		ax1 = fig1.add_subplot(1,1,1)
 		
-		ax1.plot(self.all_data[data_row, start_time:end_time], '-')
+		ax1.plot(self.all_data[data_row, start_time:end_time], 'b-')
+		
+		if additional_data is not None:
+			ax1.plot(additional_data)
+		
 		#self.data_names[data_row]
 		fig1.savefig(folder + '/' + 'DataSource' + '.png', dpi=100)
 		

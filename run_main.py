@@ -18,28 +18,6 @@ from net.algorithms.encoder_predict_alg import encoder_predict_alg
 
 from set_results_folder import results_folder
 
-# def test_network():
-# 	print 'initializing network...'
-# 	
-# 	t_p = 128
-# 	net = spiking_network_readout_feedback_train_direct(readout_spike_history_steps=t_p*2,
-# 		feedback_input_weight_scale=0.5, feedback_input_weight_offset=-0.35, feedback_input_max_delay=10,
-# 		readout_init_weight_scale=0.5, readout_init_weight_offset=-0.35, readout_max_delay=10, readout_learning_rate=0.001,
-# 		num_units=100, max_delay=10, spectral_radius=0.5, weight_offset=-1.0
-# 		)
-# 	
-# 	print 'starting simulation...'
-# 	for k in range(0, 1000):
-# 		net.step()
-# 	
-# 	fig = plt.figure(figsize=(20, 10))
-# 	ax = fig.add_subplot(1, 1, 1)
-# 	
-# 	folder = results_folder
-# 	
-# 	net.print_spike_raster(folder, fig, ax, prefix='')
-# 	net.print_avalanche_plot(folder, fig, ax, prefix='')
-
 def test_alg():
 	
 	#T = 20*23400
@@ -75,8 +53,8 @@ def test_alg():
 	data_index = 6
 	trading_index = 6
 	
-	T = 1*23400 #20 * 23400-10
-	record_spikes_begin = 4100
+	T = int(.8*23400) #20 * 23400-10
+	record_spikes_begin = 0 #4100
 	t_p = 30 #128
 	trading_interface_0 = trading_interface_historical(data_source_trading, use_commissions=False)
 	
