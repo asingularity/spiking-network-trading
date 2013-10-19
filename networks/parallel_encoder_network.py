@@ -48,6 +48,9 @@ class parallel_encoder_network(network):
 	
 	or, classify with bits
 	
+	and, recurrence-based prediction- bit distance
+		how far ahead can we predict
+		for higher dimensional - need bitwise distance measure
 	
 	'''
 	def __init__(self, num_units, input_weight, max_inter_delay, min_inter_weight, max_inter_weight):
