@@ -43,6 +43,7 @@ class parallel_encoder_network(network):
 	adapting the input?
 	modulating the input so the output is correct?
 	if I had added this much to input, output would have been correct
+	could also feed back predicted value
 	
 	based on output derivative can make prediction - taylor expansion
 	
