@@ -8,6 +8,7 @@ import math
 import commands
 import scipy.io as sio
 import os
+from math import pi
 from scipy.signal import chirp
 
 from data_source import data_source
@@ -25,13 +26,13 @@ class data_source_sum_of_sines(data_source):
 		x = np.arange(num_points)
 		a = np.zeros(num_points)
 		
-		for period in period_list:
-			a = a + np.sin(x * 1.0)
+		n = len(amplitude_list)
+		for k in range(n):
+			a = a + amplitude_list[k] * np.sin(x * 1.0/(period_list[k] / (2.0 * pi)) + phase_list[k])
 		
 		self.all_data[0, :] = a[:]
 		
 		print self.all_data.shape
-		self.data_names.append(data_file)
 			
 	def step(self):
 		self.t+=1
