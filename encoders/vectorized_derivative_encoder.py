@@ -71,7 +71,7 @@ class vectorized_derivative_encoder(object):
 		self.z[:] = self.z_updated[:]
 		self.x[:] = x_updated[:]
 		
-		return [self.spike, self.spike_is_buy]
+		return [self.x, self.z, self.spike, self.spike_is_buy]
 		
 	def prev_spike_buy_is_valid(self):
 		''' 

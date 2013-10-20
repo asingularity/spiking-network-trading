@@ -14,7 +14,7 @@ from scipy.signal import chirp
 from data_source import data_source
 
 class data_source_sum_of_sines(data_source):
-	def __init__(self, amplitude_list, period_list, phase_list, num_points):
+	def __init__(self, amplitude_list, period_list, phase_list, offset, num_points):
 		
 		self.all_data = None
 		self.t = 0
@@ -24,7 +24,7 @@ class data_source_sum_of_sines(data_source):
 		
 		# here we construct the data
 		x = np.arange(num_points)
-		a = np.zeros(num_points)
+		a = np.zeros(num_points) + offset
 		
 		n = len(amplitude_list)
 		for k in range(n):
@@ -69,29 +69,6 @@ class data_source_sum_of_sines(data_source):
 	def get_future_value(self, data_row, steps_ahead=0):
 		return self.get_future_values(data_row, start_steps_ahead=steps_ahead)
 
-	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None, additional_v_lines=None):		
-		
-		fig1 = plt.figure(figsize=(20, 10))
-		ax1 = fig1.add_subplot(1,1,1)
-		
-		ax1.plot(self.all_data[data_row, start_time:end_time], 'b-')
-		
-		if additional_data is not None:
-			ax1.plot(additional_data)
-		
-		if additional_v_lines is not None:
-			for t in additional_v_lines:
-				ax1.axvline(x=t, color='r')
-		
-		fig1.savefig(folder + '/' + 'DataSource' + '.png', dpi=100)
-		
-	def plot_all_data(self, folder, start_time=0, end_time=-1):
-		for r in range(self.all_data.shape[0]):
-			self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time)
-
-
-			
-			
 			
 			
 			

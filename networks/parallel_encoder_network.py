@@ -54,30 +54,28 @@ class parallel_encoder_network(network):
 		for higher dimensional - need bitwise distance measure
 	
 	'''
-	def __init__(self, num_units, input_weight, max_inter_delay, min_inter_weight, max_inter_weight):
+	def __init__(self, num_units, input_weight, min_inter_weight, max_inter_weight, bandwidth, pulse_rate, max_deriv, data_0):
 		# define parameters
 		self._num_units = num_units
 		self._input_weight = input_weight
-		self._max_inter_delay = max_inter_delay
+		
 		self._min_inter_weight = min_inter_weight
 		self._max_inter_weight = max_inter_weight
+		
+		max_inter_delay = 1
+		self._max_inter_delay = max_inter_delay
 		
 		# simulation parameters 
 		self.dt = 1.0
 		self.t = 0
 		
-		# define weight matrix
-		self.W = min_inter_weight +  (max_inter_weight - min_inter_weight) * np.random.random((self._num_units, self._num_units * self._max_inter_delay))
+		self._init_connectivity(num_units, min_inter_weight, max_inter_weight, max_inter_delay)
 		
-		# unit input array and state variables
-		self.units_I = np.zeros((self.num_reservoir_units, 1))
-		self.units_S = np.zeros((self.num_unit_state_vars, self.num_reservoir_units))
+		self._init_vectorized_encoders(num_units, bandwidth, pulse_rate, max_deriv, data_0)
 		
-		# unit delayed activity matrix, and reshaped array (flattened matrix)
-		# can't have reshape of this activity array for now because we have to .roll it, which can't be done in place.
-		self.delayed_unit_activity_times = -1000 * np.ones((self.max_delay, self.num_reservoir_units))
+		self.delayed_unit_activity_times = -1000 * np.ones((max_inter_delay, num_units))
 		self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_reservoir_units))
-		self.delayed_reservoir_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1))
+		self.delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1))
 		
 		# storing activity
 		self.record_spikes_begin = 0
@@ -86,12 +84,33 @@ class parallel_encoder_network(network):
 		
 		self.cluster_counts = []
 		self.curr_cluster_count = 0
+	
+	
+	def _init_connectivity(self, num_units, min_inter_weight, max_inter_weight, max_inter_delay):
 		
-		super(spiking_network, self).__init__()
+		assert max_inter_delay == 1
 		
-	def step(self, input_I=0.0):
-		# if input is scalar: assigned to all units
-		# if input is array or list: assigned to individual units
+		self.W = min_inter_weight +  (max_inter_weight - min_inter_weight) * np.random.random((num_units, num_units * max_inter_delay))
+		self.W = 0.5 * (self.W - np.transpose(self.W))
+		
+		for k in range(num_units):
+			self.W[k, k] = 0.0
+	
+	def _init_vectorized_encoders(self, num_units, bandwidth, pulse_rate, max_deriv, data_0):
+		self._encoder = vectorized_derivative_encoder(num_units=num_units, bandwidth=bandwidth, pulse_rate=pulse_rate, max_deriv=max_deriv, data_0=data_0) 
+		
+	def step(self, data_value):
+		
+		# calculate all-to-all input
+		
+		
+		# step all units
+		[x, z, data_spike_now, previous_desired_spike_was_buy] = self._encoder.step(self._input_weight * data_value)
+		
+		# calculate sum output 
+		
+		
+		
 		
 		# update I from input
 		self.units_I[:] = 0.0
@@ -140,7 +159,6 @@ class parallel_encoder_network(network):
 		
 		self.t = self.t + self.dt
 		
-		super(spiking_network, self).step()
 
 	def print_avalanche_plot(self, folder, fig, ax, prefix=''):
 		ax.cla()
