@@ -34,15 +34,15 @@ def init_data_source():
 if __name__ == "__main__":
 
 	
-	T = 1 * 5000
-	num_units = 20
+	T = 1 * 2000
+	num_units = 80
 	plot_spike_lines = False
 	
 	data_source_0, data_index = init_data_source()
 	
-	net = parallel_encoder_network(num_units=num_units, input_weight=1.0, min_inter_weight=-0.2, 
+	net = parallel_encoder_network(num_units=num_units, input_weight=1.0, min_inter_weight=-0.02, 
 									max_inter_weight=0.0, bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, 
-									max_deriv=0.0002*0.5, data_0=data_source_0.get_current_value(data_index))
+									max_deriv=0.002*0.5, data_0=data_source_0.get_current_value(data_index))
 	
 	x_store = np.zeros((T, num_units))
 	sum_z_store = np.zeros(T)
@@ -56,7 +56,7 @@ if __name__ == "__main__":
 			spike_times_unit_0.append(t)
 		
 		x_store[t, :] = -(1.0/net._encoder.g1)*x[:]
-		sum_z_store[t] = sum_z
+		sum_z_store[t] = sum_z # sum_z
 		
 		data_source_0.step()
 
