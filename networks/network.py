@@ -10,7 +10,7 @@ import scipy.io as sio
 import os
 import random
 
-from set_results_folder import results_folder
+from net.net_utils.set_results_folder import results_folder
 
 def alpha(dt, pre_alpha=1.0, tau=0.7):
 	#	technically, dt should extend into the past, and this function should sum over all historical spikes.	

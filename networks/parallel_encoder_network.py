@@ -10,6 +10,7 @@ import random
 
 from net.networks.network import network
 from net.networks.network import alpha
+from net.encoders.vectorized_derivative_encoder import vectorized_derivative_encoder
 
 class parallel_encoder_network(network):
 	'''
@@ -73,9 +74,6 @@ class parallel_encoder_network(network):
 		
 		self._init_vectorized_encoders(num_units, bandwidth, pulse_rate, max_deriv, data_0)
 		
-		self.delayed_unit_activity_times = -1000 * np.ones((max_inter_delay, num_units))
-		self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_reservoir_units))
-		self.delayed_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1))
 		
 		# storing activity
 		self.record_spikes_begin = 0
@@ -98,111 +96,21 @@ class parallel_encoder_network(network):
 	
 	def _init_vectorized_encoders(self, num_units, bandwidth, pulse_rate, max_deriv, data_0):
 		self._encoder = vectorized_derivative_encoder(num_units=num_units, bandwidth=bandwidth, pulse_rate=pulse_rate, max_deriv=max_deriv, data_0=data_0) 
+		self.last_z = np.zeros(num_units)
 		
 	def step(self, data_value):
 		
 		# calculate all-to-all input
-		
+		all_input = np.dot(self.W, self.last_z)
 		
 		# step all units
-		[x, z, data_spike_now, previous_desired_spike_was_buy] = self._encoder.step(self._input_weight * data_value)
+		[x, z, data_spike_now, previous_desired_spike_was_buy] = self._encoder.step(self._input_weight * data_value + all_input)
 		
-		# calculate sum output 
-		
-		
-		
-		
-		# update I from input
-		self.units_I[:] = 0.0
-		self.units_I += input_I
-		
-		delayed_reservoir_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1)) 
-		self.delayed_reservoir_unit_activity_times_flat = delayed_reservoir_unit_activity_times_flat
-		
-		# update I from network with delayed connections
-		self.units_I += np.dot(self.W, alpha(self.t - delayed_reservoir_unit_activity_times_flat))
-		
-		# update neural dynamics (move to separate function!)
-		
-		temp = self.units_I * (1.0/self.IF_C) * self.dt
-		
-		self.units_S[0, :] = self.units_S[0, :] + temp[:, 0]
-		
-		# check if any fired
-		V = self.units_S[0, :].flatten()
-		spiked_units = np.nonzero(V >= 1.0)[0]
-		
-		self.units_S[0, spiked_units] = 0.0
-		
-		self.delayed_unit_activity_spikes = np.roll(self.delayed_unit_activity_spikes, 1, axis=0)
-		self.delayed_unit_activity_spikes[0, :] = 0
-		self.delayed_unit_activity_spikes[0, spiked_units] = 1
-		
-		
-		self.curr_cluster_count += len(spiked_units)
-		
-		if len(spiked_units) > 0:
-			spike_neurons_step = spiked_units
-			spike_times_step = np.ones(len(spiked_units))*self.t
-
-			if self.t > self.record_spikes_begin:
-				self.store_spike_units.extend(spike_neurons_step)
-				self.store_spike_times.extend(spike_times_step)
-		else:
-			self.cluster_counts.append(self.curr_cluster_count)
-			self.curr_cluster_count = 0
-				
-		# delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
-		# this works, because postsynatic arrival time is what matters- after delay
-		
-		self.delayed_unit_activity_times[np.nonzero(self.delayed_unit_activity_spikes)] = self.t
+		# history
+		self.last_z[:] = z[:]
 		
 		self.t = self.t + self.dt
 		
-
-	def print_avalanche_plot(self, folder, fig, ax, prefix=''):
-		ax.cla()
-
-		ax.set_xscale('log')
-		ax.set_yscale('log')
-
-		cluster_counts = np.array(self.cluster_counts)
-		cluster_counts = cluster_counts[np.nonzero(cluster_counts>0)]
+		# calculate sum output 
+		return [np.sum(z), x, z, data_spike_now, previous_desired_spike_was_buy]
 		
-		try:
-			# now we bin cluster_counts and find probability of each bin
-			max_count = np.amax(cluster_counts)
-			bins = 400
-			bin_size = max_count*1.0/(bins-1)
-			binned_cluster_counts = np.zeros(bins)
-			cluster_count_bins=np.arange(bins)*bin_size
-
-			for cluster in range(len(cluster_counts)):
-				# find bin
-				bin = math.floor(cluster_counts[cluster]/bin_size)
-
-				binned_cluster_counts[bin] += 1
-
-			p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
-
-			ax.plot(cluster_count_bins, p_cluster_count_bins, '.')
-
-			ax.set_xlim([1e-2, 1e2])
-
-			filename = folder + '/clusters_' + prefix + '.png'
-			fig.savefig(filename, dpi=100)
-		except:
-			print 'Failed to make avalanche plot. Probably no spikes. cluster_counts: '
-			print cluster_counts
-
-	def print_spike_raster(self, folder, fig, ax, prefix=''):
-
-		ax.cla()
-
-		ax.plot(self.store_spike_times, self.store_spike_units, 'k.')
-
-		ax.set_ylim([-1, self.num_reservoir_units])
-
-		#filename = folder + '/spikes_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
-		filename = folder + '/spikes_' + prefix + '.png'
-		fig.savefig(filename, dpi=100)
