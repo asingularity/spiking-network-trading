@@ -35,12 +35,12 @@ if __name__ == "__main__":
 
 	
 	T = 1 * 2000
-	num_units = 80
+	num_units = 20
 	plot_spike_lines = False
 	
 	data_source_0, data_index = init_data_source()
 	
-	net = parallel_encoder_network(num_units=num_units, input_weight=1.0, min_inter_weight=-0.02, 
+	net = parallel_encoder_network(num_units=num_units, input_weight=1.0, min_inter_weight=-0.02*4, 
 									max_inter_weight=0.0, bandwidth=4.1*8.0/1024.0, pulse_rate=4.1*8.0/512.0, 
 									max_deriv=0.002*0.5, data_0=data_source_0.get_current_value(data_index))
 	
