@@ -90,7 +90,7 @@ if __name__ == "__main__":
 	
 	fig1.savefig(results_folder + '/' + 'Sum_Z' + '.png', dpi=100)
 	
-	# 
-	#data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=sum_z_store, normalize_all=True, postfix='_with_sum_zstore_')
+	
+	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=sum_z_store, normalize_data=True, postfix='_with_sum_zstore_')
 	
 
