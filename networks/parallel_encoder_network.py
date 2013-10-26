@@ -66,6 +66,10 @@ class parallel_encoder_network(network):
 		max_inter_delay = 1
 		self._max_inter_delay = max_inter_delay
 		
+		self._bandwidth = bandwidth
+		self._pulse_rate = pulse_rate
+		self._max_deriv = max_deriv
+		
 		# simulation parameters 
 		self.dt = 1.0
 		self.t = 0
@@ -97,6 +101,9 @@ class parallel_encoder_network(network):
 	def _init_vectorized_encoders(self, num_units, bandwidth, pulse_rate, max_deriv, data_0):
 		self._encoder = vectorized_derivative_encoder(num_units=num_units, bandwidth=bandwidth, pulse_rate=pulse_rate, max_deriv=max_deriv, data_0=data_0) 
 		self.last_z = np.zeros(num_units)
+	
+	def reset_encoders(self, data_0):
+		self._init_vectorized_encoders(self._num_units, self._bandwidth, self._pulse_rate, self._max_deriv, data_0)
 		
 	def step(self, data_value):
 		
