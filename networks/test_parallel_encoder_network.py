@@ -36,7 +36,7 @@ if __name__ == "__main__":
 
 	
 	T = 1000 #5 * 23400
-	num_units = 80
+	num_units = 280
 	plot_spike_lines = False
 	
 	data_source_0, data_index = init_data_source()
@@ -79,15 +79,18 @@ if __name__ == "__main__":
 	
 	add_data = x_store
 
-	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=x_store, additional_v_lines=spike_times_unit_0)
+	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=x_store, additional_v_lines=spike_times_unit_0, postfix='_with_xstore_')
 	
 	
 	fig1 = plt.figure(figsize=(20, 10))
 	ax1 = fig1.add_subplot(1,1,1)
 
 	ax1.plot(sum_z_store, 'k.-')
+	ax1.axhline(y=0, color='r')
 	
 	fig1.savefig(results_folder + '/' + 'Sum_Z' + '.png', dpi=100)
 	
-
+	# 
+	#data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=sum_z_store, normalize_all=True, postfix='_with_sum_zstore_')
+	
 
