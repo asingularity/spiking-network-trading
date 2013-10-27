@@ -138,7 +138,16 @@ class parallel_encoder_network(network):
 
 	def get_x_store(self):
 		return self._x_store
-				
+	
+	def get_z_store(self):
+		return self._z_store
+	
+	def print_z_store_to_file(self, folder, postfix=None):
+		#f = open(folder + '/z_store.txt', 'w')
+		#for t in range(0, self._store_data_time):
+		#	f.write()
+		np.savetxt(folder + '/z_store.txt', self._z_store, fmt='%d')
+	
 	def plot_pulse_sequence(self, folder, unit=0, start_time=0, end_time=-1, postfix=None):
 		if self._store_data_time is not None:
 			if postfix is None:

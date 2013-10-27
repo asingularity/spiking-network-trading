@@ -69,7 +69,7 @@ def test_parallel_encoders(num_units=1):
 	"""
 	
 	#T = 20000
-	T = 5000
+	T = 500
 	num_units = num_units
 	
 	data_source_0, data_index = init_data_source_artificial()
@@ -91,6 +91,10 @@ def test_parallel_encoders(num_units=1):
 	add_data = None
 	pf = None
 	
+	
+	net.print_z_store_to_file(folder=results_folder, postfix=None)
+	
+	
 	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=add_data, additional_v_lines=None, postfix=pf)
 	
 	net.plot_pulse_sequence(folder=results_folder, unit=0, start_time=0, end_time=T, postfix=None)
@@ -104,5 +108,7 @@ def test_parallel_encoders(num_units=1):
 
 # ************ Main ************
 if __name__ == "__main__":
-	#test_parallel_encoders(num_units=1)
-	test_parallel_encoders(num_units=180 * 4)
+	test_parallel_encoders(num_units=20)
+	
+	#test_parallel_encoders(num_units=180 * 4)
+	
