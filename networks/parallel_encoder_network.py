@@ -125,7 +125,10 @@ class parallel_encoder_network(network):
 		if self._store_data_time is not None:
 			self._x_store[self.t, :] = -(1.0/self._encoder.g1) * x[:]
 			self._z_store[self.t, :] = z[:]
+			
+			
 			self._sum_z_store[self.t] = np.sum(z)
+			#self._sum_z_store[self.t] = np.sum(np.dot(self.W, z))
 			
 			
 		self.t = self.t + self.dt
