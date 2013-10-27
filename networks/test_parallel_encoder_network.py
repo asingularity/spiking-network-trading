@@ -49,9 +49,11 @@ def test_parallel_encoders(num_units=1):
 	data_source_0, data_index = init_data_source()
 	initial_data = data_source_0.get_current_value(data_index)
 	
+	bandwidth = 0.1*(0.8/1024.0)
+	
 	net = parallel_encoder_network(num_units=num_units, input_weight=1.0, min_inter_weight=-0.01*2, 
-									max_inter_weight=0.0, bandwidth=0.1*8.0/1024.0, pulse_rate=0.1*8.0/512.0, 
-									max_deriv=0.002*0.2, data_0=initial_data,
+									max_inter_weight=0.0, bandwidth=bandwidth, pulse_rate=2.0 * bandwidth, 
+									max_deriv=0.002 * 0.07, data_0=initial_data,
 									store_data_time=T)
 	
 	for t in range(0, T):
