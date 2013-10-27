@@ -157,7 +157,7 @@ class parallel_encoder_network(network):
 			pass
 		else:
 			pass
-		
+			
 	def plot_continuous_reconstruction(self, folder, unit=0, initial_data=0, start_time=0, end_time=-1, additional_data=None, postfix=None):
 		if self._store_data_time is not None:
 			if postfix is None:
@@ -181,5 +181,31 @@ class parallel_encoder_network(network):
 				ax1.plot(additional_data, 'b-')
 
 			fig1.savefig(folder + '/' + 'continuous_reconstruction_unit_' + str(unit) + postfix +  '.png', dpi=100)
+		else:
+			pass
+
+	def plot_continuous_reconstruction_from_sum(self, folder, initial_data=0, start_time=0, end_time=-1, additional_data=None, postfix=None):
+		if self._store_data_time is not None:
+			if postfix is None:
+				postfix = ''
+
+			fig1 = plt.figure(figsize=(20, 10))
+			ax1 = fig1.add_subplot(1,1,1)
+
+			reconstructed_signal = np.zeros(self._store_data_time)
+
+			s1 = initial_data
+
+
+			for t in range(0, self._store_data_time):
+				s1 += self._sum_z_store[t] * self.dt * self._encoder.bStar / self._num_units
+				reconstructed_signal[t] = s1
+
+			ax1.plot(reconstructed_signal, 'r-')
+
+			if additional_data is not None:
+				ax1.plot(additional_data, 'b-')
+
+			fig1.savefig(folder + '/' + 'continuous_reconstruction_sum_' + postfix +  '.png', dpi=100)
 		else:
 			pass

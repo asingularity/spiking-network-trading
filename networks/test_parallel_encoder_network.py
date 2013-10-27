@@ -31,10 +31,9 @@ def init_data_source():
 
 	return [data_source_0, data_index]
 
-
-def test_single_encoder():
+def test_parallel_encoders(num_units=1):
 	"""
-	this function will test a single encoder on some data
+	this function will test vectorized encoders on some data
 	- show pulse sequence 
 	- show sampled reconstruction (at switching points)
 		plot with signal
@@ -45,7 +44,7 @@ def test_single_encoder():
 	"""
 	
 	T = 10000
-	num_units = 1
+	num_units = num_units
 	
 	data_source_0, data_index = init_data_source()
 	initial_data = data_source_0.get_current_value(data_index)
@@ -73,65 +72,12 @@ def test_single_encoder():
 	net.plot_pulse_sequence(folder=results_folder, unit=0, start_time=0, end_time=T, postfix=None)
 	net.plot_sampled_reconstruction(folder=results_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
 	net.plot_continuous_reconstruction(folder=results_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
-	
-def test_parallel_encoders():
-	
-	T = 1000 #5 * 23400
-	num_units = 280
-	plot_spike_lines = False
-	
-	data_source_0, data_index = init_data_source()
-	
-	net = parallel_encoder_network(num_units=num_units, input_weight=1.0, min_inter_weight=-0.01*2, 
-									max_inter_weight=0.0, bandwidth=0.1*8.0/1024.0, pulse_rate=0.1*8.0/512.0, 
-									max_deriv=0.002*0.2, data_0=data_source_0.get_current_value(data_index),
-									store_data=True)
-	
-	x_store = np.zeros((T, num_units))
-	sum_z_store = np.zeros(T)
-	
-	spike_times_unit_0 = []
-	
-	for t in range(0, T):
-		
-		if t%23400 == 0:
-			net.reset_encoders(data_source_0.get_current_value(data_index))
-		
-		[sum_z, x, z, data_spike_now, previous_desired_spike_was_buy] = net.step(data_source_0.get_current_value(data_index))
-		
-		if data_spike_now[0]:
-			spike_times_unit_0.append(t)
-		
-		x_store[t, :] = -(1.0/net._encoder.g1)*x[:]
-		sum_z_store[t] = sum_z # sum_z
-			
-		data_source_0.step()
+	net.plot_continuous_reconstruction_from_sum(folder=results_folder, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
 
-	fig = plt.figure(figsize=(20, 10))
-	ax = fig.add_subplot(1, 1, 1)
-	
-	if not plot_spike_lines:
-		spike_times_unit_0 = None
-	
-	add_data = x_store
-
-	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=x_store, additional_v_lines=spike_times_unit_0, postfix='_with_xstore_')
-	
-	
-	fig1 = plt.figure(figsize=(20, 10))
-	ax1 = fig1.add_subplot(1,1,1)
-
-	ax1.plot(sum_z_store, 'k.-')
-	ax1.axhline(y=0, color='r')
-	
-	fig1.savefig(results_folder + '/' + 'Sum_Z' + '.png', dpi=100)
-	
-	
-	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=sum_z_store, normalize_data=True, postfix='_with_sum_zstore_')
-	
 
 
 
 # ************ Main ************
 if __name__ == "__main__":
-	test_single_encoder()
+	#test_parallel_encoders(num_units=1)
+	test_parallel_encoders(num_units=180)
