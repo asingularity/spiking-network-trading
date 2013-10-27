@@ -23,6 +23,7 @@ class vectorized_derivative_encoder(object):
 		
 		m = (1-BW/fp) # = 0.5
 		bStar=uindMax/m # = 0.4491
+		self.bStar = bStar
 		deltaStar = bStar/(4*fp) #= 0.5613
 		# 
 		self.g3 = g1 * (bStar / b) # = 0.4491

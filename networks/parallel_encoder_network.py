@@ -55,7 +55,7 @@ class parallel_encoder_network(network):
 		for higher dimensional - need bitwise distance measure
 	
 	'''
-	def __init__(self, num_units, input_weight, min_inter_weight, max_inter_weight, bandwidth, pulse_rate, max_deriv, data_0):
+	def __init__(self, num_units, input_weight, min_inter_weight, max_inter_weight, bandwidth, pulse_rate, max_deriv, data_0, store_data_time=None):
 		# define parameters
 		self._num_units = num_units
 		self._input_weight = input_weight
@@ -86,8 +86,13 @@ class parallel_encoder_network(network):
 		
 		self.cluster_counts = []
 		self.curr_cluster_count = 0
-	
-	
+		
+		self._store_data_time = store_data_time
+		if store_data_time is not None:
+			self._x_store = np.zeros((store_data_time, num_units))
+			self._z_store = np.zeros((store_data_time, num_units))
+			self._sum_z_store = np.zeros(store_data_time)
+		
 	def _init_connectivity(self, num_units, min_inter_weight, max_inter_weight, max_inter_delay):
 		
 		assert max_inter_delay == 1
@@ -116,8 +121,65 @@ class parallel_encoder_network(network):
 		# history
 		self.last_z[:] = z[:]
 		
+		
+		if self._store_data_time is not None:
+			self._x_store[self.t, :] = -(1.0/self._encoder.g1) * x[:]
+			self._z_store[self.t, :] = z[:]
+			self._sum_z_store[self.t] = np.sum(z)
+			
+			
 		self.t = self.t + self.dt
 		
-		# calculate sum output 
+		# calculate sum output
 		return [np.sum(z), x, z, data_spike_now, previous_desired_spike_was_buy]
+
+	def get_x_store(self):
+		return self._x_store
+				
+	def plot_pulse_sequence(self, folder, unit=0, start_time=0, end_time=-1, postfix=None):
+		if self._store_data_time is not None:
+			if postfix is None:
+				postfix = ''
+			
+			fig1 = plt.figure(figsize=(20, 10))
+			ax1 = fig1.add_subplot(1,1,1)
+
+			ax1.plot(self._z_store[start_time:end_time, unit], 'r-')
+			ax1.set_ylim([-1.1, 1.1])
+			ax1.axhline(y=0, color='b')
+			
+			fig1.savefig(folder + '/' + 'z_unit_' + str(unit) + postfix +  '.png', dpi=100)
+		else:
+			pass
 		
+	def plot_sampled_reconstruction(self, folder, unit=0, initial_data=0, start_time=0, end_time=-1, additional_data=None, postfix=None):
+		if self._store_data_time is not None:
+			pass
+		else:
+			pass
+		
+	def plot_continuous_reconstruction(self, folder, unit=0, initial_data=0, start_time=0, end_time=-1, additional_data=None, postfix=None):
+		if self._store_data_time is not None:
+			if postfix is None:
+				postfix = ''
+			
+			fig1 = plt.figure(figsize=(20, 10))
+			ax1 = fig1.add_subplot(1,1,1)
+			
+			reconstructed_signal = np.zeros(self._store_data_time)
+			
+			s1 = initial_data
+			
+			
+			for t in range(0, self._store_data_time):
+				s1 += self._z_store[t, unit] * self.dt * self._encoder.bStar
+				reconstructed_signal[t] = s1
+			
+			ax1.plot(reconstructed_signal, 'r-')
+			
+			if additional_data is not None:
+				ax1.plot(additional_data, 'b-')
+
+			fig1.savefig(folder + '/' + 'continuous_reconstruction_unit_' + str(unit) + postfix +  '.png', dpi=100)
+		else:
+			pass

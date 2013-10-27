@@ -16,8 +16,11 @@ class data_source(object):
 	def __init__(self):		
 		pass
 	
-	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None, additional_v_lines=None, normalize_data=False, postfix=''):		
-
+	def plot_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None, additional_v_lines=None, normalize_data=False, postfix=None):		
+		
+		if postfix is None:
+			postfix = ''
+		
 		fig1 = plt.figure(figsize=(20, 10))
 		ax1 = fig1.add_subplot(1,1,1)
 		
