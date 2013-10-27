@@ -75,7 +75,7 @@ def test_parallel_encoders(num_units=1):
 	net.plot_sampled_reconstruction(folder=results_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
 	net.plot_continuous_reconstruction(folder=results_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
 	net.plot_continuous_reconstruction_from_sum(folder=results_folder, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
-
+	net.plot_prediction_from_sum(folder=results_folder, actual_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), start_time=0, end_time=T, postfix=None)
 
 
 

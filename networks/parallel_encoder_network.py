@@ -209,3 +209,31 @@ class parallel_encoder_network(network):
 			fig1.savefig(folder + '/' + 'continuous_reconstruction_sum_' + postfix +  '.png', dpi=100)
 		else:
 			pass
+			
+			
+			
+			
+	def plot_prediction_from_sum(self, folder, actual_data, start_time=0, end_time=-1, postfix=None):
+		if self._store_data_time is not None:
+			if postfix is None:
+				postfix = ''
+
+			fig1 = plt.figure(figsize=(20, 10))
+			ax1 = fig1.add_subplot(1,1,1)
+
+			predicted_signal = np.zeros(self._store_data_time)
+
+			for t in range(0, self._store_data_time):
+				change = self._sum_z_store[t] * self.dt * self._encoder.bStar / self._num_units
+				predicted_signal[t] = actual_data[t] + change
+			
+			print predicted_signal
+			ax1.plot(predicted_signal, 'r-')
+
+			ax1.plot(actual_data, 'b-')
+
+			fig1.savefig(folder + '/' + 'prediction_from_sum_' + postfix +  '.png', dpi=100)
+		else:
+			pass			
+			
+			
