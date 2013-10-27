@@ -15,13 +15,13 @@ from net.interfaces import trading_interface_historical
 def init_data_source():
 	start_time = 0
 	
-	#data_index = 6
-	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
-	#	'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=start_time)
+	data_index = 6
+	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/ABT_21_days', 'transfer/SPNET_SHARE/DATA/ESRX_21_days', 'transfer/SPNET_SHARE/DATA/HLF_21_days', 'transfer/SPNET_SHARE/DATA/HOLX_21_days',
+		'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=start_time)
 	
-	data_index = 0
+	#data_index = 0
 	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/testing_data/MackeyGlass_t17.txt'], skip_steps=start_time)
-	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
+	#data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/SPY_20_days'], skip_steps=0*23400)
 	
 	#amplitude_list = [1.0, 0.01, 0.02]
 	#period_list = [1501.0, 43.0, 71.0]
@@ -43,7 +43,7 @@ def test_parallel_encoders(num_units=1):
 		plot with signal
 	"""
 	
-	T = 10000
+	T = 50000
 	num_units = num_units
 	
 	data_source_0, data_index = init_data_source()
@@ -82,4 +82,4 @@ def test_parallel_encoders(num_units=1):
 # ************ Main ************
 if __name__ == "__main__":
 	#test_parallel_encoders(num_units=1)
-	test_parallel_encoders(num_units=180)
+	test_parallel_encoders(num_units=180 * 4)

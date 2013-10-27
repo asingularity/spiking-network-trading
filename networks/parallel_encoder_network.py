@@ -224,7 +224,7 @@ class parallel_encoder_network(network):
 			predicted_signal = np.zeros(self._store_data_time)
 
 			for t in range(0, self._store_data_time):
-				change = self._sum_z_store[t] * self.dt * self._encoder.bStar / self._num_units
+				change = 1000.0 * self._sum_z_store[t] * self.dt * self._encoder.bStar / self._num_units
 				predicted_signal[t] = actual_data[t] + change
 			
 			print predicted_signal
