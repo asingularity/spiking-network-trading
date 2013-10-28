@@ -223,7 +223,7 @@ class parallel_encoder_network(network):
 			pass
 			
 			
-	def plot_prediction_from_unit(self, folder, actual_data, unit=0, start_time=0, end_time=-1, postfix=None):
+	def plot_prediction_from_unit(self, folder, actual_data, unit=0, start_time=0, end_time=-1, prediction_scale=1.0, postfix=None):
 		if self._store_data_time is not None:
 			if postfix is None:
 				postfix = ''
@@ -232,9 +232,9 @@ class parallel_encoder_network(network):
 			ax1 = fig1.add_subplot(1,1,1)
 
 			predicted_signal = np.zeros(self._store_data_time)
-
+			
 			for t in range(0, self._store_data_time):
-				change = 1.0 * self._z_store[t, unit] * self.dt * self._encoder.bStar
+				change = prediction_scale * self._z_store[t, unit] * self.dt * self._encoder.bStar
 				predicted_signal[t] = actual_data[t] + change
 
 			ax1.plot(predicted_signal, 'r-')
@@ -246,7 +246,7 @@ class parallel_encoder_network(network):
 			pass			
 			
 			
-	def plot_prediction_from_sum(self, folder, actual_data, start_time=0, end_time=-1, postfix=None):
+	def plot_prediction_from_sum(self, folder, actual_data, start_time=0, end_time=-1, prediction_scale=1.0, postfix=None):
 		if self._store_data_time is not None:
 			if postfix is None:
 				postfix = ''
@@ -257,7 +257,7 @@ class parallel_encoder_network(network):
 			predicted_signal = np.zeros(self._store_data_time)
 
 			for t in range(0, self._store_data_time):
-				change = 40.0 * self._sum_z_store[t] * self.dt * 1.0/self._num_units * self._encoder.bStar
+				change = prediction_scale * self._sum_z_store[t] * self.dt * 1.0/self._num_units * self._encoder.bStar
 				predicted_signal[t] = actual_data[t] + change
 			
 			ax1.plot(predicted_signal, 'r-')
