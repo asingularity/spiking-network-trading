@@ -42,7 +42,7 @@ def init_data_source_artificial():
 	period_list = [1501.0, 430.0, 715.0]
 	phase_list = [pi/2.0, 1.1*pi/4.0, 0*pi]
 	offset = 0.0
-	data_source_0 = data_source_sum_of_sines(amplitude_list, period_list, phase_list, offset, num_points=23400)
+	data_source_0 = data_source_sum_of_sines(amplitude_list, period_list, phase_list, offset, num_points=23400*20)
 
 	return [data_source_0, data_index]
 
@@ -99,7 +99,7 @@ def test_parallel_encoders(num_units=1):
 	
 	data_source_0.plot_data(folder=results_folder, data_row=data_index, start_time=0, end_time=T, additional_data=add_data, additional_v_lines=None, postfix=pf)
 	
-	net.plot_pulse_sequence(folder=results_folder, unit=0, start_time=0, end_time=T, postfix=None)
+	#net.plot_pulse_sequence(folder=results_folder, unit=0, start_time=0, end_time=T, postfix=None)
 	net.plot_sampled_reconstruction(folder=results_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
 	net.plot_continuous_reconstruction(folder=results_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
 	net.plot_continuous_reconstruction_from_sum(folder=results_folder, initial_data=initial_data, start_time=0, end_time=T, additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
@@ -110,7 +110,8 @@ def test_parallel_encoders(num_units=1):
 
 # ************ Main ************
 if __name__ == "__main__":
-	test_parallel_encoders(num_units=20)
+	test_parallel_encoders(num_units=100)
 	
+	# 20
 	#test_parallel_encoders(num_units=180 * 4)
 	
