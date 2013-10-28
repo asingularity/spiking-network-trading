@@ -4,11 +4,13 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+np.set_printoptions(suppress=True)
 from math import pi
 
 
 from net.data_sources.data_source_file import data_source_file
 from net.data_sources.data_source_sum_of_sines import data_source_sum_of_sines
+from net.data_sources.data_source_random_walk import data_source_random_walk
 from net.net_utils.set_results_folder import results_folder
 from net.networks.parallel_encoder_network import parallel_encoder_network
 from net.interfaces import trading_interface_historical
@@ -56,6 +58,12 @@ def init_data_source_real():
 	
 	return [data_source_0, data_index]
 
+def init_data_source_random():
+	data_index = 0
+	data_source_0 = data_source_random_walk(num_points=23400*20)
+	
+	return [data_source_0, data_index]
+	
 def test_parallel_encoders(num_units=1):
 	"""
 	this function will test vectorized encoders on some data
@@ -76,6 +84,7 @@ def test_parallel_encoders(num_units=1):
 	
 	data_source_0, data_index = init_data_source_artificial()
 	#data_source_0, data_index = init_data_source_real()
+	#data_source_0, data_index = init_data_source_random()
 	
 	initial_data = data_source_0.get_current_value(data_index)
 	
