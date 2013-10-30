@@ -9,7 +9,7 @@ from scipy.cluster.vq import kmeans2
 from net.net_utils.set_results_folder import results_folder
 
 
-class recurrence_analyzer(network):
+class recurrence_analyzer(object):
 	'''
 	runs any from a number of analysis, on a pair of data:
 		state_var_data - N rows * K columns
@@ -26,13 +26,10 @@ class recurrence_analyzer(network):
 	this way it lends itself to any kind of analysis immediately
 	'''
 	
-	def __init__(self, state_var_data, signal_data):
-		self._state_var_data = state_var_data
-		self._signal_data = signal_data
-
-	def 
-
-	def run_code_list(self):
+	def __init__(self):
+		pass
+		
+	def run_code_list(self, state_var_data):
 		z_store[np.nonzero(z_store < 0)] = 0
 	
 		code_list = np.zeros(z_store.shape[0])
@@ -44,7 +41,7 @@ class recurrence_analyzer(network):
 		u = np.unique(code_list)
 		print len(u)
 					
-	def run_k_means(self, k=3):
+	def run_k_means(self, state_var_data, k=3):
 		[centroids, labels] = kmeans2(data=z_store, k=k, iter=10)
 		print centroids
 		print labels
@@ -69,3 +66,14 @@ class recurrence_analyzer(network):
 		for row in range(k):
 			transition_matrix[row, :] = transition_matrix[row, :] * (1.0 / np.sum(transition_matrix[row, :]))
 		print transition_matrix
+		
+		
+	def run_recurrence_based_signal_change_prediction(self, state_var_data, signal_data):
+		pass
+	
+	def run_recurrence_based_state_var_prediction(self, state_var_data, signal_data):
+		pass
+
+	
+	
+	
