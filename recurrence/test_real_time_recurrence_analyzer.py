@@ -6,6 +6,7 @@ np.set_printoptions(suppress=True)
 from bitstring import BitArray
 from scipy.cluster.vq import kmeans2
 
+from net.interfaces import trading_interface_historical
 from net.recurrence.real_time_recurrence_analyzer import real_time_recurrence_analyzer
 from net.net_utils.set_results_folder import results_folder
 
@@ -13,9 +14,9 @@ from net.data_sources.sample_inits import init_data_source_artificial, init_data
 from net.networks.sample_inits import init_net_real_data, init_net_artificial_data
 
 
-def test_recurrence_analysis(num_units):
-	T = 20000
-	prediction_time = 512
+def test_recurrence_analysis(num_units, run_alg=False):
+	T = 23400*5
+	prediction_time = 128
 	analysis_window = 4000
 	
 	# initialize data source
@@ -32,6 +33,9 @@ def test_recurrence_analysis(num_units):
 	
 	analyzer = real_time_recurrence_analyzer(max_time=T, state_vector_size=num_units)
 	
+	if run_alg:
+		ti = trading_interface_historical(data_source_0, use_commissions=False)
+	
 	# run loop
 	for t in range(0, T):
 		if t%23400 == 1:
@@ -42,12 +46,25 @@ def test_recurrence_analysis(num_units):
 		predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time, distance_threshold = 4.1)
 		
 		# here we compare with actual change vs. predicted change by cheating in the data
-		actual_change_CHEATING = data_source_0.get_future_value(data_index, steps_ahead=prediction_time) / data_source_0.get_current_value(data_index)
+		# actual_change_CHEATING = data_source_0.get_future_value(data_index, steps_ahead=prediction_time) / data_source_0.get_current_value(data_index)
 		
-		if stats > 0 and t > analysis_window and predicted_change > 1.0001:
+		change_desired = 0.0001
+		if stats > 0 and t > analysis_window and predicted_change > 1.0 + change_desired:
 			
-			print 't: ' + str(t) + ', actual_change: ' + str(actual_change_CHEATING) +  ', predicted_change: ' + str(predicted_change) + ', stats: ' + str(stats)
-			
+			#print 't: ' + str(t) + ', actual_change: ' + str(actual_change_CHEATING) +  ', predicted_change: ' + str(predicted_change) + ', stats: ' + str(stats)
+			if run_alg and not ti.get_holding():
+				ti.buy(data_index)
+		
+		if stats > 0 and t > analysis_window and predicted_change < 1.0 - change_desired:
+
+			#print 't: ' + str(t) + ', actual_change: ' + str(actual_change_CHEATING) +  ', predicted_change: ' + str(predicted_change) + ', stats: ' + str(stats)
+			if run_alg and not ti.get_holding():
+				ti.short_sell(data_index)
+
+		
+		if run_alg and ti.get_holding_time() > prediction_time:
+			ti.close()
+			print [t, np.prod(ti.ratios), np.mean(ti.ratios)]
 		
 		
 		data_source_0.step()
@@ -62,7 +79,7 @@ def test_recurrence_analysis(num_units):
 	pass
 	
 if __name__ == '__main__':
-	test_recurrence_analysis(num_units=100)
+	test_recurrence_analysis(num_units=100, run_alg=True)
 	
 	
 	
