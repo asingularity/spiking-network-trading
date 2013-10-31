@@ -8,7 +8,7 @@ from net.data_sources.data_source_random_walk import data_source_random_walk
 
 # for real data:
 
-def init_data_source_artificial():
+def init_data_source_artificial(offset=0.0):
 	start_time = 0
 	
 	data_index = 0
@@ -16,7 +16,7 @@ def init_data_source_artificial():
 	amplitude_list = [1.0, 0.51, 0.12]
 	period_list = [1501.0, 430.0, 715.0]
 	phase_list = [pi/2.0, 1.1*pi/4.0, 0*pi]
-	offset = 0.0
+
 	data_source_0 = data_source_sum_of_sines(amplitude_list, period_list, phase_list, offset, num_points=23400*20)
 	
 	initial_data = data_source_0.get_current_value(data_index)
