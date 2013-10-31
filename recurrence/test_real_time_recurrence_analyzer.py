@@ -14,7 +14,8 @@ from net.networks.sample_inits import init_net_real_data, init_net_artificial_da
 
 
 def test_recurrence_analysis(num_units):
-	T = 5000
+	T = 10000
+	prediction_time = 128
 	analysis_window = 1000
 	
 	# initialize data source
@@ -29,15 +30,18 @@ def test_recurrence_analysis(num_units):
 	
 	# initialize analyzer
 	
-	analyzer = real_time_recurrence_analyzer(max_time=T, running_window=analysis_window, state_vector_size=num_units)
+	analyzer = real_time_recurrence_analyzer(max_time=T, state_vector_size=num_units)
 	
 	# run loop
-	for t in range(0, T):
+	for t in range(0, T - prediction_time - 1):
 		if t%23400 == 1:
 			net.reset_encoders(data_source_0.get_current_value(data_index))
 		
 		[sum_z, x, z, data_spike_now, previous_desired_spike_was_buy] = net.step(data_source_0.get_current_value(data_index))
 		analyzer.step_data(state_vector=z, signal_data=data_source_0.get_current_value(data_index))
+		predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time)
+		
+		# here we compare with actual change vs. predicted change by cheating in the data
 		
 		data_source_0.step()
 		

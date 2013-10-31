@@ -8,7 +8,7 @@ from net.net_utils.set_results_folder import results_folder
 from net.recurrence.recurrence_analyzer import recurrence_analyzer
 
 class real_time_recurrence_analyzer(recurrence_analyzer):
-	def __init__(self, max_time=23400 * 50, running_window=100, state_vector_size=10):
+	def __init__(self, max_time, state_vector_size):
 		'''
 		two algorithms:
 			find state vectors within some distance, use resulting vector trajectories (future vectors) to predict a trajectory of state
@@ -19,7 +19,6 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		
 		self.t = 0
 		self._max_time = max_time
-		self._running_window = running_window
 		self._state_vector_size = state_vector_size
 		
 		self._state_vector_history = np.zeros((max_time, state_vector_size))
@@ -36,8 +35,15 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		
 		self.t += 1
 	
-	def do_signal_change_prediction(history_steps=1000):
-		pass
+	def do_signal_change_prediction(self, analysis_window, prediction_time):
+		'''
+		does the actual distance calculation, recurrence-based prediction
+		'''
+		
+		predicted_change = 0.0
+		stats = None
+		
+		return [predicted_change, stats]
 		
 	
 	
