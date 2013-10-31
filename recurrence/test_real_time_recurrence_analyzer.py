@@ -14,14 +14,14 @@ from net.networks.sample_inits import init_net_real_data, init_net_artificial_da
 
 
 def test_recurrence_analysis(num_units):
-	T = 10000
-	prediction_time = 128
-	analysis_window = 1000
+	T = 20000
+	prediction_time = 512
+	analysis_window = 4000
 	
 	# initialize data source
 	
-	data_source_0, data_index, initial_data = init_data_source_artificial(offset=10.0)
-	#data_source_0, data_index, initial_data = init_data_source_real()
+	#data_source_0, data_index, initial_data = init_data_source_artificial(offset=10.0)
+	data_source_0, data_index, initial_data = init_data_source_real()
 	#data_source_0, data_index, initial_data = init_data_source_random()
 	
 	# initialize encoder network
@@ -39,10 +39,16 @@ def test_recurrence_analysis(num_units):
 		
 		[sum_z, x, z, data_spike_now, previous_desired_spike_was_buy] = net.step(data_source_0.get_current_value(data_index))
 		analyzer.step_data(state_vector=z, signal_data=data_source_0.get_current_value(data_index))
-		predicted_signal, predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time)
+		predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time, distance_threshold = 4.1)
 		
 		# here we compare with actual change vs. predicted change by cheating in the data
 		actual_change_CHEATING = data_source_0.get_future_value(data_index, steps_ahead=prediction_time) / data_source_0.get_current_value(data_index)
+		
+		if stats > 0 and t > analysis_window and predicted_change > 1.0001:
+			
+			print 't: ' + str(t) + ', actual_change: ' + str(actual_change_CHEATING) +  ', predicted_change: ' + str(predicted_change) + ', stats: ' + str(stats)
+			
+		
 		
 		data_source_0.step()
 		

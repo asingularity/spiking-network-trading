@@ -30,21 +30,41 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		store it in internal memory
 		'''
 		
+		self._last_state_vector = state_vector
 		self._state_vector_history[self.t, :] = state_vector[:]
 		self._signal_data_history[self.t] = signal_data
 		
 		self.t += 1
 	
-	def do_signal_change_prediction(self, analysis_window, prediction_time):
+	def do_signal_change_prediction(self, analysis_window, prediction_time, distance_threshold = 1.0):
 		'''
 		does the actual distance calculation, recurrence-based prediction
 		'''
 		
-		predicted_signal = 0.0
-		predicted_change = 0.0
-		stats = None
+		# calculated distance
+		window_time_indices = np.arange(max(self.t - analysis_window - prediction_time, 0), self.t - prediction_time)
+		window_state_vector_history = self._state_vector_history[window_time_indices, :]
 		
-		return [predicted_signal, predicted_change, stats]
+		distance = np.sum(np.fabs(self._last_state_vector - window_state_vector_history), 1)
+		
+		# find indices closest in distance
+		window_indices_within_threshold = np.nonzero(distance < distance_threshold)[0]
+		
+		if window_indices_within_threshold.shape[0] > 0:
+			absolute_indices_within_threshold = window_time_indices[window_indices_within_threshold]
+		
+			# find predicted_change average value
+			t_signal_values = self._signal_data_history[absolute_indices_within_threshold]
+			t_p_signal_values = self._signal_data_history[absolute_indices_within_threshold + prediction_time]
+			
+			predicted_change = np.mean(np.divide(t_p_signal_values, t_signal_values))
+			stats =  window_indices_within_threshold.shape[0]
+			
+		else:
+			predicted_change = None
+			stats = 0
+			
+		return [predicted_change, stats]
 		
 	
 	
