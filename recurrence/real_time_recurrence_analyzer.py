@@ -40,10 +40,11 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		does the actual distance calculation, recurrence-based prediction
 		'''
 		
+		predicted_signal = 0.0
 		predicted_change = 0.0
 		stats = None
 		
-		return [predicted_change, stats]
+		return [predicted_signal, predicted_change, stats]
 		
 	
 	

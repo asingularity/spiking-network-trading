@@ -39,7 +39,7 @@ def test_recurrence_analysis(num_units):
 		
 		[sum_z, x, z, data_spike_now, previous_desired_spike_was_buy] = net.step(data_source_0.get_current_value(data_index))
 		analyzer.step_data(state_vector=z, signal_data=data_source_0.get_current_value(data_index))
-		predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time)
+		predicted_signal, predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time)
 		
 		# here we compare with actual change vs. predicted change by cheating in the data
 		actual_change_CHEATING = data_source_0.get_future_value(data_index, steps_ahead=prediction_time) / data_source_0.get_current_value(data_index)
