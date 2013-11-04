@@ -36,14 +36,31 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		
 		self.t += 1
 	
-	def do_signal_change_prediction(self, analysis_window, prediction_time, distance_threshold = 1.0):
+	def _plot_window(self, distance_entire_window, signal_data_entire_window_plus_window_to_current, 
+					 window_size, distance_threshold, future_signal_data_for_plot=None):
+		
+		fig1 = plt.figure(figsize=(20, 10))
+		ax1 = fig1.add_subplot(1,1,1)
+		#print distance_entire_window
+		ax1.plot(distance_entire_window, 'k-')
+		#ax1.axhline(y=distance_threshold, color='red')
+		ax1.set_ylim([np.amin(distance_entire_window) - 1.0, np.amax(distance_entire_window) + 1.0])
+		#ax1.set_ylim(500, 1500)
+		#ax2 = fig1.add_subplot(2,1,2)
+		ax1.set_xlim([0, window_size])
+		
+		fig1.savefig(results_folder + '/' + 'distance_current_time_' + str(self.t) + '.png', dpi=100)
+		plt.close(fig1)
+		
+	def do_signal_change_prediction(self, analysis_window, prediction_time, distance_threshold, 
+									plot_one_graph=False, plot_graphs=False, future_signal_data_for_plot=None):
 		'''
 		does the actual distance calculation, recurrence-based prediction
 		'''
 		
 		# calculated distance
-		window_time_indices = np.arange(max(self.t - analysis_window - prediction_time, 0), self.t - prediction_time)
-		window_state_vector_history = self._state_vector_history[window_time_indices, :]
+		window_absolute_times = np.arange(max(self.t - analysis_window - prediction_time, 0), self.t - prediction_time)
+		window_state_vector_history = self._state_vector_history[window_absolute_times, :]
 		
 		distance = np.sum(np.fabs(self._last_state_vector - window_state_vector_history), 1)
 		
@@ -51,14 +68,69 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		window_indices_within_threshold = np.nonzero(distance < distance_threshold)[0]
 		
 		if window_indices_within_threshold.shape[0] > 0:
-			absolute_indices_within_threshold = window_time_indices[window_indices_within_threshold]
+			window_absolute_times_within_threshold = window_absolute_times[window_indices_within_threshold]
 		
 			# find predicted_change average value
-			t_signal_values = self._signal_data_history[absolute_indices_within_threshold]
-			t_p_signal_values = self._signal_data_history[absolute_indices_within_threshold + prediction_time]
+			t_signal_values = self._signal_data_history[window_absolute_times_within_threshold]
+			t_p_signal_values = self._signal_data_history[window_absolute_times_within_threshold + prediction_time]
 			
 			predicted_change = np.mean(np.divide(t_p_signal_values, t_signal_values))
 			stats =  window_indices_within_threshold.shape[0]
+			
+			if plot_one_graph:
+				# this could be a real-time running display (movie)
+				
+				# plots one graph for entire window, showing data, and distance as two subplots
+				# future data shown in red, for signal data if not none (cannot currently have future distance data so that is zero for future)
+				# also plot a line for distance threshold on distance plot.
+				# show vertical lines indicating window, and another vertical line indicating current time (if showing future data)
+				
+				distance_entire_window = distance
+				signal_data_entire_window_plus_window_to_current = self._signal_data_history[window_absolute_times[0]:self.t]
+				window_size = analysis_window 
+				
+				self._plot_window(distance_entire_window, signal_data_entire_window_plus_window_to_current, window_size, distance_threshold, future_signal_data_for_plot)
+				
+			if plot_graphs:
+				# plots one graph for each set of consecutive points, and one graph for current point if future_data_for_plot is not none
+				#	plots a graph for distance, and a graph for the data, on one plot (two subplots)
+				
+				# use window_absolute_times_within_threshold, distance[window_indices_within_threshold],
+				#		self._signal_data_history[window_absolute_times_within_threshold :  window_absolute_times_within_threshold + prediction_time]
+				#		future_data_for_plot if it is not none (future data from current_time to current_time + prediction_time)
+				
+				# 0. make a folder for this point
+				
+				# TO_DO
+				#mkdir
+				
+				# 1. find groups of indices for consecutive times
+				
+				list_window_absolute_times_within_threshold = list(window_absolute_times_within_threshold)
+				list_window_absolute_times_within_threshold.append(list_window_absolute_times_within_threshold[-1]+100)
+				group_end_indices = np.nonzero(np.diff(np.array(list_window_absolute_times_within_threshold)) - 1)[0]
+				
+				# 2. call plot function for each group of indices, with relevant data
+				
+				group_begin_index = 0
+				for index in group_end_indices.shape[0]:
+					group_end_index = group_end_indices[index]
+					
+					# TO_DO
+					#group_begin_absolute_time = 
+					#group_end_absolute_time = 
+					
+					data_section_plus_predict = self._signal_data_history[group_begin_absolute_time : group_end_absolute_time + prediction_time]
+					# TO_DO
+					#distance_section_plus_predict = distance[ ]
+					
+					self._plot_point_group(data_section_plus_predict, distance_section_plus_predict, distance_threshold)
+					
+					group_begin_index = group_end_indices[index] + 1
+					
+				# 3. call plot function for current point + future values
+				
+					
 			
 		else:
 			predicted_change = None

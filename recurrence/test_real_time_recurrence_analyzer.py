@@ -14,15 +14,19 @@ from net.data_sources.sample_inits import init_data_source_artificial, init_data
 from net.networks.sample_inits import init_net_real_data, init_net_artificial_data
 
 
-def test_recurrence_analysis(num_units, run_alg=False):
-	T = 23400*5
-	prediction_time = 128
-	analysis_window = 4000
+def test_recurrence_analysis():
+	num_units=4000
+	run_alg=False
+	T = 10000
+	prediction_time = 0 #128
+	analysis_window = 1000 #4000
+	distance_threshold = 4000.0
+	enable_plot = True
 	
 	# initialize data source
 	
-	#data_source_0, data_index, initial_data = init_data_source_artificial(offset=10.0)
-	data_source_0, data_index, initial_data = init_data_source_real()
+	data_source_0, data_index, initial_data = init_data_source_artificial(offset=10.0)
+	#data_source_0, data_index, initial_data = init_data_source_real()
 	#data_source_0, data_index, initial_data = init_data_source_random()
 	
 	# initialize encoder network
@@ -37,18 +41,27 @@ def test_recurrence_analysis(num_units, run_alg=False):
 		ti = trading_interface_historical(data_source_0, use_commissions=False)
 	
 	# run loop
+	plot_graphs = False
 	for t in range(0, T):
+		if t%500 == 0:
+			print 'time: ' + str(t)
 		if t%23400 == 1:
 			net.reset_encoders(data_source_0.get_current_value(data_index))
 		
+		if t == analysis_window and enable_plot:
+			plot_graphs = True
+		
 		[sum_z, x, z, data_spike_now, previous_desired_spike_was_buy] = net.step(data_source_0.get_current_value(data_index))
 		analyzer.step_data(state_vector=z, signal_data=data_source_0.get_current_value(data_index))
-		predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time, distance_threshold = 4.1)
+		predicted_change, stats = analyzer.do_signal_change_prediction(analysis_window, prediction_time, distance_threshold = distance_threshold, plot_one_graph=plot_graphs)
 		
-		# here we compare with actual change vs. predicted change by cheating in the data
 		# actual_change_CHEATING = data_source_0.get_future_value(data_index, steps_ahead=prediction_time) / data_source_0.get_current_value(data_index)
 		
-		change_desired = 0.0001
+		# running 1:
+		# change_desired = 0.0001
+		# running 2:
+		change_desired = 0.001
+		
 		if stats > 0 and t > analysis_window and predicted_change > 1.0 + change_desired:
 			
 			#print 't: ' + str(t) + ', actual_change: ' + str(actual_change_CHEATING) +  ', predicted_change: ' + str(predicted_change) + ', stats: ' + str(stats)
@@ -79,7 +92,7 @@ def test_recurrence_analysis(num_units, run_alg=False):
 	pass
 	
 if __name__ == '__main__':
-	test_recurrence_analysis(num_units=100, run_alg=True)
+	test_recurrence_analysis()
 	
 	
 	
