@@ -71,7 +71,7 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		window_absolute_times = np.arange(max(self.t - analysis_window, 0), self.t-1)
 		window_state_vector_history = self._state_vector_history[window_absolute_times, :]
 		
-		distance = np.sum(np.fabs(self._last_state_vector - window_state_vector_history), 1)
+		distance = np.sum(np.fabs(self._last_state_vector - window_state_vector_history), 1) * np.sqrt(np.sum(np.multiply(self._last_state_vector, self._last_state_vector))) 
 		
 		ax1.plot(window_absolute_times, distance)
 		ax2.plot(window_absolute_times, self._signal_data_history[window_absolute_times])

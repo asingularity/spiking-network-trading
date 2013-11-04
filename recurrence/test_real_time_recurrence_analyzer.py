@@ -16,8 +16,8 @@ from net.networks.sample_inits import init_net_real_data, init_net_artificial_da
 
 def test_recurrence_distance_plot():
 	num_units=400 #4000 or 400
-	analysis_window = 4000 #1000
-	T = analysis_window + 1000 #10000
+	analysis_window = 1000 #1000
+	T = analysis_window + 4000 #10000
 	
 	plot_future_signal = False
 	plot_future_signal_time = 256
@@ -26,8 +26,8 @@ def test_recurrence_distance_plot():
 	
 	# initialize data source
 	
-	data_source_0, data_index, initial_data = init_data_source_artificial(offset=10.0)
-	#data_source_0, data_index, initial_data = init_data_source_real()
+	#data_source_0, data_index, initial_data = init_data_source_artificial(offset=10.0)
+	data_source_0, data_index, initial_data = init_data_source_real()
 	#data_source_0, data_index, initial_data = init_data_source_random()
 	
 	# initialize encoder network
@@ -59,7 +59,8 @@ def test_recurrence_distance_plot():
 		else:
 			future_signal_values = None
 		
-		if t > analysis_window and t % plot_every_k_step == 0:
+		# analysis_window
+		if t > plot_every_k_step and t % plot_every_k_step == 0:
 			analyzer.plot_recurrence_distance(analysis_window, fig1, ax1, ax2, future_signal_data_for_plot=future_signal_values)
 		
 		data_source_0.step()
