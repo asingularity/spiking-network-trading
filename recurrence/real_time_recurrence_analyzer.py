@@ -38,6 +38,11 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 	
 	def _plot_window(self, distance_entire_window, signal_data_entire_window_plus_window_to_current, 
 					 window_size, distance_threshold, future_signal_data_for_plot=None):
+		'''
+		x-axis should be absolute time
+		plots distance
+		should also plot signal data
+		'''
 		
 		fig1 = plt.figure(figsize=(20, 10))
 		ax1 = fig1.add_subplot(1,1,1)
@@ -51,6 +56,33 @@ class real_time_recurrence_analyzer(recurrence_analyzer):
 		
 		fig1.savefig(results_folder + '/' + 'distance_current_time_' + str(self.t) + '.png', dpi=100)
 		plt.close(fig1)
+	
+	def plot_recurrence_distance(self, analysis_window, fig, ax1, ax2, future_signal_data_for_plot=None):
+		'''
+		plots distance (ax1) and signal (ax2)
+		if future signal provided, plots that as well (in different color)
+		shows NaN for distance for future
+		'''
+		
+		ax1.cla()
+		ax2.cla()
+		
+		# calculated distance
+		window_absolute_times = np.arange(max(self.t - analysis_window, 0), self.t-1)
+		window_state_vector_history = self._state_vector_history[window_absolute_times, :]
+		
+		distance = np.sum(np.fabs(self._last_state_vector - window_state_vector_history), 1)
+		
+		ax1.plot(window_absolute_times, distance)
+		ax2.plot(window_absolute_times, self._signal_data_history[window_absolute_times])
+		
+		ax1.set_ylim([np.amin(distance) - 1.0, np.amax(distance) + 1.0])
+		
+		ax1.set_xlim([window_absolute_times[0], window_absolute_times[-1]])
+		ax2.set_xlim([window_absolute_times[0], window_absolute_times[-1]])
+		
+		fig.savefig(results_folder + '/' + 'distance_current_time_' + str(self.t) + '.png', dpi=100)
+		plt.close(fig)
 		
 	def do_signal_change_prediction(self, analysis_window, prediction_time, distance_threshold, 
 									plot_one_graph=False, plot_graphs=False, future_signal_data_for_plot=None):
