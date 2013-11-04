@@ -17,7 +17,7 @@ from net.networks.sample_inits import init_net_real_data, init_net_artificial_da
 def test_recurrence_distance_plot():
 	num_units=400 #4000 or 400
 	analysis_window = 1000 #1000
-	T = analysis_window + 4000 #10000
+	T = analysis_window + 40000 #10000
 	
 	plot_future_signal = False
 	plot_future_signal_time = 256
@@ -33,6 +33,7 @@ def test_recurrence_distance_plot():
 	# initialize encoder network
 	
 	net, bandwidth = init_net_artificial_data(num_units, initial_data, T)
+	#net, bandwidth = init_net_real_data(num_units, initial_data, T)
 	
 	# initialize analyzer
 	
