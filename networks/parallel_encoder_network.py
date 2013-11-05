@@ -268,5 +268,36 @@ class parallel_encoder_network(network):
 			fig1.savefig(folder + '/' + 'prediction_from_sum_' + postfix +  '.png', dpi=100)
 		else:
 			pass			
+	
+	def plot_normalized_derivative_from_sum(self, folder, start_time=0, end_time=-1, additional_data=None):
+		if self._store_data_time is not None:
+			fig1 = plt.figure(figsize=(20, 10))
 			
+			if additional_data is not None:
+				ax1 = fig1.add_subplot(2,1,1)
+				ax2 = fig1.add_subplot(2,1,2)
+			else:
+				ax1 = fig1.add_subplot(1,1,1)
+			
+			ax1.plot( (1.0/self._num_units) * self._sum_z_store[start_time:end_time], 'k-')
+			ax1.axhline(y=0, color='green')
+			ax1.set_ylim([-1.2, 1.2])
+			
+			if additional_data is not None:
+				ax2.plot(additional_data, 'b-')
+			
+			fig1.savefig(folder + '/' + 'normalized_derivative.png', dpi=100)
+			
+		else:
+			pass
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
 			
