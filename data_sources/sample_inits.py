@@ -30,6 +30,7 @@ def init_data_source_real():
 	#	'transfer/SPNET_SHARE/DATA/JNJ_21_days', 'transfer/SPNET_SHARE/DATA/MRK_21_days', 'transfer/SPNET_SHARE/DATA/PFE_21_days'], skip_steps=0)
 	
 	data_index = 0
+	# skip_steps = 2*23400 screws up 1 trade!!! 15 almost loses profit.
 	data_source_0 = data_source_file(['transfer/SPNET_SHARE/DATA/AAPL_20_days'], skip_steps=10 * 23400) #0*23400)
 	
 	#data_index = 0
