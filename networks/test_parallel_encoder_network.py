@@ -10,7 +10,7 @@ from net.data_sources.sample_inits import init_data_source_artificial, init_data
 from net.networks.sample_inits import init_net_real_data, init_net_artificial_data
 from net.net_utils.set_results_folder import results_folder
 
-def test_parallel_encoders(num_units=1):
+def test_parallel_encoders():
 	"""
 	this function will test vectorized encoders on some data
 	- show pulse sequence 
@@ -21,9 +21,9 @@ def test_parallel_encoders(num_units=1):
 	- show simple prediction of signal
 		plot with signal
 	"""
-	
+	num_units=1600
 	#T = 20000
-	T = 5000
+	T = 5000 * 2
 	prediction_scale = 100.0
 	
 	#data_source_0, data_index, initial_data = init_data_source_artificial()
@@ -61,7 +61,7 @@ def test_parallel_encoders(num_units=1):
 	
 # ************ Main ************
 if __name__ == "__main__":
-	test_parallel_encoders(num_units=100)
+	test_parallel_encoders()
 	
 	# 20
 	#test_parallel_encoders(num_units=180 * 4)
