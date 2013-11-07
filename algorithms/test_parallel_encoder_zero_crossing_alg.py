@@ -37,7 +37,7 @@ def test_parallel_encoders():
 	net, bandwidth = init_net_artificial_data(num_units, initial_data, T)
 	#[net, bandwidth] = init_net_real_data(num_units, initial_data, T)
 	
-	trading_interface_0 = trading_interface_historical(data_source_0, use_commissions=True)
+	trading_interface_0 = trading_interface_historical(data_source_0, use_commissions=False)
 	
 	norm_sum_z = None
 	last_norm_sum_z = None
@@ -79,7 +79,7 @@ def test_parallel_encoders():
 			trading_interface_0.close()
 			trading_interface_0.short_sell(data_index)
 
-		if data_source_0.t%23400 == 23998 or trading_interface_0.get_holding_time() > 160:
+		if data_source_0.t%23400 == 23998: # or trading_interface_0.get_holding_time() > 160:
 			trading_interface_0.close()
 
 		next_step_buy = False
