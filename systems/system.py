@@ -99,6 +99,12 @@ class System(object):
         f = open(self._output_folder + '/trading_stats.dat', 'wb')
         pickle.dump(trading_stats, f)
         f.close()
+        
+        f = open(self._output_folder + '/trading_stats.txt', 'w')
+        for stat in trading_stats:
+            if stat is not 'ratios' and stat is not 'ratio_times':
+                f.write(stat + ': ' + str(trading_stats[stat]) + '\n')
+        f.close()
 
         #print self._interface.ratios
 

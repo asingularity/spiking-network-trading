@@ -131,4 +131,4 @@ if __name__ == '__main__':
     test_system_with_data_source_file()
     
     print 'Running: test_system_with_parallel_encoders_alg_and_data_file()'
-    test_system_with_parallel_encoders_alg_and_data_file(keep_folder=False, use_commissions=False)
+    test_system_with_parallel_encoders_alg_and_data_file(keep_folder=True, use_commissions=False)
