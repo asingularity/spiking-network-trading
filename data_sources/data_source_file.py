@@ -8,8 +8,8 @@ from net.data_sources.data_source import DataSource
 
 
 class DataSourceFile(DataSource):
-    def __init__(self, data_file_list, skip_steps=0):
-        super(DataSourceFile, self).__init__()
+    def __init__(self, data_file_list, skip_steps=0, max_time=None):
+        super(DataSourceFile, self).__init__(max_time)
 
         self.all_data = None
         self.data_names = []
@@ -33,11 +33,14 @@ class DataSourceFile(DataSource):
             self.all_data[index, :] = a[:]
 
             self.data_names.append(data_file)
-
-            self._max_time = a.shape[0]
-
-            index += 1
-
+            
+            if max_time is None:
+                self._max_time = a.shape[0]
+            else:
+                self._max_time = min(a.shape[0], max_time)
+                
+            index += 1    
+            
     def step(self):
         self.t += 1
 

@@ -11,8 +11,9 @@ from abc import abstractmethod
 class DataSource(object):
     __metaclass__ = ABCMeta
 
-    def __init__(self):
+    def __init__(self, max_time=None):
         self._output_folder = None
+        self._max_time = max_time
 
     @abstractmethod
     def get_max_time(self):
@@ -59,7 +60,7 @@ class DataSource(object):
         if self._output_folder is not None:
 
             #self.plot_data(folder=self._output_folder, data_row=data_index, start_time=0, end_time=T, additional_data=add_data, additional_v_lines=None, postfix=pf)
-            self.plot_all_data(folder=self._output_folder, start_time=0, end_time=-1)
+            self.plot_all_data(folder=self._output_folder, start_time=0)
             
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder
@@ -83,7 +84,15 @@ class DataSource(object):
 
         fig1.savefig(folder + '/' + 'DataSource' + postfix + '.png', dpi=100)
 
-    def plot_all_data(self, folder, start_time=0, end_time=-1):
-        for r in range(self.all_data.shape[0]):
-            self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time, postfix=str(r))
-            plt.close('all')
+    def plot_all_data(self, folder, start_time=0, end_time=None):
+        if end_time is None and self._max_time is None:
+            pass
+        else:
+            if end_time is None:
+                end_time = self._max_time
+            else:
+                end_time = min(end_time, self._max_time)
+            
+            for r in range(self.all_data.shape[0]):
+                self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time, postfix=str(r))
+                plt.close('all')
