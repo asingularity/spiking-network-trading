@@ -2,73 +2,35 @@
 
 import matplotlib
 matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-import numpy as np
-import math
-import commands
-import scipy.io as sio
-import os
 
-from data_sources import data_source_file
-from interfaces import trading_interface_historical
-from networks.spiking_network_feedback_train_direct import spiking_network_readout_feedback_train_direct
-from encoders import derivative_encoder
-
-# ************ algorithm Base Class ************
-
-class alg(object):
-	def __init__(self, data_source_prediction, data_source_trading, trading_interface, alg_params=None):
-		self.data_source_prediction = data_source_prediction
-		self.data_source_trading = data_source_trading
-		self.same_data_sources = data_source_prediction == data_source_trading
-		self.trading_interface = trading_interface
-		self.alg_params = alg_params
-		
-	def step(self):
-		self.data_source_prediction.step()
-		if not self.same_data_sources:
-			self.data_source_trading.step()
+from abc import ABCMeta
+from abc import abstractmethod
 
 
-		
-# ************ Main ************
-if __name__ == "__main__":
-	T = 20 * 23400 #15*23400
-	
-	data_source_0 = data_source_file(['ABT_21_days', 'ESRX_21_days', 'HLF_21_days', 'HOLX_21_days',
-		'JNJ_21_days', 'MRK_21_days', 'PFE_21_days'], skip_steps=0*23400)
-	
-	trading_interface_0 = trading_interface_historical(data_source_0)
-	
-	alg_0 = cheating_alg(data_source_0, trading_interface_0)
-	
-	for t in range(0,T):
-		alg_0.step()
+class Algorithm:
+    __metaclass__ = ABCMeta
+    '''
+        some algorithms may return a different trading_index on each trade (different stock from basket)
+    '''
 
-	alg_0.trading_interface.close()
+    def __init__(self, data_source):
+        self._output_folder = None
+        self._data_source = data_source
 
-	# ***** post-analysis *****
+        # this may be overriden in some algorithms
+        self._max_time = self._data_source.get_max_time()
 
-	ratios = alg_0.trading_interface.ratios
-	ratio_times = alg_0.trading_interface.ratio_times
-	print 'Mean Ratios: '+str(np.mean(ratios))
-	print 'Prod Ratios: '+str(np.prod(ratios))
-	
-	results_folder = '/Users/ibolyaszuromi/sp/plots/'
-	
-	# if ResultsFolder does not exist, create it
-	if not os.path.exists(results_folder):
-		print 'Creating '+results_folder
-		os.mkdir(results_folder)
+    @abstractmethod
+    def step(self):
+        action = None
+        trading_index = 0
+        return action, trading_index
 
-	file_name = 'Test_'
+    def set_output_folder(self, output_folder):
+        self._output_folder = output_folder
 
-	fig1 = plt.figure(figsize=(14, 8))
+    def get_max_time(self):
+        return self._max_time
 
-	ax1 = fig1.add_subplot(1, 1, 1) 
-	ax1.plot(ratio_times, np.cumprod(ratios), 'r.-')
-	ax1.axhline(y=1.0)
-	
-	fig1.savefig(results_folder + '/' + file_name + '.png', dpi=100)
-	commands.getstatusoutput('open -a Preview ' + results_folder + '/' + file_name + '.png')
-
+    def finalize_outputs(self):
+        pass

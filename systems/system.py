@@ -1,0 +1,105 @@
+# -*- coding: utf-8 -*-
+
+import os
+import numpy as np
+
+import datetime
+from net.net_utils.set_results_folder import results_folder
+import pickle
+
+
+class System(object):
+    '''
+    MUST contain these and only these:
+        data_source
+        interface
+        algorithm
+
+    run must have:
+        while loop:
+            data_source.step()
+            action = algorithm.step()
+            if action is not None:
+                interface.execute(action)
+    '''
+
+    def __init__(self, data_source, interface, algorithm, base_output_folder_name=None, output_folder_name=None):
+        self._data_source = data_source
+        self._interface = interface
+        self._algorithm = algorithm
+
+        if output_folder_name is None:
+            output_folder_name = str(datetime.datetime.now()).replace(' ', '_').replace(':', '_')
+
+        # if base_output_folder_name is None: exclude this level of heirarchy
+        if base_output_folder_name is None:
+            base_output_folder_name = ''
+
+        base_output_folder = results_folder + '/' + base_output_folder_name
+        output_folder = results_folder + '/' + base_output_folder_name + '/' + output_folder_name
+
+        if not os.path.exists(base_output_folder):
+            os.mkdir(base_output_folder)
+
+        if not os.path.exists(output_folder):
+            os.mkdir(output_folder)
+
+        self._base_output_folder_name = base_output_folder_name
+        self._base_output_folder = base_output_folder
+        self._output_folder_name = output_folder_name
+        self._output_folder = output_folder
+
+        self._data_source.set_output_folder(output_folder)
+        self._interface.set_output_folder(output_folder)
+        self._algorithm.set_output_folder(output_folder)
+
+        self.t = 0
+
+    def run(self, run_time=None):
+        run_time_max = min(self._algorithm.get_max_time(), self._data_source.get_max_time())
+        if run_time is None:
+            run_time = run_time_max
+        else:
+            run_time = min(run_time_max, run_time)
+
+        for dt in range(0, run_time):
+            action, trading_index = self._algorithm.step(self._interface.get_holding(), self._interface.get_holding_time())
+            if action is not None:
+                self._interface.execute(action, trading_index)
+            self._data_source.step()
+            self.t += 1
+
+        self._interface.execute('close', trading_index)
+
+        self._data_source.finalize_outputs()
+        self._interface.finalize_outputs()
+        self._algorithm.finalize_outputs()
+
+        trading_stats = {}
+        if len(self._interface.ratios) > 0:
+            trading_stats['num_rt_trades'] = len(self._interface.ratios)
+            trading_stats['mean_ratios'] = np.mean(self._interface.ratios)
+            trading_stats['prod_ratios'] = np.prod(self._interface.ratios)
+            trading_stats['median_ratios'] = np.median(self._interface.ratios)
+            trading_stats['max_ratios'] = np.amax(self._interface.ratios)
+            trading_stats['min_ratios'] = np.amin(self._interface.ratios)
+
+            trading_stats['prop_ratios_greater_than_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios > 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
+            trading_stats['prop_ratios_less_than_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios < 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
+            trading_stats['prop_ratios_equal_to_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios == 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
+            trading_stats['mean_holding_time'] = np.mean(np.diff(self._interface.ratio_times))
+            trading_stats['median_holding_time'] = np.median(np.diff(self._interface.ratio_times))
+
+            trading_stats['ratios'] = self._interface.ratios
+            trading_stats['ratio_times'] = self._interface.ratio_times
+        else:
+            trading_stats = None
+
+        # create trading_stats.dat
+        f = open(self._output_folder + '/trading_stats.dat', 'wb')
+        pickle.dump(trading_stats, f)
+        f.close()
+
+        #print self._interface.ratios
+
+        return self._output_folder_name
