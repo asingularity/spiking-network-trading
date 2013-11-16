@@ -52,22 +52,23 @@ def test_system_with_data_source_file():
     assert(not os.path.exists(results_folder + '/' + system_foldername))
 
 
-def test_system_with_parallel_encoders_alg_and_data_file():
+def test_system_with_parallel_encoders_alg_and_data_file(keep_folder=False, use_commissions=False):
     data_source_1 = DataSourceFile(['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                     'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                     'DATA/JNJ_21_days', 'DATA/MRK_21_days',
                                     'DATA/PFE_21_days'], skip_steps=0 * 23400)
 
-    algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1, max_time=23400) #1 * 4000) #1.00374543006
+    algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1, max_time=23400 * 1) #1 * 4000) #1.00374543006
 
-    system_foldername = _run_example_system(base_foldername=None, desired_prod=1.0614231435, data_source=data_source_1, algorithm=algorithm_1)
+    system_foldername = _run_example_system(base_foldername=None, desired_prod=1.0614231435, data_source=data_source_1, algorithm=algorithm_1, use_commissions=use_commissions)
+    
+    if not keep_folder:
+        assert(os.path.exists(results_folder + '/' + system_foldername))
+        shutil.rmtree(results_folder + '/' + system_foldername)
+        assert(not os.path.exists(results_folder + '/' + system_foldername))
 
-    assert(os.path.exists(results_folder + '/' + system_foldername))
-    shutil.rmtree(results_folder + '/' + system_foldername)
-    assert(not os.path.exists(results_folder + '/' + system_foldername))
 
-
-def _run_example_system(base_foldername, desired_prod, data_source=None, algorithm=None):
+def _run_example_system(base_foldername, desired_prod, data_source=None, algorithm=None, use_commissions=False):
     '''
     this is an example of a high-level system test with a specific data_source, interface, and algorithm
     by default, every trading system has one data_source, one interface, and one algorithm
@@ -86,7 +87,7 @@ def _run_example_system(base_foldername, desired_prod, data_source=None, algorit
     else:
         ds = data_source
 
-    intf = Interface(data_source=ds)
+    intf = Interface(data_source=ds, use_commissions=use_commissions)
 
     if algorithm is None:
         alg = Algorithm(data_source=ds)
@@ -125,4 +126,4 @@ if __name__ == '__main__':
     test_system_with_data_source_file()
     
     print 'Running: test_system_with_parallel_encoders_alg_and_data_file()'
-    test_system_with_parallel_encoders_alg_and_data_file()
+    test_system_with_parallel_encoders_alg_and_data_file(keep_folder=False, use_commissions=False)
