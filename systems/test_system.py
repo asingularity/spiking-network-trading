@@ -12,7 +12,7 @@ from net.algorithms.cheating_algorithm import CheatingAlgorithm as Algorithm
 from net.interfaces.interface_historical import InterfaceHistorical as Interface
 from net.net_utils.set_results_folder import results_folder
 
-#from net.algorithms.parallel_encoder_zero_crossing_algorithm import ParallelEncoderZeroCrossingAlgorithm
+from net.algorithms.parallel_encoder_zero_crossing_algorithm import ParallelEncoderZeroCrossingAlgorithm
 
 # set random seeds for reproducibility
 import random
@@ -56,11 +56,11 @@ def test_system_with_parallel_encoders_alg_and_data_file():
     data_source_1 = DataSourceFile(['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                     'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                     'DATA/JNJ_21_days', 'DATA/MRK_21_days',
-                                    'DATA/PFE_21_days'], skip_steps=19 * 23400)
+                                    'DATA/PFE_21_days'], skip_steps=0 * 23400)
 
-    algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1)
+    algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1, max_time=23400) #1 * 4000) #1.00374543006
 
-    system_foldername = _run_example_system(base_foldername=None, desired_prod=23958235.0, data_source=data_source_1, algorithm=algorithm_1)
+    system_foldername = _run_example_system(base_foldername=None, desired_prod=1.0614231435, data_source=data_source_1, algorithm=algorithm_1)
 
     assert(os.path.exists(results_folder + '/' + system_foldername))
     shutil.rmtree(results_folder + '/' + system_foldername)
@@ -107,14 +107,22 @@ def _run_example_system(base_foldername, desired_prod, data_source=None, algorit
     f.close()
 
     assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
-
+    #print np.prod(trading_sys._interface.ratios)
+    
     assert abs((np.prod(trading_sys._interface.ratios) - desired_prod) / desired_prod) < 1.0e-6
 
     return sys_foldername
 
 
 if __name__ == '__main__':
+    print 'Running: test_system_with_no_base_folder()'
     test_system_with_no_base_folder()
+    
+    print 'Running: test_system_with_base_folder()'
     test_system_with_base_folder()
+    
+    print 'Running: test_system_with_data_source_file()'
     test_system_with_data_source_file()
-    #test_system_with_parallel_encoders_alg_and_data_file()
+    
+    print 'Running: test_system_with_parallel_encoders_alg_and_data_file()'
+    test_system_with_parallel_encoders_alg_and_data_file()

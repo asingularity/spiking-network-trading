@@ -13,7 +13,7 @@ from net.networks.network import network
 from net.networks.network import alpha
 from net.encoders.vectorized_derivative_encoder import vectorized_derivative_encoder
 
-class parallel_encoder_network(network):
+class ParallelEncoderNetwork(network):
     '''
     fix random seed.
 
