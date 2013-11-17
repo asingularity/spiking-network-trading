@@ -34,7 +34,7 @@ class BatchAnalysis(object):
                         interface classnames are in reference to net.interfaces
                             ex. 'interface_historical.InterfaceHistorical'
         '''
-        self._batch_analysis_name = batch_analysis_name + str(datetime.datetime.now()).replace(' ', '_').replace(':', '_')
+        self._batch_analysis_name = batch_analysis_name + '_' + str(datetime.datetime.now()).replace(' ', '_').replace(':', '_')
         
         self._data_source_classnames_list = data_source_classnames_list
         self._data_source_params_dicts_list = data_source_params_dicts_list
