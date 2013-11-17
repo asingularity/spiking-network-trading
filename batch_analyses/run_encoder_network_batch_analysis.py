@@ -13,7 +13,6 @@ np.random.seed(0)
 
 if __name__ == '__main__':
     # set up and run an experiment
-    
     # set it up so we can append to param_dicts_list
     
     
