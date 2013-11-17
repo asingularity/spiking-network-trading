@@ -28,10 +28,12 @@ if __name__ == '__main__':
     #                                     'DATA/PFE_21_days'], 'skip_steps' : 0 * 23400}]
     #     
     
-    data_source_params_dicts_list = [{'data_file_list' : ['DATA/SPY_20_days'], 'skip_steps' : 0 * 23400}]
-
+    #data_source_params_dicts_list = [{'data_file_list' : ['DATA/SPY_20_days'], 'skip_steps' : 2 * 23400}]
+    
+    data_source_params_dicts_list = [{'data_file_list' : ['DATA/AAPL_20_days'], 'skip_steps' : 0 * 23400}]
     
     algorithm_classnames_list = ['parallel_encoder_zero_crossing_algorithm.ParallelEncoderZeroCrossingAlgorithm',
+                                 'parallel_encoder_zero_crossing_algorithm.ParallelEncoderZeroCrossingAlgorithm',
                                  'parallel_encoder_zero_crossing_algorithm.ParallelEncoderZeroCrossingAlgorithm',
                                  'parallel_encoder_zero_crossing_algorithm.ParallelEncoderZeroCrossingAlgorithm',
                                  'parallel_encoder_zero_crossing_algorithm.ParallelEncoderZeroCrossingAlgorithm',
@@ -41,6 +43,10 @@ if __name__ == '__main__':
                                  'parallel_encoder_zero_crossing_algorithm.ParallelEncoderZeroCrossingAlgorithm']
     
     algorithm_params_dicts_list = [
+                                   {'trading_index' : 0, 'bandwidth' : (20.0 / 1024.0) * 0.1, 'num_units' : 1,
+                                    'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 0.0, 
+                                    'max_inter_weight' : 0.0, 'pulse_rate' : 2.0 * (20.0 / 1024.0) * 0.1,
+                                    'max_deriv' : 0.0005},
                                    {'trading_index' : 0, 'bandwidth' : (20.0 / 1024.0) * 0.1, 'num_units' : 20,
                                     'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 10.0, 
                                     'max_inter_weight' : 0.0, 'pulse_rate' : 2.0 * (20.0 / 1024.0) * 0.1,
