@@ -3,9 +3,10 @@ from net.interfaces.interface import Interface
 
 
 class InterfaceHistorical(Interface):
-    def __init__(self, data_source, use_commissions=False):
-        super(InterfaceHistorical, self).__init__(data_source)
-
+    def __init__(self, data_source, params_dict):
+        super(InterfaceHistorical, self).__init__(data_source, params_dict)
+        
+        use_commissions = params_dict['use_commissions'] # False
         self.use_commissions = use_commissions
         self.spread_amount = 0.01
         self.shares = 100

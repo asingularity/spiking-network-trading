@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 class Interface(object):
     __metaclass__ = ABCMeta
 
-    def __init__(self, data_source):
+    def __init__(self, data_source, params_dict):
         self.data_source = data_source
         self._output_folder = None
         self.ratios = []

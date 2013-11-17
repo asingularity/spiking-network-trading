@@ -11,7 +11,7 @@ from abc import abstractmethod
 class DataSource(object):
     __metaclass__ = ABCMeta
 
-    def __init__(self, max_time=None):
+    def __init__(self, params_dict, max_time=None):
         self._output_folder = None
         self._max_time = max_time
 

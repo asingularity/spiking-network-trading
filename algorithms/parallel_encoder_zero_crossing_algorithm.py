@@ -13,27 +13,38 @@ from net.networks.parallel_encoder_network import ParallelEncoderNetwork
 from net.net_utils.set_results_folder import results_folder
 
 
-
 class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
-    def __init__(self, data_source, trading_index=0, max_time=None):
-        super(ParallelEncoderZeroCrossingAlgorithm, self).__init__(data_source)
+    def __init__(self, data_source, params_dict, max_time=None):
+        '''
+        params_dict = {'trading_index' : 0, 'bandwidth' : (20.0 / 1024.0) * 0.1, 'num_units' : 100,
+                       'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 2.0, 
+                       'max_inter_weight' : 0.0, 'pulse_rate' : 2.0 * (20.0 / 1024.0) * 0.1,
+                       'max_deriv' : 0.0005}
+        '''
+        super(ParallelEncoderZeroCrossingAlgorithm, self).__init__(data_source, params_dict, max_time)
 
-        self._trading_index = trading_index
         if max_time is None:
             self._max_time = self._max_time - 1
         else:
             self._max_time = max_time
 			
         self._data_source = data_source
-
-        bandwidth = (20.0/1024.0) * 0.1
-        num_units = 100
+        
+        self._trading_index = params_dict['trading_index'] # 0
+        bandwidth = params_dict['bandwidth'] # (20.0/1024.0) * 0.1
+        num_units = params_dict['num_units'] # 100
+        input_weight = params_dict['input_weight'] # 1.0
+        min_inter_weight = params_dict['min_inter_weight'] # -0.01 * 0.25 * 2.0
+        max_inter_weight = params_dict['max_inter_weight'] # 0.0
+        pulse_rate = params_dict['pulse_rate'] # 2.0 * bandwidth
+        max_deriv = params_dict['max_deriv'] # 0.0005
+        
         initial_data = data_source.get_current_value(self._trading_index)
         self._initial_data = initial_data
         
         self._num_units = num_units
-        self._net = ParallelEncoderNetwork(num_units=num_units, input_weight=1.0, min_inter_weight=-0.01 * 0.25 * 2.0,
-	                                    max_inter_weight=0.0, bandwidth=bandwidth, pulse_rate=2.0 * bandwidth,
+        self._net = ParallelEncoderNetwork(num_units=num_units, input_weight=input_weight, min_inter_weight=min_inter_weight,
+	                                    max_inter_weight=max_inter_weight, bandwidth=bandwidth, pulse_rate=pulse_rate,
 	                                    max_deriv=0.0005, data_0=initial_data,
 	                                    store_data_time=self._max_time)
                                         

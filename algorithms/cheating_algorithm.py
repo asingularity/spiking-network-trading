@@ -10,9 +10,17 @@ from net.algorithms.algorithm import Algorithm
 
 
 class CheatingAlgorithm(Algorithm):
-    def __init__(self, data_source, trading_index=0, steps_ahead=128, seek_ratio=0.002):
-        super(CheatingAlgorithm, self).__init__(data_source)
-
+    def __init__(self, data_source, params_dict, max_time=None):
+        '''
+        params_dict = {'trading_index' : 0, 'steps_ahead' : 128, 'seek_ratio' : 0.002}
+        '''
+        
+        super(CheatingAlgorithm, self).__init__(data_source, params_dict, max_time)
+        
+        trading_index = params_dict['trading_index'] # 0
+        steps_ahead = params_dict['steps_ahead'] # 128
+        seek_ratio = params_dict['seek_ratio'] # 0.002
+        
         self._trading_index = trading_index
         self._max_time = self._max_time - steps_ahead - 1
         self._steps_ahead = steps_ahead

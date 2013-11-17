@@ -8,9 +8,12 @@ from net.data_sources.data_source import DataSource
 
 
 class DataSourceFile(DataSource):
-    def __init__(self, data_file_list, skip_steps=0, max_time=None):
-        super(DataSourceFile, self).__init__(max_time)
-
+    def __init__(self, params_dict, max_time=None):
+        super(DataSourceFile, self).__init__(params_dict, max_time)
+        
+        data_file_list = params_dict['data_file_list']
+        skip_steps = params_dict['skip_steps'] # 0 
+        
         self.all_data = None
         self.data_names = []
         self.t = 0

@@ -7,9 +7,12 @@ from net.data_sources.data_source import DataSource
 
 
 class DataSourceRandomWalk(DataSource):
-    def __init__(self, num_points=23400):
-        super(DataSourceRandomWalk, self).__init__()
-
+    def __init__(self, params_dict, max_time=23400):        
+        super(DataSourceRandomWalk, self).__init__(params_dict, max_time)
+        
+        walk_drift = params_dict['walk_drift'] # 0.01
+        
+        num_points = max_time
         self._max_time = num_points
         self.all_data = None
         self.t = 0
@@ -23,9 +26,9 @@ class DataSourceRandomWalk(DataSource):
 
         for pt in range(1, num_points):
             if randint(0, 1) == 1:
-                a[pt] = a[pt - 1] + 0.01
+                a[pt] = a[pt - 1] + walk_drift
             else:
-                a[pt] = a[pt - 1] - 0.01
+                a[pt] = a[pt - 1] - walk_drift
 
         self.all_data[0, :] = a[:]
 
