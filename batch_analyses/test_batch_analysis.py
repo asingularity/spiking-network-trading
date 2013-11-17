@@ -12,7 +12,7 @@ import numpy as np
 random.seed(0)
 np.random.seed(0)
 
-def test_batch_analysis_cheating_alg_with_random_walk_data():
+def test_batch_analysis_cheating_alg_with_random_walk_data(keep_folder=False):
     
     batch_analysis_name = 'cheating_alg_with_random_walk_data'
     
@@ -70,13 +70,15 @@ def test_batch_analysis_cheating_alg_with_random_walk_data():
     assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
     
     assert(os.path.exists(results_folder + '/' + batch_analysis_foldername))
-    shutil.rmtree(results_folder + '/' + batch_analysis_foldername)
-    assert(not os.path.exists(results_folder + '/' + batch_analysis_foldername))
+    
+    if not keep_folder:
+        shutil.rmtree(results_folder + '/' + batch_analysis_foldername)
+        assert(not os.path.exists(results_folder + '/' + batch_analysis_foldername))
         
         
-def test_batch_analysis_encoders_network_with_file_data():
+def test_batch_analysis_encoders_network_with_file_data(keep_folder=False):
     batch_analysis_name = 'encoder_network_alg_with_file_data'
-    max_time = 4000 
+    max_time = 4000
     
     data_source_classnames_list = ['data_source_file.DataSourceFile']
     data_source_params_dicts_list = [{'data_file_list' : ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
@@ -136,9 +138,11 @@ def test_batch_analysis_encoders_network_with_file_data():
     assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
     
     assert(os.path.exists(results_folder + '/' + batch_analysis_foldername))
-    shutil.rmtree(results_folder + '/' + batch_analysis_foldername)
-    assert(not os.path.exists(results_folder + '/' + batch_analysis_foldername))
+    
+    if not keep_folder:
+        shutil.rmtree(results_folder + '/' + batch_analysis_foldername)
+        assert(not os.path.exists(results_folder + '/' + batch_analysis_foldername))
     
 if __name__ == '__main__':
-    test_batch_analysis_cheating_alg_with_random_walk_data()
-    test_batch_analysis_encoders_network_with_file_data()
+    test_batch_analysis_cheating_alg_with_random_walk_data(keep_folder=False)
+    test_batch_analysis_encoders_network_with_file_data(keep_folder=False)

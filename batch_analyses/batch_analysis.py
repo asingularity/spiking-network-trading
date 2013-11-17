@@ -2,6 +2,12 @@
 
 import os
 import datetime
+import pickle
+import numpy as np
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 
 from net.net_utils.set_results_folder import results_folder
 from net.systems.system import System
@@ -67,6 +73,10 @@ class BatchAnalysis(object):
         num_data_sources = len(self._data_source_classnames_list)
         num_interfaces = len(self._interface_classnames_list)
         
+        self._num_algorithms = num_algorithms
+        self._num_data_sources = num_data_sources
+        self._num_interfaces = num_interfaces
+        
         os.mkdir(results_folder + '/' + self._batch_analysis_name )
         base_output_folder_name = self._batch_analysis_name 
         
@@ -98,10 +108,58 @@ class BatchAnalysis(object):
                     # run system
                     trading_sys.run()
         
+        self._finalize_outputs()
+        
         return self._batch_analysis_name
         
-    def finalize_outputs(self):
+    def _finalize_outputs(self):
         '''
         do post-analysis, such as plotting across configurations
+        plot everything in trading_stats except ratios, ratio_times
+        
+        load pickle from each system folder
+        
+        first, create a plot of variable vs. algorithm number, for each interface & data_source
         '''
         
+        vars_to_plot = ['num_rt_trades', 'mean_ratios', 'prod_ratios', 'median_ratios', 'max_ratios', 
+                        'min_ratios', 'prop_ratios_greater_than_one', 'prop_ratios_less_than_one', 
+                        'prop_ratios_equal_to_one', 'mean_holding_time', 'median_holding_time']
+        num_plots_per_ds_intf_pair = len(vars_to_plot)
+        
+        plots_output_folder = results_folder + '/' + self._batch_analysis_name + '/batch_output_plots'
+        os.mkdir(plots_output_folder)
+        
+        for ds_index in range(self._num_data_sources):
+            for int_index in range(self._num_interfaces):
+                
+                data_to_plot = {}
+                for var in vars_to_plot:
+                    data_to_plot[var] = []
+                
+                for alg_index in range(self._num_algorithms):
+                    run_foldername = 'alg_' + str(alg_index) + '_ds_' + str(ds_index) + '_intf_' + str(int_index)
+                    f = open(results_folder + '/' + self._batch_analysis_name + '/' + run_foldername + '/trading_stats.dat', 'r')
+                    trading_stats = pickle.load(f)
+                    f.close()
+                    
+                    for var in vars_to_plot:
+                        data_to_plot[var].append(trading_stats[var])
+                
+                
+                for var in vars_to_plot:
+                    fig1 = plt.figure(figsize=(10, 10))
+                    ax1 = fig1.add_subplot(1, 1, 1)
+                    ax1.plot(data_to_plot[var], 'r.-')
+                    plt.gca().get_yaxis().get_major_formatter().set_useOffset(False)
+                    ax1.set_title(var + ', ds: ' + str(ds_index) + ', intf: ' + str(int_index))
+                    #ax1.axhline(y=1.0)
+                    ax1.set_xlim([-1, self._num_algorithms])
+                    
+                    data_np = np.array(data_to_plot[var])
+                    y_range = np.amax(data_np) - np.amin(data_np)
+                    ax1.set_ylim([np.amin(data_np) - 0.05 * y_range, np.amax(data_np) + 0.05 * y_range])                    
+                    
+                    file_name = var + '_ds_' + str(ds_index) + '_inf_' + str(int_index)
+                    fig1.savefig(plots_output_folder + '/' + file_name + '.png', dpi=100)
+                    plt.close('all')
