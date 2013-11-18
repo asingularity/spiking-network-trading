@@ -18,10 +18,10 @@ if __name__ == '__main__':
     data_source = DataSourceFile(params_dict={'data_file_list': ['DATA/FAS_short'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
     algorithm = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source,
-                                                       params_dict={'trading_index': 0, 'bandwidth': (80.0 / 1024.0) * 0.1, 'num_units': 1,
+                                                       params_dict={'trading_index': 0, 'bandwidth': (1.0 / 512.0), 'num_units': 1,
                                                                       'input_weight': 1.0, 'min_inter_weight': 0.0,
-                                                                      'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (80.0 / 1024.0) * 0.1,
-                                                                      'max_deriv': 0.0005},
+                                                                      'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (1.0 / 512.0),
+                                                                      'max_deriv': 0.0002},
                                                        max_time=max_time)
 
     intf = InterfaceHistorical(data_source=data_source, params_dict={'use_commissions': False})
