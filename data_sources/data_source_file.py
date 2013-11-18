@@ -10,10 +10,10 @@ from net.data_sources.data_source import DataSource
 class DataSourceFile(DataSource):
     def __init__(self, params_dict, max_time=None):
         super(DataSourceFile, self).__init__(params_dict, max_time)
-        
+
         data_file_list = params_dict['data_file_list']
-        skip_steps = params_dict['skip_steps'] # 0 
-        
+        skip_steps = params_dict['skip_steps'] # 0
+
         self.all_data = None
         self.data_names = []
         self.t = 0
@@ -25,7 +25,10 @@ class DataSourceFile(DataSource):
             fileName, fileExtension = os.path.splitext(data_file)
             if fileExtension == '' or fileExtension == '.mat':
                 a = sio.loadmat(data_file + '.mat')
-                a = np.array(a['close'][skip_steps::]).flatten()
+                if data_file == 'DATA/FAS_short':
+                    a = np.array(a['FAS_short'][skip_steps::]).flatten()
+                else:
+                    a = np.array(a['close'][skip_steps::]).flatten()
             else:
                 a = np.loadtxt(data_file)
                 a = np.array(a['close'][skip_steps::]).flatten()
@@ -36,14 +39,14 @@ class DataSourceFile(DataSource):
             self.all_data[index, :] = a[:]
 
             self.data_names.append(data_file)
-            
+
             if max_time is None:
                 self._max_time = a.shape[0]
             else:
                 self._max_time = min(a.shape[0], max_time)
-                
-            index += 1    
-            
+
+            index += 1
+
     def step(self):
         self.t += 1
 
