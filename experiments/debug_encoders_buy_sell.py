@@ -19,7 +19,7 @@ if __name__ == '__main__':
 
     algorithm = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source,
                                                        params_dict={'trading_index': 0, 'bandwidth': (80.0 / 1024.0) * 0.1, 'num_units': 1,
-                                                                      'input_weight': 1.0, 'min_inter_weight': -0.01 * 0.25 * 2.0,
+                                                                      'input_weight': 1.0, 'min_inter_weight': 0.0,
                                                                       'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (80.0 / 1024.0) * 0.1,
                                                                       'max_deriv': 0.0005},
                                                        max_time=max_time)
