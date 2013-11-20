@@ -61,8 +61,6 @@ class vectorized_derivative_encoder(object):
         self.z_updated[np.nonzero(y_pred <= -self.delta)] = -self.b
         self.last_spike_valid[np.nonzero(y_pred <= -self.delta)] = 1
 
-        out = self.z_updated
-
         self.spike[np.nonzero(np.logical_and(self.z > 0, self.z_updated < 0))] = 1
         self.spike_is_buy[np.nonzero(np.logical_and(self.z > 0, self.z_updated < 0))] = 1
 
