@@ -78,7 +78,7 @@ def test_batch_analysis_cheating_alg_with_random_walk_data(keep_folder=False):
 
 def test_batch_analysis_encoders_network_with_file_data(keep_folder=False):
     batch_analysis_name = 'encoder_network_alg_with_file_data'
-    max_time = 4000
+    max_time = 4001
 
     data_source_classnames_list = ['data_source_file.DataSourceFile']
     data_source_params_dicts_list = [{'data_file_list' : ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
@@ -104,7 +104,7 @@ def test_batch_analysis_encoders_network_with_file_data(keep_folder=False):
                                     'max_deriv' : 0.0005}]
 
     interface_classnames_list = ['interface_historical.InterfaceHistorical']
-    interface_params_dicts_list = [{'use_commissions' : False}]
+    interface_params_dicts_list = [{'use_commissions': False, 'trading_delay': 0}]
 
     batch_analysis = BatchAnalysis(batch_analysis_name,
                                    data_source_classnames_list, data_source_params_dicts_list,
