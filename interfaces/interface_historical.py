@@ -7,7 +7,12 @@ class InterfaceHistorical(Interface):
         super(InterfaceHistorical, self).__init__(data_source, params_dict)
 
         use_commissions = params_dict['use_commissions']  # False
-        self.trading_delay = 1
+
+        if 'trading_delay' in params_dict:
+            self.trading_delay = params_dict['trading_delay']
+        else:
+            self.trading_delay = 1
+
         self.use_commissions = use_commissions
         self.spread_amount = 0.01
         self.shares = 100

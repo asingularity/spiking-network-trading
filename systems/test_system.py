@@ -53,25 +53,25 @@ def test_system_with_data_source_file():
 
 
 def test_system_with_parallel_encoders_alg_and_data_file(keep_folder=False, use_commissions=False):
-    max_time = 4000 
-    
+    max_time = 4000
+
     #1.00374543006 for 4000, 1.0614231435 for 23400
     desired_prod = 1.00374543006
-    
+
     data_source_1 = DataSourceFile(params_dict = {'data_file_list' : ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                     'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                     'DATA/JNJ_21_days', 'DATA/MRK_21_days',
                                     'DATA/PFE_21_days'], 'skip_steps' : 0 * 23400}, max_time=max_time)
 
-    algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1, 
+    algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1,
                                                        params_dict = {'trading_index' : 0, 'bandwidth' : (20.0 / 1024.0) * 0.1, 'num_units' : 100,
-                                                                      'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 2.0, 
+                                                                      'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 2.0,
                                                                       'max_inter_weight' : 0.0, 'pulse_rate' : 2.0 * (20.0 / 1024.0) * 0.1,
                                                                       'max_deriv' : 0.0005},
-                                                       max_time=max_time) 
-    
+                                                       max_time=max_time)
+
     system_foldername = _run_example_system(base_foldername=None, desired_prod=desired_prod, data_source=data_source_1, algorithm=algorithm_1, use_commissions=use_commissions)
-    
+
     if not keep_folder:
         assert(os.path.exists(results_folder + '/' + system_foldername))
         shutil.rmtree(results_folder + '/' + system_foldername)
@@ -97,7 +97,7 @@ def _run_example_system(base_foldername, desired_prod, data_source=None, algorit
     else:
         ds = data_source
 
-    intf = InterfaceHistorical(data_source=ds, params_dict = {'use_commissions' : use_commissions})
+    intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 0})
 
     if algorithm is None:
         alg = CheatingAlgorithm(data_source=ds, params_dict = {'trading_index' : 0, 'steps_ahead' : 128, 'seek_ratio' : 0.002})
@@ -119,7 +119,7 @@ def _run_example_system(base_foldername, desired_prod, data_source=None, algorit
 
     assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
     #print np.prod(trading_sys._interface.ratios)
-    
+
     assert abs((np.prod(trading_sys._interface.ratios) - desired_prod) / desired_prod) < 1.0e-8
 
     return sys_foldername
@@ -128,12 +128,12 @@ def _run_example_system(base_foldername, desired_prod, data_source=None, algorit
 if __name__ == '__main__':
     print 'Running: test_system_with_no_base_folder()'
     test_system_with_no_base_folder()
-    
+
     print 'Running: test_system_with_base_folder()'
     test_system_with_base_folder()
-    
+
     print 'Running: test_system_with_data_source_file()'
     test_system_with_data_source_file()
-    
+
     print 'Running: test_system_with_parallel_encoders_alg_and_data_file()'
     test_system_with_parallel_encoders_alg_and_data_file(keep_folder=False, use_commissions=False)

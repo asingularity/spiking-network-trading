@@ -41,9 +41,9 @@ class DataSourceFile(DataSource):
             self.data_names.append(data_file)
 
             if max_time is None:
-                self._max_time = a.shape[0] - 5
+                self._max_time = a.shape[0] - 1
             else:
-                self._max_time = min(a.shape[0] - 5, max_time)
+                self._max_time = min(a.shape[0] - 1, max_time)
 
             index += 1
 
