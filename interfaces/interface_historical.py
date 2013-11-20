@@ -5,8 +5,9 @@ from net.interfaces.interface import Interface
 class InterfaceHistorical(Interface):
     def __init__(self, data_source, params_dict):
         super(InterfaceHistorical, self).__init__(data_source, params_dict)
-        
-        use_commissions = params_dict['use_commissions'] # False
+
+        use_commissions = params_dict['use_commissions']  # False
+        self.trading_delay = 1
         self.use_commissions = use_commissions
         self.spread_amount = 0.01
         self.shares = 100
@@ -23,7 +24,9 @@ class InterfaceHistorical(Interface):
     def _close(self):
         if self.holding:
             self.holding = False
-            self.close_price = self.data_source.get_current_value(self.holding_data_index)
+            #self.close_price = self.data_source.get_past_value(self.holding_data_index, steps_back=1)
+            #self.close_price = self.data_source.get_current_value(self.holding_data_index)
+            self.close_price = self.data_source.get_future_value(self.holding_data_index, steps_ahead=self.trading_delay)
 
             if self.short_sell_now:
                 if self.use_commissions:
@@ -51,7 +54,10 @@ class InterfaceHistorical(Interface):
         self.holding = True
         self.short_sell_now = False
 
-        self.open_price = self.data_source.get_current_value(data_index)
+        #self.open_price = self.data_source.get_past_value(data_index, steps_back=1)
+        #self.open_price = self.data_source.get_current_value(data_index)
+        self.open_price = self.data_source.get_future_value(data_index, steps_ahead=self.trading_delay)
+
         self.open_time = self.data_source.get_current_time()
 
     def _short_sell(self, data_index):
@@ -61,7 +67,10 @@ class InterfaceHistorical(Interface):
         self.holding = True
         self.short_sell_now = True
 
-        self.open_price = self.data_source.get_current_value(data_index)
+        #self.open_price = self.data_source.get_past_value(data_index, steps_back=1)
+        #self.open_price = self.data_source.get_current_value(data_index)
+        self.open_price = self.data_source.get_future_value(data_index, steps_ahead=self.trading_delay)
+
         self.open_time = self.data_source.get_current_time()
 
     def get_holding(self):

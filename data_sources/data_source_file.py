@@ -12,7 +12,7 @@ class DataSourceFile(DataSource):
         super(DataSourceFile, self).__init__(params_dict, max_time)
 
         data_file_list = params_dict['data_file_list']
-        skip_steps = params_dict['skip_steps'] # 0
+        skip_steps = params_dict['skip_steps']
 
         self.all_data = None
         self.data_names = []
@@ -41,9 +41,9 @@ class DataSourceFile(DataSource):
             self.data_names.append(data_file)
 
             if max_time is None:
-                self._max_time = a.shape[0]
+                self._max_time = a.shape[0] - 5
             else:
-                self._max_time = min(a.shape[0], max_time)
+                self._max_time = min(a.shape[0] - 5, max_time)
 
             index += 1
 
@@ -74,7 +74,7 @@ class DataSourceFile(DataSource):
     # should not be used except for sanity checks:
     def get_future_values(self, data_row, start_steps_ahead=1, steps=1, step_size=1):
         if not self.UsedAlready:
-            print '!!! *** CAUTION: You are cheating! *** !!!'
+            #print '!!! *** CAUTION: You are cheating! *** !!!'
             self.UsedAlready = True
 
         if steps == 1:
