@@ -17,7 +17,7 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
     def __init__(self, data_source, params_dict, max_time=None):
         '''
         params_dict = {'trading_index' : 0, 'bandwidth' : (20.0 / 1024.0) * 0.1, 'num_units' : 100,
-                       'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 2.0, 
+                       'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 2.0,
                        'max_inter_weight' : 0.0, 'pulse_rate' : 2.0 * (20.0 / 1024.0) * 0.1,
                        'max_deriv' : 0.0005}
         '''
@@ -29,7 +29,7 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
             self._max_time = max_time
 			
         self._data_source = data_source
-        
+
         self._trading_index = params_dict['trading_index'] # 0
         bandwidth = params_dict['bandwidth'] # (20.0/1024.0) * 0.1
         num_units = params_dict['num_units'] # 100
@@ -38,27 +38,27 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
         max_inter_weight = params_dict['max_inter_weight'] # 0.0
         pulse_rate = params_dict['pulse_rate'] # 2.0 * bandwidth
         max_deriv = params_dict['max_deriv'] # 0.0005
-        
+
         initial_data = data_source.get_current_value(self._trading_index)
         self._initial_data = initial_data
-        
+
         self._num_units = num_units
         self._net = ParallelEncoderNetwork(num_units=num_units, input_weight=input_weight, min_inter_weight=min_inter_weight,
 	                                    max_inter_weight=max_inter_weight, bandwidth=bandwidth, pulse_rate=pulse_rate,
-	                                    max_deriv=0.0005, data_0=initial_data,
+	                                    max_deriv=max_deriv, data_0=initial_data,
 	                                    store_data_time=self._max_time)
-                                        
+
         self._last_norm_sum_z = None
         self._norm_sum_z = None
 		#self.net, self.bandwidth = init_net_artificial_data(num_units, initial_data, T)
 
     def step(self, holding, holding_time):
         current_price = self._data_source.get_current_value(self._trading_index)
-        
+
         t = self._data_source.get_current_time()
-        
+
         action = None
-        
+
         if t % 23400 == 1:
             self._net.reset_encoders(self._data_source.get_current_value(self._trading_index))
 
@@ -77,25 +77,41 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
         if t % 23400 > 300 and t % 23400 < 23380:
             do_not_trade = False
 
+        #reverse = False
+        #if abs(self._norm_sum_z) < 0.2:
+        reverse = True
+        #else:
+        #    print '!!! ' + str((self._norm_sum_z))
+
         if self._norm_sum_z > 0.0 and self._last_norm_sum_z <= 0.0 and not do_not_trade:
-            action = 'short_sell'
-            
+            #print abs(self._norm_sum_z)
+            if not reverse:
+                action = 'buy'
+                #print 'NR buy'
+            else:
+                action = 'short_sell'
+
         if self._norm_sum_z < 0.0 and self._last_norm_sum_z >= 0.0 and not do_not_trade:
-            action = 'buy'
-        
+            #print abs(self._norm_sum_z)
+            if not reverse:
+                action = 'short_sell'
+                #print 'NR short sell'
+            else:
+                action = 'buy'
+            #assert False
         return action, self._trading_index
 
     def finalize_outputs(self):
         if self._output_folder is not None:
             add_data = None
             pf = None
-        
+
             initial_data = self._initial_data
             net = self._net
             data_source_0 = self._data_source
             T = self._max_time
             data_index = self._trading_index
-        
+
             #net.plot_pulse_sequence(folder=results_folder, unit=0, start_time=0, end_time=T, postfix=None)
 
             net.plot_sampled_reconstruction(folder=self._output_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T,

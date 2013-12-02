@@ -69,6 +69,9 @@ class System(object):
             self._data_source.step()
             self.t += 1
 
+            if self.t % 23400 == 0:
+                print 't: ' + str(self.t)
+
         self._interface.execute('close', trading_index)
 
         self._data_source.finalize_outputs()
@@ -99,7 +102,7 @@ class System(object):
         f = open(self._output_folder + '/trading_stats.dat', 'wb')
         pickle.dump(trading_stats, f)
         f.close()
-        
+
         f = open(self._output_folder + '/trading_stats.txt', 'w')
         for stat in trading_stats:
             if stat is not 'ratios' and stat is not 'ratio_times':
