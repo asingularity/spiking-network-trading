@@ -39,6 +39,9 @@ class ParallelEncoderToMLPAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
         if self._last_norm_sum_z is None:
             self._last_norm_sum_z = self._norm_sum_z
 
-        action = self._trader.step(analysis_data=z)
+
+        # here, determine last_desired_action given self._trader._train_action_delay
+        last_desired_action = ???
+        action = self._trader.step(analysis_data=z, last_desired_action)
 
         return action, self._trading_index
