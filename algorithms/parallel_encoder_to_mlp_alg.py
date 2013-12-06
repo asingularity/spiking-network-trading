@@ -18,10 +18,15 @@ class ParallelEncoderToMLPAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
                 alternative would be to train all points, or to train some for zero.
         '''
 
-        super(ParallelEncoderZeroCrossingAlgorithm, self).__init__(data_source, params_dict, max_time)
+        super(ParallelEncoderToMLPAlgorithm, self).__init__(data_source, params_dict, max_time)
 
+        self._predict_time = 512
         # initialize MLP
-        self._trader = MLPTrader(params_dict={})
+        self._trader = MLPTrader(params_dict={'training_window': 4000, 'train_every_k_steps': 1000,
+                                              'hidden_layer_dimension': 20, 'analysis_data_dimension': params_dict['num_units'],
+                                              'train_epochs': 5, 'action_threshold': 0.9, 'train_action_delay': self._predict_time})
+
+        self._ratio_threshold = 0.0005
 
     def step(self, holding, holding_time):
         t = self._data_source.get_current_time()
@@ -39,9 +44,18 @@ class ParallelEncoderToMLPAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
         if self._last_norm_sum_z is None:
             self._last_norm_sum_z = self._norm_sum_z
 
-
         # here, determine last_desired_action given self._trader._train_action_delay
-        last_desired_action = ???
-        action = self._trader.step(analysis_data=z, last_desired_action)
+        last_desired_action = 0
+
+        past_value = self._data_source.get_past_value(self._trading_index, steps_back=self._predict_time)
+        current_value = self._data_source.get_current_value(self._trading_index)
+
+        if current_value / past_value > 1.0 + self._ratio_threshold:
+            last_desired_action = 1
+
+        if current_value / past_value < 1.0 - self._ratio_threshold:
+            last_desired_action = 2
+
+        action = self._trader.step(analysis_data=z, last_desired_action=last_desired_action)
 
         return action, self._trading_index
