@@ -8,7 +8,7 @@ from net.algorithms.parallel_encoder_to_switching_trader_alg import ParallelEnco
 
 if __name__ == '__main__':
 
-    max_time = 23400 * 20  # 23400
+    max_time = 23400 * 10  # 23400
 
     ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                                    'DATA/HLF_21_days', 'DATA/HOLX_21_days',
