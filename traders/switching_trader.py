@@ -81,7 +81,7 @@ class SwitchingTrader(Trader):
 
         if action is not None:
             the_stdev = np.sum(np.fabs(np.std(self._data_store)))
-
+            print 't: ' + str(self.t)
             if False:  # the_stdev < 0.1:
                 print 'stdev: ' + str(the_stdev) + ' <WOULD REVERSE THIS ACTION:> ' + action
                 if action is 'short_sell':
