@@ -22,7 +22,7 @@ if __name__ == '__main__':
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': False, 'trading_delay': 1})
 
     timescale_factor = 0.25
-    num_units = 200
+    num_units = 100
 
     alg = ParallelEncoderToSwitchingTraderAlgorithm(data_source=ds,
                                                     params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
