@@ -33,6 +33,6 @@ class ParallelEncoderToSwitchingTraderAlgorithm(ParallelEncoderZeroCrossingAlgor
 
         [sum_z, x, z, data_spike_now, previous_desired_spike_was_buy] = self._net.step(self._data_source.get_current_value(self._trading_index))
 
-        action = self._trader.step(analysis_data=z)
+        action = self._trader.step(analysis_data=z, holding_time=holding_time)
 
         return action, self._trading_index
