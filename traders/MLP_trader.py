@@ -98,9 +98,9 @@ class MLPTrader(Trader):
         #print 'action: ' + str(action)
         #print 'self._last_action: ' + str(self._last_action)
 
-        if action == self._last_action:
+        #if action == self._last_action:
             #print 'HERE'
-            action_to_take = None
+        #    action_to_take = None
 
         self._last_action = action
 

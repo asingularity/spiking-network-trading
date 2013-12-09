@@ -8,7 +8,7 @@ from net.algorithms.parallel_encoder_to_mlp_alg import ParallelEncoderToMLPAlgor
 
 if __name__ == '__main__':
 
-    max_time = 23400
+    max_time = 23400 * 3  # 23400
 
     ds = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                                    'DATA/HLF_21_days', 'DATA/HOLX_21_days',
