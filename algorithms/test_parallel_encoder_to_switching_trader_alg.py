@@ -8,7 +8,7 @@ from net.algorithms.parallel_encoder_to_switching_trader_alg import ParallelEnco
 
 if __name__ == '__main__':
 
-    max_time = 23400 * 1  # 23400
+    max_time = 23400 * 10  # 23400
 
     ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                                    'DATA/HLF_21_days', 'DATA/HOLX_21_days',
@@ -21,11 +21,13 @@ if __name__ == '__main__':
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': False, 'trading_delay': 1})
 
+    factor = 0.25
+
     alg = ParallelEncoderToSwitchingTraderAlgorithm(data_source=ds,
-                                                    params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.1, 'num_units': 100,
+                                                    params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.025 * factor, 'num_units': 100,
                                                                  'input_weight': 1.0, 'min_inter_weight': -0.01 * 0.25 * 2.0,
-                                                                 'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.1,
-                                                                 'max_deriv': 0.0005},
+                                                                 'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * factor,
+                                                                 'max_deriv': 0.0005 * 0.25 * factor},
                                                     max_time=max_time)
 
     trading_sys = System(data_source=ds, interface=intf, algorithm=alg, base_output_folder_name=None, output_folder_name=None)
