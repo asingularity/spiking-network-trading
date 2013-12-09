@@ -21,13 +21,15 @@ if __name__ == '__main__':
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': False, 'trading_delay': 1})
 
-    factor = 0.25
+    timescale_factor = 0.25
+    num_units = 200
 
     alg = ParallelEncoderToSwitchingTraderAlgorithm(data_source=ds,
-                                                    params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.025 * factor, 'num_units': 100,
-                                                                 'input_weight': 1.0, 'min_inter_weight': -0.01 * 0.25 * 2.0,
-                                                                 'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * factor,
-                                                                 'max_deriv': 0.0005 * 0.25 * factor},
+                                                    params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                                                 'num_units': num_units, 'input_weight': 1.0,
+                                                                 'min_inter_weight': -0.01 * 0.25 * 2.0 * (100.0 / float(num_units)),
+                                                                 'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                                                 'max_deriv': 0.0005 * 0.25 * timescale_factor},
                                                     max_time=max_time)
 
     trading_sys = System(data_source=ds, interface=intf, algorithm=alg, base_output_folder_name=None, output_folder_name=None)
