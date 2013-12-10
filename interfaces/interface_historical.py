@@ -39,7 +39,7 @@ class InterfaceHistorical(Interface):
                     self.ratios.append((self.open_price * self.shares - commissions - self.spread_amount * self.shares) / (self.close_price * self.shares))
                     self.ratio_times.append(self.data_source.get_current_time())
                 else:
-                    print 'ratio: ' + str(self.open_price / self.close_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
+                    #print 'ratio: ' + str(self.open_price / self.close_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
                     self.ratios.append(self.open_price / self.close_price)
                     self.ratio_times.append(self.data_source.get_current_time())
             else:
@@ -49,7 +49,7 @@ class InterfaceHistorical(Interface):
                     self.ratios.append((self.close_price * self.shares - commissions - self.spread_amount * self.shares) / (self.open_price * self.shares))
                     self.ratio_times.append(self.data_source.get_current_time())
                 else:
-                    print 'ratio: ' + str(self.close_price / self.open_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
+                    #print 'ratio: ' + str(self.close_price / self.open_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
                     self.ratios.append(self.close_price / self.open_price)
                     self.ratio_times.append(self.data_source.get_current_time())
 

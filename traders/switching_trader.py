@@ -15,7 +15,7 @@ class SwitchingTrader(Trader):
         '''
 
         self._analysis_data_dimension = params_dict['analysis_data_dimension']
-
+        self._cancelling_enabled = params_dict['cancelling_enabled']
         self._network_trained = False
 
         self._init_data_storage()
@@ -81,21 +81,23 @@ class SwitchingTrader(Trader):
 
         if action is not None:
             the_stdev = np.sum(np.fabs(np.std(self._data_store)))
-            print 't: ' + str(self.t)
+            #print 't: ' + str(self.t)
             if False:  # the_stdev < 0.1:
                 print 'stdev: ' + str(the_stdev) + ' <WOULD REVERSE THIS ACTION:> ' + action
                 if action is 'short_sell':
                     action_new = 'buy'
-                    print 'setting action_new'
+                    #print 'setting action_new'
                 if action is 'buy':
                     action_new = 'short_sell'
-                    print 'setting action_new'
+                    #print 'setting action_new'
             elif the_stdev < 0.5:
-                print 'stdev: ' + str(the_stdev)
-                print '<<cancelling action>>'
-                action_new = 'close'
+                if self._cancelling_enabled:
+                    #print 'stdev: ' + str(the_stdev)
+                    #print '<<cancelling action>>'
+                    action_new = 'close'
             else:
-                print 'stdev: ' + str(the_stdev)
+                pass
+                #print 'stdev: ' + str(the_stdev)
 
         return action_new
 
