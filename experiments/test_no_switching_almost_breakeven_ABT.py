@@ -66,8 +66,8 @@ def run_experiment(delete_output_folders):
     run_trial(use_commissions=False, timescale_factor=0.25, base_foldername=base_foldername, desired_prod=1.12914699554)
     run_trial(use_commissions=True, timescale_factor=0.25, base_foldername=base_foldername, desired_prod=0.888509958668)
 
-    run_trial(use_commissions=False, timescale_factor=0.25 * 0.25, base_foldername=base_foldername, desired_prod=1.02269965535)
-    run_trial(use_commissions=True, timescale_factor=0.25 * 0.25, base_foldername=base_foldername, desired_prod=0.971493452627)
+    run_trial(use_commissions=False, timescale_factor=0.25 * 0.25, base_foldername=base_foldername, desired_prod=1.02423428781)
+    run_trial(use_commissions=True, timescale_factor=0.25 * 0.25, base_foldername=base_foldername, desired_prod=0.963640098887)
 
     if delete_output_folders:
         assert(os.path.exists(results_folder + '/' + base_foldername))
