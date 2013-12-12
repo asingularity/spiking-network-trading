@@ -10,6 +10,8 @@ from net.data_sources.data_source_file import DataSourceFile
 from net.interfaces.interface_historical import InterfaceHistorical
 from net.algorithms.parallel_encoder_to_switching_trader_alg import ParallelEncoderToSwitchingTraderAlgorithm
 from net.net_utils.set_results_folder import results_folder
+from net.post_run_analyzers.switching_analyzer import SwitchingAnalyzer
+
 
 # set random seeds for reproducibility
 import random
@@ -17,16 +19,16 @@ random.seed(0)
 np.random.seed(0)
 
 
-def run_trial(use_commissions, timescale_factor, base_foldername, desired_prod):
+def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 23400 * 5  # 23400
+    max_time = 23400 * 17  # 23400
 
     ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                           'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                                           'DATA/JNJ_21_days', 'DATA/MRK_21_days',
                                                           'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
 
-    #ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
+    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 2 * 23400 + 4000}, max_time=max_time)
 
     #ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
@@ -34,9 +36,9 @@ def run_trial(use_commissions, timescale_factor, base_foldername, desired_prod):
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1})
 
-    timescale_factor = timescale_factor
+    timescale_factor = 0.25  # * 0.25
     num_units = 100
-    weight_factor = 4.0  # 2.0
+    weight_factor = 0.25  # 2.0
 
     alg = ParallelEncoderToSwitchingTraderAlgorithm(data_source=ds,
                                                     params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
@@ -49,14 +51,14 @@ def run_trial(use_commissions, timescale_factor, base_foldername, desired_prod):
     trading_sys = System(data_source=ds, interface=intf, algorithm=alg, base_output_folder_name=base_foldername, output_folder_name=None)
     sys_foldername = trading_sys.run()
 
-    assert os.path.exists(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat')
+    analyzer = SwitchingAnalyzer()
+    analyzer.run_analysis(trading_sys)
 
+    assert os.path.exists(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat')
     f = open(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat', 'r')
     trading_stats = pickle.load(f)
     f.close()
-
     assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
-
     if desired_prod is not None:
         assert abs((np.prod(trading_sys._interface.ratios) - desired_prod) / desired_prod) < 1.0e-8
 
@@ -65,7 +67,7 @@ def run_experiment(delete_output_folders):
 
     base_foldername = 'sandbox'
 
-    run_trial(use_commissions=False, timescale_factor=0.25 * 0.25, base_foldername=base_foldername, desired_prod=None)
+    run_trial(use_commissions=False, base_foldername=base_foldername, desired_prod=None)
 
     if delete_output_folders:
         assert(os.path.exists(results_folder + '/' + base_foldername))

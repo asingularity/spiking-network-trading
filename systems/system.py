@@ -61,6 +61,7 @@ class System(object):
             run_time = run_time_max
         else:
             run_time = min(run_time_max, run_time)
+        self._run_time = run_time
 
         for dt in range(0, run_time):
             action, trading_index = self._algorithm.step(self._interface.get_holding(), self._interface.get_holding_time())
