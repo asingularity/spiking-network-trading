@@ -1,0 +1,214 @@
+
+import numpy as np
+
+from network import Network
+outpath = './plots/'
+
+
+class SSNTrader(object):
+    def __init__(self, params):
+        '''
+            params['input_dimension'] = input_dimension
+            params['output_dimension'] = output_dimension
+
+            params['units_per_input_signal'] = 20
+            params['units_per_output_signal'] = 20
+            params['network_timesteps_per_input_timestep'] = 10
+
+            params['units_ratio_active_for_output_signal'] = 0.5  # << GET RID OF THIS: POPULATION WTA >>
+
+            params['print_raster_per_input_timestep'] = print_raster_per_input_timestep
+
+            Need a weight copy implementation for the network!
+            
+            ********************************************************************************************************
+                
+            this algorithm is based on building an association between input and output
+
+            input:
+                (K * nd) -dimensional binary vector in each timestep
+                    K: input_vector dimensionality
+                    nd: number of delayed versions of input_vector to concatenate as total input
+
+            output:
+                2-dimensional trading signal: 
+                    buy [0, 1]
+                    sell [0, 1]
+
+            input_output_time_delay
+                how many timesteps are needed to evaluate what the trading signal should have been
+                what if this changes over time?
+                    this just needs to be the max value
+
+            this class needs to implement a variable time delay between the two network copies
+
+            network for output
+                t = tau -> produces output action to take: buy/short_sell(/nothing/close)
+                    an action counts as buy, shortsell, or close, based on which previous action can be evaluated
+                t = tau_prev_1 -> last time an action was produced
+                t = tau_prev_2 -> time before that
+                ...
+
+            network for learning
+                at t = tau, this network:
+                    knows that previous action must be evaluated now.
+                    runs from t = (tau_prev_1 - 1) to t = (tau - 1)
+                        these are in input_time_step units. there can be multiple network_time_steps per input_time_step
+                    forces correct associated action at (t = tau_prev_1) so network learns this association
+                    then, updated weights copied to network_for_output
+
+            how should binary input and output signals be encoded in network?
+                binary inputs
+                    two blocks of neurons encode each binary input. 1: upper block fires, 0: lower block fires
+                action output
+                    single binary output. buy: upper block fires, short_sell: lower block fires
+                    output block continues to fire until next action, such that it continues to encode the last action
+
+            
+        '''
+        self._input_dimension = params['input_dimension']
+        self._output_dimension = params['output_dimension']
+
+        self._units_per_input_signal = params['units_per_input_signal']
+        self._units_per_output_signal = params['units_per_output_signal']
+        self._network_timesteps_per_input_timestep = params['network_timesteps_per_input_timestep']
+
+        self._units_ratio_active_for_output_signal = params['units_ratio_active_for_output_signal']
+        self._print_raster_per_input_timestep = params['print_raster_per_input_timestep']
+
+        self._network_params = self._get_network_parameters(self._input_dimension, self._output_dimension, self._units_per_input_signal, self._units_per_output_signal)
+
+        self._net_for_output = Network(network_params=self._network_params)
+        self._net_for_learning = Network(network_params=self._network_params)
+
+        self._input_off_probability = 0.0
+
+        self._prev_input_I = None
+
+        self._input_t = 0
+
+    def _get_network_parameters(self, num_input_signals, num_output_signals, units_per_input_signal, units_per_output_signal):
+
+        network_params = {}
+
+        network_params['recompute_connectivity'] = True
+
+        network_params['num_units'] = 1024
+        network_params['num_input_units'] = num_input_signals * units_per_input_signal + num_output_signals * units_per_output_signal  # for display in different color
+        network_params['active_proportion_per_step'] = 0.05
+        network_params['unit_threshold'] = 0.5
+        network_params['active_proportion_fixed'] = True  # if False, it acts as a max and threshold is as set above
+
+        network_params['allow_self_connection'] = False  # NEED TO IMPLEMENT THIS!
+
+        network_params['connection_proportion'] = 0.05
+        network_params['connection_max_delay'] = 5
+        network_params['learning_rate'] = 0.005
+        network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
+
+        network_params['initial_weights_randomized'] = True
+        network_params['initial_weights'] = 0.4
+
+        network_params['initial_state_randomized'] = True
+        network_params['initial_state'] = 0.5
+
+        return network_params
+
+    def get_output_and_learn(self, input_signals, desired_previous_output_signals):
+        '''
+            desired_previous_output_signals may be None (beginning of sequence)
+                in this case, don't learn (that network has not run yet, it is behind one input step)
+            << NEED TO RETURN OUTPUT_SIGNALS BASED ON self._units_ratio_active_for_output_signal !!!!!!!!!!! >>
+        '''
+        input_I_current = self._get_input_spike_unit_list(input_signals)
+        input_I_past = self._prev_input_I  # may be None
+
+        if desired_previous_output_signals is not None and input_I_past is not None:
+            input_I_past.extend(self._get_output_spike_unit_list(desired_previous_output_signals))
+
+        all_actual_output_spikes = []
+        for step in range(self._network_timesteps_per_input_timestep):
+            force_spike_range = [self._input_dimension * self._units_per_input_signal,
+                                 self._input_dimension * self._units_per_input_signal + self._output_dimension * self._units_per_output_signal]
+            force_spike_num = self._units_per_output_signal
+            [spiked, recurrent_input] = self._net_for_output.step(input_I=input_I_current, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
+
+            spiked = np.nonzero(spiked)[0]
+            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_input_signal,
+                                                                  spiked < self._input_dimension * self._units_per_input_signal + self._units_per_output_signal * self._output_dimension))]
+
+            all_actual_output_spikes.extend(step_output_spikes)
+
+            if desired_previous_output_signals is not None and input_I_past is not None:
+                [spiked, recurrent_input] = self._net_for_learning.step(input_I=input_I_past, enable_learn=True)
+
+                # copy weights
+                self._net_for_output.W = self._net_for_learning.W.copy()
+
+        self._prev_input_I = input_I_current
+
+        output_binned_spikes = self._get_output_binned_spikes(all_actual_output_spikes)
+        output_signals = np.zeros(self._output_dimension)
+        output_signals[np.argmax(output_binned_spikes)] = 1.0
+
+        if self._input_t % self._print_raster_per_input_timestep == 0:
+            self.make_raster_plot(outpath=outpath, postfix='sequence_raster')
+
+        self._input_t += 1
+
+        return output_signals
+
+    def _get_output_binned_spikes(self, spike_unit_list):
+        bins = ((np.array(spike_unit_list) - self._input_dimension * self._units_per_input_signal) * (1.0 / self._units_per_output_signal)).astype(int)
+        spike_bins = []
+        for b in range(self._input_dimension):
+            spike_bins.append(np.nonzero(bins == b)[0].shape[0])
+
+        return np.array(spike_bins)
+
+    def reset(self):
+        # this is disabled beacause it screws up learning for last element in sequence
+        if False:
+            self._prev_input_I = None
+            self._net_for_learning.reset_activity()
+            self._net_for_output.reset_activity()
+
+    def make_raster_plot(self, outpath, postfix=''):
+        self._net_for_output.make_raster_plot(outpath=outpath, postfix=postfix + '_actual_output')
+        self._net_for_learning.make_raster_plot(outpath=outpath, postfix=postfix + '_desired_output')
+
+    def _get_input_spike_unit_list(self, input_signals):
+        spike_unit_list = []
+        for k in range(len(input_signals)):
+            if input_signals[k] > 0:
+                p_index = k
+
+                unit_range_start = p_index * self._units_per_input_signal
+                unit_range_end = unit_range_start + self._units_per_input_signal
+
+                units_fire = np.arange(unit_range_start, unit_range_end)
+
+                indices_on = np.nonzero(np.random.random(len(units_fire)) > self._input_off_probability)[0]
+                units_fire = units_fire[indices_on]
+
+                spike_unit_list.extend(units_fire)
+
+        return spike_unit_list
+
+    def _get_output_spike_unit_list(self, output_signals):
+        spike_unit_list = []
+        for k in range(len(output_signals)):
+            if output_signals[k] > 0:
+                p_index = k
+
+                unit_range_start = self._input_dimension * self._units_per_input_signal + p_index * self._units_per_output_signal
+                unit_range_end = unit_range_start + self._units_per_output_signal
+
+                units_fire = np.arange(unit_range_start, unit_range_end)
+
+                indices_on = np.nonzero(np.random.random(len(units_fire)) > self._input_off_probability)[0]
+                units_fire = units_fire[indices_on]
+
+                spike_unit_list.extend(units_fire)
+
+        return spike_unit_list
