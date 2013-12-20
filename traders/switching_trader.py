@@ -16,6 +16,7 @@ class SwitchingTrader(Trader):
 
         self._analysis_data_dimension = params_dict['analysis_data_dimension']
         self._cancelling_enabled = params_dict['cancelling_enabled']
+        self._stdev_threshold = params_dict['stdev_threshold']
         self._network_trained = False
 
         self._init_data_storage()
@@ -90,7 +91,7 @@ class SwitchingTrader(Trader):
                 if action is 'buy':
                     action_new = 'short_sell'
                     #print 'setting action_new'
-            elif the_stdev < 0.5:
+            elif the_stdev < self._stdev_threshold:
                 if self._cancelling_enabled:
                     #print 'stdev: ' + str(the_stdev)
                     #print '<<cancelling action>>'

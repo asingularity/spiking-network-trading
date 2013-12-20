@@ -21,24 +21,26 @@ np.random.seed(0)
 
 def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 23400 * 17  # 23400
+    max_time = 23400 * 10  # 23400
 
     ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                           'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                                           'DATA/JNJ_21_days', 'DATA/MRK_21_days',
                                                           'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
 
-    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 2 * 23400 + 4000}, max_time=max_time)
+    #ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 2 * 23400 + 4000}, max_time=max_time)
+    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_40_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
+
 
     #ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
     ds = ds_2
 
-    intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1})
+    intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': 0.08})
 
     timescale_factor = 0.25 * 0.25  # * 0.25
-    num_units = 100
-    weight_factor = 0.25  # 2.0
+    num_units = 400
+    weight_factor = 4.0  # 2.0
 
     alg = ParallelEncoderToSwitchingTraderAlgorithm(data_source=ds,
                                                     params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
@@ -67,7 +69,7 @@ def run_experiment(delete_output_folders):
 
     base_foldername = 'sandbox'
 
-    run_trial(use_commissions=True, base_foldername=base_foldername, desired_prod=None)
+    run_trial(use_commissions=False, base_foldername=base_foldername, desired_prod=None)
 
     if delete_output_folders:
         assert(os.path.exists(results_folder + '/' + base_foldername))

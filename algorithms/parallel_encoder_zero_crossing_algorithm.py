@@ -107,7 +107,7 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
             T = self._max_time
             data_index = self._trading_index
 
-            #net.plot_pulse_sequence(folder=results_folder, unit=0, start_time=0, end_time=T, postfix=None)
+            net.plot_pulse_sequence(folder=self._output_folder, unit=0, start_time=0, end_time=T, postfix=None)
 
             net.plot_sampled_reconstruction(folder=self._output_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T,
                                             additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)

@@ -19,9 +19,13 @@ class ParallelEncoderToSwitchingTraderAlgorithm(ParallelEncoderZeroCrossingAlgor
         '''
 
         super(ParallelEncoderToSwitchingTraderAlgorithm, self).__init__(data_source, params_dict, max_time)
-
+            
+        if 'stdev_threshold' not in params_dict:
+            params_dict['stdev_threshold'] = None
+        
         self._trader = SwitchingTrader(params_dict={'analysis_data_dimension': params_dict['num_units'],
-                                                    'cancelling_enabled': params_dict['cancelling_enabled']})
+                                                    'cancelling_enabled': params_dict['cancelling_enabled'],
+                                                    'stdev_threshold': params_dict['stdev_threshold']})
 
     def step(self, holding, holding_time):
         t = self._data_source.get_current_time()
