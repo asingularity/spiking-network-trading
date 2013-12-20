@@ -114,11 +114,10 @@ class SSNTrader(object):
 
         return network_params
 
-    def get_output_and_learn(self, input_signals, desired_previous_output_signals):
+    def step(self, input_signals):
         '''
-            desired_previous_output_signals may be None (beginning of sequence)
-                in this case, don't learn (that network has not run yet, it is behind one input step)
-            << NEED TO RETURN OUTPUT_SIGNALS BASED ON self._units_ratio_active_for_output_signal !!!!!!!!!!! >>
+            we need to determine desired_previous_output_signals within this function
+            this class has to store history of inputs
         '''
         input_I_current = self._get_input_spike_unit_list(input_signals)
         input_I_past = self._prev_input_I  # may be None
