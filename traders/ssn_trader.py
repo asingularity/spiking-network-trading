@@ -1,12 +1,13 @@
 
 import numpy as np
 
-from network import Network
+from net.traders.trader import Trader
+from net.networks.ssn import SimpleSpikingNetwork as Network
 outpath = './plots/'
 
 
-class SSNTrader(object):
-    def __init__(self, params):
+class SSNTrader(Trader):
+    def __init__(self, params_dict):
         '''
             params['input_dimension'] = input_dimension
             params['output_dimension'] = output_dimension
@@ -29,6 +30,7 @@ class SSNTrader(object):
                 (K * nd) -dimensional binary vector in each timestep
                     K: input_vector dimensionality
                     nd: number of delayed versions of input_vector to concatenate as total input
+                each binary input is encoded with two input spike blocks, upper or lower
 
             output:
                 2-dimensional trading signal: 
@@ -63,11 +65,27 @@ class SSNTrader(object):
                 action output
                     single binary output. buy: upper block fires, short_sell: lower block fires
                     output block continues to fire until next action, such that it continues to encode the last action
-
+                    there is no encoding for no action
             
         '''
-        self._input_dimension = params['input_dimension']
-        self._output_dimension = params['output_dimension']
+        
+        self._analysis_data_dimension = params_dict['analysis_data_dimension']
+        self._action_threshold = params_dict['action_threshold']
+        
+        if 'input_store_time' in params_dict:
+            self._input_store_time = params_dict['input_store_time']
+        else:
+            self._input_store_time = 1000
+            
+        self._init_data_storage()
+
+        self._last_reset_t = 0
+        self._last_action = None
+         
+        # other params
+        
+        self._input_dimension = 2 * self._analysis_data_dimension  # << IS THIS RIGHT? or 2x? >>
+        self._output_dimension = 2
 
         self._units_per_input_signal = params['units_per_input_signal']
         self._units_per_output_signal = params['units_per_output_signal']
@@ -87,6 +105,13 @@ class SSNTrader(object):
 
         self._input_t = 0
 
+    def _init_data_storage(self):
+        self._store_window = self._input_store_time
+        self._data_store = np.zeros((self._store_window, self._analysis_data_dimension))
+
+        self._last_norm_sum_z = None
+        self._norm_sum_z = None
+        
     def _get_network_parameters(self, num_input_signals, num_output_signals, units_per_input_signal, units_per_output_signal):
 
         network_params = {}
@@ -114,11 +139,48 @@ class SSNTrader(object):
 
         return network_params
 
-    def step(self, input_signals):
+    def step(self, analysis_data, holding_time):
         '''
-            we need to determine desired_previous_output_signals within this function
-            this class has to store history of inputs
+        
+        step net_for_output
+        if there is an event on this step (zero crossing)
+            get current action from net_for_output and action_threshold
+                if above action_threshold than do close & buy / short_sell
+                otherwise do close only
+            evaluate last_desired_action
+            set this action as output for net_for_learning
+            step net_for_learning up to input_t - 1
+        
         '''
+        
+        self._step_data_store(analysis_data)
+ 
+        action = None
+        t = self._input_t
+
+        if t % 23400 == 23395:
+            action = 'close'
+
+        do_not_trade = True
+
+        if t % 23400 > 300 and t % 23400 < 23380:
+            do_not_trade = False
+        
+        
+        
+    def _step_data_store(self, analysis_data):
+        self._data_store = np.roll(self._data_store, 1, axis=0)
+        self._data_store[0, :] = analysis_data[:]
+
+        sum_z = np.sum(analysis_data)
+        self._last_norm_sum_z = self._norm_sum_z
+        self._norm_sum_z = sum_z * (1.0 / self._analysis_data_dimension)
+        if self._last_norm_sum_z is None:
+            self._last_norm_sum_z = self._norm_sum_z
+        
+        
+    def _step_one_input(self, input_signals):
+        
         input_I_current = self._get_input_spike_unit_list(input_signals)
         input_I_past = self._prev_input_I  # may be None
 
@@ -164,8 +226,9 @@ class SSNTrader(object):
             spike_bins.append(np.nonzero(bins == b)[0].shape[0])
 
         return np.array(spike_bins)
-
+            
     def reset(self):
+        self._last_reset_t = self._input_t
         # this is disabled beacause it screws up learning for last element in sequence
         if False:
             self._prev_input_I = None
