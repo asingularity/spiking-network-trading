@@ -67,10 +67,16 @@ class SSNTrader(Trader):
                     output block continues to fire until next action, such that it continues to encode the last action
                     there is no encoding for no action
             
+            << maybe data_store should be a matrix of length max_time, so we don't have to roll, >>
+            <<    and don't have to worry about not storing enough data >>
+            << also since we need to use this to get delayed values for input to network >>
+            << net could be only 1 time step per input time step so there is more going on in network. >>
+            
         '''
         
         self._analysis_data_dimension = params_dict['analysis_data_dimension']
         self._action_threshold = params_dict['action_threshold']
+        self._data_source = params_dict['data_source']
         
         if 'input_store_time' in params_dict:
             self._input_store_time = params_dict['input_store_time']
@@ -151,22 +157,34 @@ class SSNTrader(Trader):
             set this action as output for net_for_learning
             step net_for_learning up to input_t - 1
         
+            
+        << maybe data_store should be a matrix of length max_time, so we don't have to roll, >>
+        <<    and don't have to worry about not storing enough data >>
+        << also since we need to use this to get delayed values for input to network >>
+        << net could be only 1 time step per input time step so there is more going on in network. >>
+                    
         '''
         
-        self._step_data_store(analysis_data)
- 
+        event = self._step_data_store(analysis_data)
+        
         action = None
-        t = self._input_t
-
-        if t % 23400 == 23395:
+        
+        desired_action = self._step_net_for_output()
+                        
+        if self._input_t % 23400 == 23395:
             action = 'close'
 
         do_not_trade = True
 
-        if t % 23400 > 300 and t % 23400 < 23380:
+        if self._input_t % 23400 > 300 and self._input_t % 23400 < 23380:
             do_not_trade = False
         
-        
+        if event is not None:
+            if not do_not_trade:
+                action = desired_action
+                
+            last_optimal_action = self._get_last_optimal_action()
+            self._step_net_for_learning_to_last_timestep(last_optimal_action)
         
     def _step_data_store(self, analysis_data):
         self._data_store = np.roll(self._data_store, 1, axis=0)
@@ -178,6 +196,14 @@ class SSNTrader(Trader):
         if self._last_norm_sum_z is None:
             self._last_norm_sum_z = self._norm_sum_z
         
+        event = None
+        
+        if self._norm_sum_z > 0 and self._last_norm_sum_z <= 0:
+            event = 1
+        if self._norm_sum_z < 0 and self._last_norm_sum_z >= 0:
+            event = -1
+        
+        return event
         
     def _step_one_input(self, input_signals):
         
@@ -227,17 +253,6 @@ class SSNTrader(Trader):
 
         return np.array(spike_bins)
             
-    def reset(self):
-        self._last_reset_t = self._input_t
-        # this is disabled beacause it screws up learning for last element in sequence
-        if False:
-            self._prev_input_I = None
-            self._net_for_learning.reset_activity()
-            self._net_for_output.reset_activity()
-
-    def make_raster_plot(self, outpath, postfix=''):
-        self._net_for_output.make_raster_plot(outpath=outpath, postfix=postfix + '_actual_output')
-        self._net_for_learning.make_raster_plot(outpath=outpath, postfix=postfix + '_desired_output')
 
     def _get_input_spike_unit_list(self, input_signals):
         spike_unit_list = []
@@ -274,3 +289,15 @@ class SSNTrader(Trader):
                 spike_unit_list.extend(units_fire)
 
         return spike_unit_list
+
+    def reset(self):
+        self._last_reset_t = self._input_t
+        # this is disabled beacause it screws up learning for last element in sequence
+        if False:
+            self._prev_input_I = None
+            self._net_for_learning.reset_activity()
+            self._net_for_output.reset_activity()
+
+    def make_raster_plot(self, outpath, postfix=''):
+        self._net_for_output.make_raster_plot(outpath=outpath, postfix=postfix + '_actual_output')
+        self._net_for_learning.make_raster_plot(outpath=outpath, postfix=postfix + '_desired_output')
