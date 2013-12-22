@@ -162,14 +162,19 @@ class SSNTrader(Trader):
         <<    and don't have to worry about not storing enough data >>
         << also since we need to use this to get delayed values for input to network >>
         << net could be only 1 time step per input time step so there is more going on in network. >>
-                    
-        '''
         
+        we'll need to handle having enough data for all delayed inputs. until then, network doesn't run, no action
+        
+        also: we can place the action before or after the switching point, to try to force the system to anticipate the switching point.
+        first, place it after.
+        
+        '''
+    
         event = self._step_data_store(analysis_data)
         
         action = None
         
-        desired_action = self._step_net_for_output()
+        [desired_action, confidence] = self._step_net_for_output()
                         
         if self._input_t % 23400 == 23395:
             action = 'close'
@@ -180,12 +185,13 @@ class SSNTrader(Trader):
             do_not_trade = False
         
         if event is not None:
-            if not do_not_trade:
+            if not do_not_trade and desired_action is not None and confidence > self._action_threshold:
                 action = desired_action
                 
-            last_optimal_action = self._get_last_optimal_action()
+            last_optimal_action = self._get_last_optimal_action(event)
             self._step_net_for_learning_to_last_timestep(last_optimal_action)
-        
+            self._copy_learned_weights()
+            
     def _step_data_store(self, analysis_data):
         self._data_store = np.roll(self._data_store, 1, axis=0)
         self._data_store[0, :] = analysis_data[:]
@@ -204,8 +210,35 @@ class SSNTrader(Trader):
             event = -1
         
         return event
+    
+    def _step_net_for_output(self):
+        '''
+        '''
+        desired_action = None
+        confidence = 0.0
         
-    def _step_one_input(self, input_signals):
+        
+        return [desired_action, confidence]
+
+    def _get_last_optimal_action(self):
+        '''
+        '''
+        
+        last_optimal_action = 'buy'
+        
+        return last_optimal_action
+        
+    def _step_net_for_learning_to_last_timestep(self, last_optimal_action):
+        '''
+        '''
+    
+    def _copy_learned_weights(self):
+        '''
+        '''
+    
+    def _step_one_input(self, net, input_signals, output_signals):
+    
+    def OLD_STEP(self):
         
         input_I_current = self._get_input_spike_unit_list(input_signals)
         input_I_past = self._prev_input_I  # may be None
