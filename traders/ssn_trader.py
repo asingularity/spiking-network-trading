@@ -16,8 +16,6 @@ class SSNTrader(Trader):
             params['units_per_output_signal'] = 20
             params['network_timesteps_per_input_timestep'] = 10
 
-            params['units_ratio_active_for_output_signal'] = 0.5  # << GET RID OF THIS: POPULATION WTA >>
-
             params['print_raster_per_input_timestep'] = print_raster_per_input_timestep
 
             Need a weight copy implementation for the network!
@@ -93,11 +91,9 @@ class SSNTrader(Trader):
         self._input_dimension = 2 * self._analysis_data_dimension  # << IS THIS RIGHT? or 2x? >>
         self._output_dimension = 2
 
-        self._units_per_input_signal = params['units_per_input_signal']
-        self._units_per_output_signal = params['units_per_output_signal']
+        self._units_per_input_signal = params['units_per_signal']
+        self._units_per_output_signal = params['units_per_signal']
         self._network_timesteps_per_input_timestep = params['network_timesteps_per_input_timestep']
-
-        self._units_ratio_active_for_output_signal = params['units_ratio_active_for_output_signal']
         self._print_raster_per_input_timestep = params['print_raster_per_input_timestep']
 
         self._network_params = self._get_network_parameters(self._input_dimension, self._output_dimension, self._units_per_input_signal, self._units_per_output_signal)
@@ -220,6 +216,30 @@ class SSNTrader(Trader):
         
         return [desired_action, confidence]
 
+    def _step_net_for_learning_to_last_timestep(self, last_optimal_action):
+        '''
+        '''
+
+    def _step_one_input(self, net, input_signals, output_signals):
+        
+        input_I = self._get_input_spike_unit_list(input_signals)
+        if output_signals is not None and input_I is not None:
+            input_I.extend(self._get_output_spike_unit_list(output_signals))
+        
+        
+        for step in range(self._network_timesteps_per_input_timestep):
+            force_spike_range = [self._input_dimension * self._units_per_input_signal,
+                                 self._input_dimension * self._units_per_input_signal + self._output_dimension * self._units_per_output_signal]
+            force_spike_num = self._units_per_output_signal
+            
+            [spiked, recurrent_input] = self._net_for_output.step(input_I=input_I_current, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
+
+            spiked = np.nonzero(spiked)[0]
+            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_input_signal,
+                                                                  spiked < self._input_dimension * self._units_per_input_signal + self._units_per_output_signal * self._output_dimension))]
+
+            all_actual_output_spikes.extend(step_output_spikes)
+
     def _get_last_optimal_action(self):
         '''
         '''
@@ -227,17 +247,12 @@ class SSNTrader(Trader):
         last_optimal_action = 'buy'
         
         return last_optimal_action
-        
-    def _step_net_for_learning_to_last_timestep(self, last_optimal_action):
-        '''
-        '''
-    
+            
     def _copy_learned_weights(self):
         '''
         '''
     
-    def _step_one_input(self, net, input_signals, output_signals):
-    
+        
     def OLD_STEP(self):
         
         input_I_current = self._get_input_spike_unit_list(input_signals)

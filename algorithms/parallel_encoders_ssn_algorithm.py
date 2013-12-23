@@ -12,12 +12,15 @@ class ParallelEncodersSSNAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
         '''
             this algorithm will:
         '''
-
+        
         super(ParallelEncodersSSNAlgorithm, self).__init__(data_source, params_dict, max_time)
         
         self._trader = SSNTrader(params_dict={'analysis_data_dimension': params_dict['num_units'],
-                                              'action_threshold': params_dict['action_threshold']})
-
+                                              'action_threshold': params_dict['action_threshold'],
+                                              'units_per_signal': 20,
+                                              'network_timesteps_per_input_timestep': 5,
+                                              'print_raster_per_input_timestep': 400})
+                                              
     def step(self, holding, holding_time):
         t = self._data_source.get_current_time()
 
