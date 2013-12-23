@@ -213,13 +213,21 @@ class SSNTrader(Trader):
         desired_action = None
         confidence = 0.0
         
+        # MUST CHANGE SINCE _data_store WILL BE MATRIX THAT STORES ALL DATA FROM T=0 ---> 
+        self._step_one_input(self._net_for_output, input_signals=self._data_store[0, :], output_signals=None)
         
         return [desired_action, confidence]
 
     def _step_net_for_learning_to_last_timestep(self, last_optimal_action):
         '''
+            encode last_optimal_action to output_signals
         '''
-
+        
+        for k in range(...)
+            # MUST CHANGE SINCE _data_store WILL BE MATRIX THAT STORES ALL DATA FROM T=0 ---> 
+            self._step_one_input(self._net_for_output, input_signals=self._data_store[k, :], output_signals=???)
+        
+        
     def _step_one_input(self, net, input_signals, output_signals):
         
         input_I = self._get_input_spike_unit_list(input_signals)
@@ -232,7 +240,7 @@ class SSNTrader(Trader):
                                  self._input_dimension * self._units_per_input_signal + self._output_dimension * self._units_per_output_signal]
             force_spike_num = self._units_per_output_signal
             
-            [spiked, recurrent_input] = self._net_for_output.step(input_I=input_I_current, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
+            [spiked, recurrent_input] = net.step(input_I=input_I_current, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
 
             spiked = np.nonzero(spiked)[0]
             step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_input_signal,
@@ -242,6 +250,7 @@ class SSNTrader(Trader):
 
     def _get_last_optimal_action(self):
         '''
+            this should be based on self._data_source
         '''
         
         last_optimal_action = 'buy'
@@ -251,7 +260,8 @@ class SSNTrader(Trader):
     def _copy_learned_weights(self):
         '''
         '''
-    
+        
+        self._net_for_output.W = self._net_for_learning.W.copy()
         
     def OLD_STEP(self):
         
