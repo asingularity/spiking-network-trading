@@ -72,7 +72,6 @@ class SSNTrader(Trader):
             
         '''
         
-        self._analysis_data_dimension = params_dict['analysis_data_dimension']
         self._action_threshold = params_dict['action_threshold']
         self._data_source = params_dict['data_source']
         
@@ -86,17 +85,18 @@ class SSNTrader(Trader):
         self._last_reset_t = 0
         self._last_action = None
          
-        # other params
+
+        # how many dimensional is the binary input signal?
+        self._binary_input_dimension = params_dict['analysis_data_dimension']
+        # how many dimensional is the binary output signal?
+        self._binary_output_dimension = 1
         
-        self._input_dimension = 2 * self._analysis_data_dimension  # << IS THIS RIGHT? or 2x? >>
-        self._output_dimension = 2
+        self._units_per_half_signal = params['units_per_half_signal']
         
-        self._units_per_input_signal = params['units_per_signal']
-        self._units_per_output_signal = params['units_per_signal']
         self._network_timesteps_per_input_timestep = params['network_timesteps_per_input_timestep']
         self._print_raster_per_input_timestep = params['print_raster_per_input_timestep']
 
-        self._network_params = self._get_network_parameters(self._input_dimension, self._output_dimension, self._units_per_input_signal, self._units_per_output_signal)
+        self._network_params = self._get_network_parameters(self._binary_input_dimension, self._binary_output_dimension, self._units_per_half_signal)
 
         self._net_for_output = Network(network_params=self._network_params)
         self._net_for_learning = Network(network_params=self._network_params)
@@ -109,20 +109,19 @@ class SSNTrader(Trader):
         self._learning_t = 0
 
     def _init_data_storage(self):
-        self._store_window = self._input_store_time
-        self._data_store = np.zeros((self._store_window, self._analysis_data_dimension))
+        self._data_store = np.zeros((self._input_store_time, self._binary_input_dimension))
 
         self._last_norm_sum_z = None
         self._norm_sum_z = None
         
-    def _get_network_parameters(self, num_input_signals, num_output_signals, units_per_input_signal, units_per_output_signal):
+    def _get_network_parameters(self, binary_input_dimension, binary_output_dimension, units_per_half_signal):
 
         network_params = {}
 
         network_params['recompute_connectivity'] = True
 
         network_params['num_units'] = 1024
-        network_params['num_input_units'] = num_input_signals * units_per_input_signal + num_output_signals * units_per_output_signal  # for display in different color
+        network_params['num_input_units'] = binary_input_dimension * units_per_half_signal * 2 + binary_output_dimension * units_per_half_signal * 2  # for display in different color
         network_params['active_proportion_per_step'] = 0.05
         network_params['unit_threshold'] = 0.5
         network_params['active_proportion_fixed'] = True  # if False, it acts as a max and threshold is as set above
@@ -239,14 +238,12 @@ class SSNTrader(Trader):
             encode last_optimal_action to output_signals
         ''' 
         
-        last_optimal_output_signals = np.zeros(2)
+        last_optimal_output_signals = np.zeros(1)
         
         if last_optimal_action == 'buy':
             last_optimal_output_signals[0] = 1.0
-            last_optimal_output_signals[1] = 0.0
         else:
             last_optimal_output_signals[0] = 0.0
-            last_optimal_output_signals[1] = 1.0
             
         while self._learning_t < self._input_t - 1
             # stops when self._learning_t == self_input_t - 1
@@ -273,8 +270,8 @@ class SSNTrader(Trader):
         for step in range(self._network_timesteps_per_input_timestep):
             
             if output_signals is None:
-                force_spike_range = [self._input_dimension * self._units_per_input_signal,
-                                     self._input_dimension * self._units_per_input_signal + self._output_dimension * self._units_per_output_signal]
+                force_spike_range = [self._input_dimension * self._units_per_half_signal * 2,
+                                     self._input_dimension * self._units_per_half_signal * 2 + self._output_dimension * self._units_per_half_signal * 2]
                 force_spike_num = self._units_per_output_signal
                 
                 [spiked, recurrent_input] = net.step(input_I=input_I, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
@@ -282,8 +279,8 @@ class SSNTrader(Trader):
                 [spiked, recurrent_input] = net.step(input_I=input_I, enable_learn=True)
                 
             spiked = np.nonzero(spiked)[0]
-            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_input_signal,
-                                                                  spiked < self._input_dimension * self._units_per_input_signal + self._units_per_output_signal * self._output_dimension))]
+            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_half_signal * 2,
+                                                                  spiked < self._input_dimension * self._units_per_half_signal * 2 + self._units_per_half_signal * self._output_dimension * 2))]
 
             all_actual_output_spikes.extend(step_output_spikes)
 
@@ -293,8 +290,11 @@ class SSNTrader(Trader):
         output_signals = np.zeros(self._output_dimension)
         
         # << CHANGE THIS >>
-        #output_signals[np.argmax(output_binned_spikes)] = 1.0
-
+        # output_signals[np.argmax(output_binned_spikes)] = 1.0
+        
+        # argmax per pair of signals
+        
+        
         if self._input_t % self._print_raster_per_input_timestep == 0:
             self.make_raster_plot(outpath=outpath, postfix='sequence_raster')
 
@@ -364,7 +364,7 @@ class SSNTrader(Trader):
         return np.array(spike_bins)
             
 
-    def _get_one_of_n_input_spike_unit_list(self, input_signals):
+    def _get_binary_input_spike_unit_list(self, input_signals):
         spike_unit_list = []
         for k in range(len(input_signals)):
             if input_signals[k] > 0:
@@ -382,7 +382,7 @@ class SSNTrader(Trader):
 
         return spike_unit_list
 
-    def _get_one_of_n_output_spike_unit_list(self, output_signals):
+    def _get_binary_output_spike_unit_list(self, output_signals):
         spike_unit_list = []
         for k in range(len(output_signals)):
             if output_signals[k] > 0:
@@ -400,11 +400,6 @@ class SSNTrader(Trader):
 
         return spike_unit_list
 
-    def _get_binary_input_spike_unit_list(self, input_signals):
-        pass
-    
-    def _get_binary_output_spike_unit_list(self, output_signals):
-        pass    
 
     def reset(self):
         self._last_reset_t = self._input_t

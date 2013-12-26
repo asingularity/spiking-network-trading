@@ -19,7 +19,7 @@ class ParallelEncodersSSNAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
                                               'action_threshold': params_dict['action_threshold'],
                                               'data_source': data_source,
                                               'input_store_time': max_time,
-                                              'units_per_signal': 20,
+                                              'units_per_half_signal': 20,
                                               'network_timesteps_per_input_timestep': 5,
                                               'print_raster_per_input_timestep': 400})
                                               
