@@ -188,13 +188,16 @@ class SSNTrader(Trader):
             if not do_not_trade and desired_action is not None and confidence > self._action_threshold:
                 action = desired_action
                 
-            last_optimal_action = self._get_last_optimal_action(event)
+            last_optimal_action = self._get_last_optimal_action()
             self._step_net_for_learning_to_last_timestep(last_optimal_action)
             self._copy_learned_weights()
             
             self._last_event_t = self._input_t
              
         self._input_t += 1
+        
+        if self._input_t % 100 == 0:
+            print 'step: ' + str(self._input_t)
         
     def _step_data_store(self, analysis_data):
         #self._data_store = np.roll(self._data_store, 1, axis=0)
@@ -207,7 +210,7 @@ class SSNTrader(Trader):
 
         sum_z = np.sum(analysis_data)
         self._last_norm_sum_z = self._norm_sum_z
-        self._norm_sum_z = sum_z * (1.0 / self._analysis_data_dimension)
+        self._norm_sum_z = sum_z * (1.0 / self._binary_input_dimension)
         if self._last_norm_sum_z is None:
             self._last_norm_sum_z = self._norm_sum_z
         
@@ -276,17 +279,17 @@ class SSNTrader(Trader):
         for step in range(self._network_timesteps_per_input_timestep):
             
             if output_signals is None:
-                force_spike_range = [self._input_dimension * self._units_per_half_signal * 2,
-                                     self._input_dimension * self._units_per_half_signal * 2 + self._output_dimension * self._units_per_half_signal * 2]
-                force_spike_num = self._units_per_output_signal
+                force_spike_range = [self._binary_input_dimension * self._units_per_half_signal * 2,
+                                     self._binary_input_dimension * self._units_per_half_signal * 2 + self._binary_output_dimension * self._units_per_half_signal * 2]
+                force_spike_num = self._units_per_half_signal
                 
                 [spiked, recurrent_input] = net.step(input_I=input_I, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
             else:
                 [spiked, recurrent_input] = net.step(input_I=input_I, enable_learn=True)
                 
             spiked = np.nonzero(spiked)[0]
-            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_half_signal * 2,
-                                                                  spiked < self._input_dimension * self._units_per_half_signal * 2 + self._units_per_half_signal * self._output_dimension * 2))]
+            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._binary_input_dimension * self._units_per_half_signal * 2,
+                                                                  spiked < self._binary_input_dimension * self._units_per_half_signal * 2 + self._units_per_half_signal * self._binary_output_dimension * 2))]
 
             all_actual_output_spikes.extend(step_output_spikes)
 
@@ -326,17 +329,17 @@ class SSNTrader(Trader):
         self._net_for_output.W = self._net_for_learning.W.copy()
         
     def _decode_output_spikes(self, spike_unit_list):
-        bins = ((np.array(spike_unit_list) - self._input_dimension * self._units_per_half_signal * 2) * (1.0 /(self._units_per_half_signal * 2))).astype(int)
+        bins = ((np.array(spike_unit_list) - self._binary_input_dimension * self._units_per_half_signal * 2) * (1.0 /(self._units_per_half_signal * 2))).astype(int)
         count_spikes_per_bin = []
-        for b in range(self._output_dimension * 2):
+        for b in range(self._binary_output_dimension * 2):
             count_spikes_per_bin.append(np.nonzero(bins == b)[0].shape[0])
         
         # now every 2 bins we need to store winner, and normalized ratio of spike counts (as confidence)
-        output_signals = np.zeros(self._output_dimension)
-        output_values = np.zeros(self._output_dimension)
+        output_signals = np.zeros(self._binary_output_dimension)
+        output_values = np.zeros(self._binary_output_dimension)
         output_index = 0
         
-        for b in range(0, self._output_dimension * 2, 2):
+        for b in range(0, self._binary_output_dimension * 2, 2):
             
             if count_spikes_per_bin[b] > count_spikes_per_bin[b + 1]:
                 output_signals[output_index] = 1.0
@@ -351,12 +354,12 @@ class SSNTrader(Trader):
         return self._get_binary_unit_list(signals=input_signals, unit_offset=0)
         
     def _get_binary_output_spike_unit_list(self, output_signals):
-        return self._get_binary_unit_list(signals=output_signals, unit_offset=self._input_dimension * self._units_per_input_signal)
+        return self._get_binary_unit_list(signals=output_signals, unit_offset=self._binary_input_dimension * self._units_per_half_signal)
         
     def _get_binary_unit_list(self, signals, unit_offset):
         spike_unit_list = []
         for k in range(len(signals)):
-            if output_signals[k] > 0:
+            if signals[k] > 0:
                 p_index = k * 2
             else:
                 p_index = (k * 2) + 1
