@@ -103,7 +103,7 @@ class SSNTrader(Trader):
         self._net_for_output = Network(network_params=self._network_params)
         self._net_for_learning = Network(network_params=self._network_params)
 
-        self._input_off_probability = 0.2
+        self._input_off_probability = 0.5
 
         self._prev_input_I = None
 
@@ -185,9 +185,10 @@ class SSNTrader(Trader):
             do_not_trade = False
         
         if event is not None:
+            #print 'action: ' + str(desired_action)
             if not do_not_trade and desired_action is not None and confidence > self._action_threshold:
                 action = desired_action
-                
+                #print 'DOING IT'
             last_optimal_action = self._get_last_optimal_action()
             
             print 'aaa######'
@@ -200,6 +201,8 @@ class SSNTrader(Trader):
         
         if self._input_t % 100 == 0:
             print 'step: ' + str(self._input_t)
+        
+        return action
         
     def _step_data_store(self, analysis_data):
         #self._data_store = np.roll(self._data_store, 1, axis=0)
