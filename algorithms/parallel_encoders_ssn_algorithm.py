@@ -18,6 +18,7 @@ class ParallelEncodersSSNAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
         self._trader = SSNTrader(params_dict={'analysis_data_dimension': params_dict['num_units'],
                                               'action_threshold': params_dict['action_threshold'],
                                               'data_source': data_source,
+                                              'trading_index': self._trading_index,
                                               'input_store_time': max_time,
                                               'units_per_half_signal': 20,
                                               'network_timesteps_per_input_timestep': 5,

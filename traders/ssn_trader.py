@@ -74,13 +74,13 @@ class SSNTrader(Trader):
         
         self._action_threshold = params_dict['action_threshold']
         self._data_source = params_dict['data_source']
+        self._trading_index = params_dict['trading_index']
         
         if 'input_store_time' in params_dict:
             self._input_store_time = params_dict['input_store_time']
         else:
             self._input_store_time = 23400 * 20
             
-        self._init_data_storage()
 
         self._last_reset_t = 0
         self._last_action = None
@@ -91,10 +91,12 @@ class SSNTrader(Trader):
         # how many dimensional is the binary output signal?
         self._binary_output_dimension = 1
         
-        self._units_per_half_signal = params['units_per_half_signal']
+        self._units_per_half_signal = params_dict['units_per_half_signal']
         
-        self._network_timesteps_per_input_timestep = params['network_timesteps_per_input_timestep']
-        self._print_raster_per_input_timestep = params['print_raster_per_input_timestep']
+        self._network_timesteps_per_input_timestep = params_dict['network_timesteps_per_input_timestep']
+        self._print_raster_per_input_timestep = params_dict['print_raster_per_input_timestep']
+
+        self._init_data_storage()
 
         self._network_params = self._get_network_parameters(self._binary_input_dimension, self._binary_output_dimension, self._units_per_half_signal)
 
@@ -107,6 +109,8 @@ class SSNTrader(Trader):
 
         self._input_t = 0
         self._learning_t = 0
+
+        self._last_event_t = 0
 
     def _init_data_storage(self):
         self._data_store = np.zeros((self._input_store_time, self._binary_input_dimension))
@@ -187,7 +191,9 @@ class SSNTrader(Trader):
             last_optimal_action = self._get_last_optimal_action(event)
             self._step_net_for_learning_to_last_timestep(last_optimal_action)
             self._copy_learned_weights()
-        
+            
+            self._last_event_t = self._input_t
+             
         self._input_t += 1
         
     def _step_data_store(self, analysis_data):
@@ -224,12 +230,12 @@ class SSNTrader(Trader):
         output_signals, output_values = self._step_one_input(self._net_for_output, input_signals=self._data_store[self._input_t, :], output_signals=None)
         
         # get desired_action from binary output_signals
-        if output_signals[0] > output_signals[1]:
+        if output_signals[0] == 1.0:
             desired_action = 'buy'
             confidence = output_values[0]
         else: 
             desired_action = 'short_sell'
-            confidence = output_values[1]
+            confidence = output_values[0]
             
         return [desired_action, confidence]
         
@@ -245,7 +251,7 @@ class SSNTrader(Trader):
         else:
             last_optimal_output_signals[0] = 0.0
             
-        while self._learning_t < self._input_t - 1
+        while self._learning_t < self._input_t - 1:
             # stops when self._learning_t == self_input_t - 1
             #           and does not step for that time
             
@@ -286,26 +292,30 @@ class SSNTrader(Trader):
 
         # output_signals
         # output_values
-        output_binned_spikes = self._get_output_binned_spikes(all_actual_output_spikes)
-        output_signals = np.zeros(self._output_dimension)
+        output_signals, output_values = self._decode_output_spikes(spike_unit_list=all_actual_output_spikes)
+        #output_signals = np.zeros(self._output_dimension)
         
         # << CHANGE THIS >>
         # output_signals[np.argmax(output_binned_spikes)] = 1.0
         
         # argmax per pair of signals
         
-        
         if self._input_t % self._print_raster_per_input_timestep == 0:
             self.make_raster_plot(outpath=outpath, postfix='sequence_raster')
 
-        return output_signals, output_value
+        return output_signals, output_values
         
     def _get_last_optimal_action(self):
         '''
             this should be based on self._data_source and last event time
         '''
         
-        last_optimal_action = 'buy'
+        ratio = self._data_source.get_current_value(self._trading_index) / self._data_source.get_past_value(data_row=self._trading_index, steps_back=self._input_t - self._last_event_t)
+        
+        if ratio > 1.0:
+            last_optimal_action = 'buy'
+        else:
+            last_optimal_action = 'sell'
         
         return last_optimal_action
             
@@ -315,92 +325,54 @@ class SSNTrader(Trader):
         
         self._net_for_output.W = self._net_for_learning.W.copy()
         
-    def OLD_STEP(self):
+    def _decode_output_spikes(self, spike_unit_list):
+        bins = ((np.array(spike_unit_list) - self._input_dimension * self._units_per_half_signal * 2) * (1.0 /(self._units_per_half_signal * 2))).astype(int)
+        count_spikes_per_bin = []
+        for b in range(self._output_dimension * 2):
+            count_spikes_per_bin.append(np.nonzero(bins == b)[0].shape[0])
         
-        input_I_current = self._get_input_spike_unit_list(input_signals)
-        input_I_past = self._prev_input_I  # may be None
-
-        if desired_previous_output_signals is not None and input_I_past is not None:
-            input_I_past.extend(self._get_output_spike_unit_list(desired_previous_output_signals))
-
-        all_actual_output_spikes = []
-        for step in range(self._network_timesteps_per_input_timestep):
-            force_spike_range = [self._input_dimension * self._units_per_input_signal,
-                                 self._input_dimension * self._units_per_input_signal + self._output_dimension * self._units_per_output_signal]
-            force_spike_num = self._units_per_output_signal
-            [spiked, recurrent_input] = self._net_for_output.step(input_I=input_I_current, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
-
-            spiked = np.nonzero(spiked)[0]
-            step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_input_signal,
-                                                                  spiked < self._input_dimension * self._units_per_input_signal + self._units_per_output_signal * self._output_dimension))]
-
-            all_actual_output_spikes.extend(step_output_spikes)
-
-            if desired_previous_output_signals is not None and input_I_past is not None:
-                [spiked, recurrent_input] = self._net_for_learning.step(input_I=input_I_past, enable_learn=True)
-
-                # copy weights
-                self._net_for_output.W = self._net_for_learning.W.copy()
-
-        self._prev_input_I = input_I_current
-
-        output_binned_spikes = self._get_output_binned_spikes(all_actual_output_spikes)
+        # now every 2 bins we need to store winner, and normalized ratio of spike counts (as confidence)
         output_signals = np.zeros(self._output_dimension)
-        output_signals[np.argmax(output_binned_spikes)] = 1.0
-
-        if self._input_t % self._print_raster_per_input_timestep == 0:
-            self.make_raster_plot(outpath=outpath, postfix='sequence_raster')
-
-        self._input_t += 1
-
-        return output_signals
-
-    def _get_output_binned_spikes(self, spike_unit_list):
-        bins = ((np.array(spike_unit_list) - self._input_dimension * self._units_per_input_signal) * (1.0 / self._units_per_output_signal)).astype(int)
-        spike_bins = []
-        for b in range(self._input_dimension):
-            spike_bins.append(np.nonzero(bins == b)[0].shape[0])
-
-        return np.array(spike_bins)
+        output_values = np.zeros(self._output_dimension)
+        output_index = 0
+        
+        for b in range(0, self._output_dimension * 2, 2):
             
+            if count_spikes_per_bin[b] > count_spikes_per_bin[b + 1]:
+                output_signals[output_index] = 1.0
+            
+            output_values[output_index] = 1.0
+            output_index += 1
+        #return np.array(count_spikes_per_bin)
 
+        return output_signals, output_values
+        
     def _get_binary_input_spike_unit_list(self, input_signals):
-        spike_unit_list = []
-        for k in range(len(input_signals)):
-            if input_signals[k] > 0:
-                p_index = k
-
-                unit_range_start = p_index * self._units_per_input_signal
-                unit_range_end = unit_range_start + self._units_per_input_signal
-
-                units_fire = np.arange(unit_range_start, unit_range_end)
-
-                indices_on = np.nonzero(np.random.random(len(units_fire)) > self._input_off_probability)[0]
-                units_fire = units_fire[indices_on]
-
-                spike_unit_list.extend(units_fire)
-
-        return spike_unit_list
-
+        return self._get_binary_unit_list(signals=input_signals, unit_offset=0)
+        
     def _get_binary_output_spike_unit_list(self, output_signals):
+        return self._get_binary_unit_list(signals=output_signals, unit_offset=self._input_dimension * self._units_per_input_signal)
+        
+    def _get_binary_unit_list(self, signals, unit_offset):
         spike_unit_list = []
-        for k in range(len(output_signals)):
+        for k in range(len(signals)):
             if output_signals[k] > 0:
-                p_index = k
+                p_index = k * 2
+            else:
+                p_index = (k * 2) + 1
+                
+            unit_range_start = unit_offset + p_index * self._units_per_half_signal
+            unit_range_end = unit_range_start + self._units_per_half_signal
 
-                unit_range_start = self._input_dimension * self._units_per_input_signal + p_index * self._units_per_output_signal
-                unit_range_end = unit_range_start + self._units_per_output_signal
+            units_fire = np.arange(unit_range_start, unit_range_end)
 
-                units_fire = np.arange(unit_range_start, unit_range_end)
+            indices_on = np.nonzero(np.random.random(len(units_fire)) > self._input_off_probability)[0]
+            units_fire = units_fire[indices_on]
 
-                indices_on = np.nonzero(np.random.random(len(units_fire)) > self._input_off_probability)[0]
-                units_fire = units_fire[indices_on]
-
-                spike_unit_list.extend(units_fire)
-
+            spike_unit_list.extend(units_fire)
+                
         return spike_unit_list
-
-
+        
     def reset(self):
         self._last_reset_t = self._input_t
         # this is disabled beacause it screws up learning for last element in sequence
@@ -412,3 +384,44 @@ class SSNTrader(Trader):
     def make_raster_plot(self, outpath, postfix=''):
         self._net_for_output.make_raster_plot(outpath=outpath, postfix=postfix + '_actual_output')
         self._net_for_learning.make_raster_plot(outpath=outpath, postfix=postfix + '_desired_output')
+
+
+    def OLD_STEP(self):
+
+          input_I_current = self._get_input_spike_unit_list(input_signals)
+          input_I_past = self._prev_input_I  # may be None
+
+          if desired_previous_output_signals is not None and input_I_past is not None:
+              input_I_past.extend(self._get_output_spike_unit_list(desired_previous_output_signals))
+
+          all_actual_output_spikes = []
+          for step in range(self._network_timesteps_per_input_timestep):
+              force_spike_range = [self._input_dimension * self._units_per_input_signal,
+                                   self._input_dimension * self._units_per_input_signal + self._output_dimension * self._units_per_output_signal]
+              force_spike_num = self._units_per_output_signal
+              [spiked, recurrent_input] = self._net_for_output.step(input_I=input_I_current, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
+
+              spiked = np.nonzero(spiked)[0]
+              step_output_spikes = spiked[np.nonzero(np.logical_and(spiked >= self._input_dimension * self._units_per_input_signal,
+                                                                    spiked < self._input_dimension * self._units_per_input_signal + self._units_per_output_signal * self._output_dimension))]
+
+              all_actual_output_spikes.extend(step_output_spikes)
+
+              if desired_previous_output_signals is not None and input_I_past is not None:
+                  [spiked, recurrent_input] = self._net_for_learning.step(input_I=input_I_past, enable_learn=True)
+
+                  # copy weights
+                  self._net_for_output.W = self._net_for_learning.W.copy()
+
+          self._prev_input_I = input_I_current
+
+          output_binned_spikes = self._get_output_binned_spikes(all_actual_output_spikes)
+          output_signals = np.zeros(self._output_dimension)
+          output_signals[np.argmax(output_binned_spikes)] = 1.0
+
+          if self._input_t % self._print_raster_per_input_timestep == 0:
+              self.make_raster_plot(outpath=outpath, postfix='sequence_raster')
+
+          self._input_t += 1
+
+          return output_signals
