@@ -21,7 +21,7 @@ np.random.seed(0)
 
 def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 23400 * 2  # 23400
+    max_time = 1000 #23400 * 2  # 23400
 
     ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                           'DATA/HLF_21_days', 'DATA/HOLX_21_days',
@@ -33,12 +33,12 @@ def run_trial(use_commissions, base_foldername, desired_prod):
 
     #ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
-    ds = ds_2
+    ds = ds_1
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': 0.08})
 
-    timescale_factor = 0.25 * 0.25  # * 0.25
-    num_units = 1
+    timescale_factor = 4.0 #0.25  # * 0.25
+    num_units = 1 # could result in too many units
     weight_factor = 4.0  # 2.0
 
     alg = ParallelEncodersSSNAlgorithm(data_source=ds,
@@ -60,7 +60,8 @@ def run_trial(use_commissions, base_foldername, desired_prod):
     f = open(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat', 'r')
     trading_stats = pickle.load(f)
     f.close()
-    assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
+    
+    #assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
     if desired_prod is not None:
         assert abs((np.prod(trading_sys._interface.ratios) - desired_prod) / desired_prod) < 1.0e-8
 

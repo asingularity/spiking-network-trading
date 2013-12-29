@@ -103,7 +103,7 @@ class SSNTrader(Trader):
         self._net_for_output = Network(network_params=self._network_params)
         self._net_for_learning = Network(network_params=self._network_params)
 
-        self._input_off_probability = 0.0
+        self._input_off_probability = 0.2
 
         self._prev_input_I = None
 
@@ -134,7 +134,7 @@ class SSNTrader(Trader):
 
         network_params['connection_proportion'] = 0.05
         network_params['connection_max_delay'] = 5
-        network_params['learning_rate'] = 0.005
+        network_params['learning_rate'] = 0.0 #0.005
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
         network_params['initial_weights_randomized'] = True
@@ -189,6 +189,8 @@ class SSNTrader(Trader):
                 action = desired_action
                 
             last_optimal_action = self._get_last_optimal_action()
+            
+            print 'aaa######'
             self._step_net_for_learning_to_last_timestep(last_optimal_action)
             self._copy_learned_weights()
             
@@ -202,17 +204,21 @@ class SSNTrader(Trader):
     def _step_data_store(self, analysis_data):
         #self._data_store = np.roll(self._data_store, 1, axis=0)
 
-        a_data = analysis_data
+        a_data = analysis_data.copy()
         a_data[np.nonzero(a_data < 0)] = 0.0
         a_data[np.nonzero(a_data > 0)] = 1.0
         
         self._data_store[self._input_t, :] = a_data[:]
 
         sum_z = np.sum(analysis_data)
+        #print 'analysis_data: ' + str(analysis_data)
+        
         self._last_norm_sum_z = self._norm_sum_z
         self._norm_sum_z = sum_z * (1.0 / self._binary_input_dimension)
         if self._last_norm_sum_z is None:
             self._last_norm_sum_z = self._norm_sum_z
+        
+        #print 'sum_z: ' + str(sum_z) + ', norm_sum_z: ' + str(self._norm_sum_z) + " last: " + str(self._last_norm_sum_z)
         
         event = None
         
@@ -258,6 +264,9 @@ class SSNTrader(Trader):
             # stops when self._learning_t == self_input_t - 1
             #           and does not step for that time
             
+            if self._learning_t % 100 == 0:
+                print 'learning_t: ' + str(self._learning_t) + '_of_' + str(self._input_t)
+                
             _, _ = self._step_one_input(self._net_for_learning, input_signals=self._data_store[self._learning_t, :], output_signals=last_optimal_output_signals)
             
             self._learning_t += 1
@@ -282,6 +291,8 @@ class SSNTrader(Trader):
                 force_spike_range = [self._binary_input_dimension * self._units_per_half_signal * 2,
                                      self._binary_input_dimension * self._units_per_half_signal * 2 + self._binary_output_dimension * self._units_per_half_signal * 2]
                 force_spike_num = self._units_per_half_signal
+                #print 'force_spike_range: ' + str(force_spike_range)
+                #print 'force_spike_num: ' + str(force_spike_num)
                 
                 [spiked, recurrent_input] = net.step(input_I=input_I, force_spike_range=force_spike_range, force_spike_num=force_spike_num, enable_learn=False)
             else:
@@ -354,21 +365,24 @@ class SSNTrader(Trader):
         return self._get_binary_unit_list(signals=input_signals, unit_offset=0)
         
     def _get_binary_output_spike_unit_list(self, output_signals):
-        return self._get_binary_unit_list(signals=output_signals, unit_offset=self._binary_input_dimension * self._units_per_half_signal)
+        #print '<<< OUTPUT >>>'
+        return self._get_binary_unit_list(signals=output_signals, unit_offset=self._binary_input_dimension * self._units_per_half_signal * 2)
         
     def _get_binary_unit_list(self, signals, unit_offset):
+        
         spike_unit_list = []
         for k in range(len(signals)):
-            if signals[k] > 0:
+            if signals[k] > 0.5:
                 p_index = k * 2
             else:
                 p_index = (k * 2) + 1
                 
             unit_range_start = unit_offset + p_index * self._units_per_half_signal
             unit_range_end = unit_range_start + self._units_per_half_signal
-
+            #print 'signals: ' + str(signals) + ' start: ' + str(unit_range_start) + ' end: ' + str(unit_range_end)
             units_fire = np.arange(unit_range_start, unit_range_end)
-
+            #print 'offset: ' + str(unit_offset)
+            #print 'input off probability: ' + str(self._input_off_probability)
             indices_on = np.nonzero(np.random.random(len(units_fire)) > self._input_off_probability)[0]
             units_fire = units_fire[indices_on]
 
