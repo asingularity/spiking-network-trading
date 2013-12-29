@@ -134,7 +134,7 @@ class SSNTrader(Trader):
 
         network_params['connection_proportion'] = 0.05
         network_params['connection_max_delay'] = 5
-        network_params['learning_rate'] = 0.0 #0.005
+        network_params['learning_rate'] = 0.005
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
         network_params['initial_weights_randomized'] = True
@@ -191,7 +191,7 @@ class SSNTrader(Trader):
                 #print 'DOING IT'
             last_optimal_action = self._get_last_optimal_action()
             
-            print 'aaa######'
+            #print 'aaa######'
             self._step_net_for_learning_to_last_timestep(last_optimal_action)
             self._copy_learned_weights()
             
