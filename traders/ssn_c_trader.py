@@ -109,7 +109,7 @@ class SSNTrader(Trader):
         self._net_for_output = Network(network_params=self._network_params)
         self._net_for_learning = Network(network_params=self._network_params)
 
-        self._input_off_probability = 0.3
+        self._input_off_probability = 0.0
 
         self._prev_input_I = None
 
