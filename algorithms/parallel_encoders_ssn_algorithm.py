@@ -20,9 +20,10 @@ class ParallelEncodersSSNAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
                                               'data_source': data_source,
                                               'trading_index': self._trading_index,
                                               'input_store_time': max_time,
-                                              'units_per_half_signal': 10,
+                                              'units_per_half_signal': 10, #2,
                                               'network_timesteps_per_input_timestep': 1,
-                                              'print_raster_per_input_timestep': 400})
+                                              'print_raster_per_input_timestep': 400,
+                                              'learning_enabled': params_dict['learning_enabled']})
                                               
     def step(self, holding, holding_time):
         t = self._data_source.get_current_time()

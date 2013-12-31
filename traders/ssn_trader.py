@@ -72,6 +72,8 @@ class SSNTrader(Trader):
             
         '''
         
+        self._learning_enabled = params_dict['learning_enabled']
+        
         self._action_threshold = params_dict['action_threshold']
         self._data_source = params_dict['data_source']
         self._trading_index = params_dict['trading_index']
@@ -134,7 +136,7 @@ class SSNTrader(Trader):
 
         network_params['connection_proportion'] = 0.05
         network_params['connection_max_delay'] = 5
-        network_params['learning_rate'] = 0.005
+        network_params['learning_rate'] = 0.005 * 0.25
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
         network_params['initial_weights_randomized'] = True
@@ -192,8 +194,9 @@ class SSNTrader(Trader):
             last_optimal_action = self._get_last_optimal_action()
             
             #print 'aaa######'
-            self._step_net_for_learning_to_last_timestep(last_optimal_action)
-            self._copy_learned_weights()
+            if self._learning_enabled:
+                self._step_net_for_learning_to_last_timestep(last_optimal_action)
+                self._copy_learned_weights()
             
             self._last_event_t = self._input_t
              
