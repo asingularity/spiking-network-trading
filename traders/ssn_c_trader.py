@@ -146,7 +146,7 @@ class SSNTrader(Trader):
 
         network_params['connection_proportion'] = 0.05
         network_params['connection_max_delay'] = 5
-        network_params['learning_rate'] = 0.005 * 0.25
+        network_params['learning_rate'] = 0.005 #* 0.25
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
         network_params['initial_weights_randomized'] = True
@@ -207,10 +207,11 @@ class SSNTrader(Trader):
                 self._step_net_for_learning_to_last_timestep(last_optimal_action)
                 self._copy_learned_weights()
             
-            self._last_event_t = self._input_t
+            self._last_event_t = self._data_t
              
             self._input_t += 1
         
+        self._data_t = self._data_source.get_current_time()
         if self._data_source.get_current_time() % 1000 == 0:
             print 'step: ' + str(self._input_t)
         
@@ -260,13 +261,16 @@ class SSNTrader(Trader):
         else: 
             desired_action = 'short_sell'
             confidence = output_values[0]
-            
+        
+        #print 'output action: ' + desired_action
+        
         return [desired_action, confidence]
         
     def _step_net_for_learning_to_last_timestep(self, last_optimal_action):
         ''' 
             encode last_optimal_action to output_signals
         ''' 
+        #print 'last optimal action: ' + last_optimal_action
         
         last_optimal_output_signals = np.zeros(1)
         
@@ -339,7 +343,8 @@ class SSNTrader(Trader):
             this should be based on self._data_source and last event time
         '''
         
-        ratio = self._data_source.get_current_value(self._trading_index) / self._data_source.get_past_value(data_row=self._trading_index, steps_back=self._input_t - self._last_event_t)
+        #ratio = self._data_source.get_current_value(self._trading_index) / self._data_source.get_past_value(data_row=self._trading_index, steps_back=self._input_t - self._last_event_t)
+        ratio = self._data_source.get_current_value(self._trading_index) / self._data_source.get_past_value(data_row=self._trading_index, steps_back=self._data_t - self._last_event_t + 1)
         
         if ratio > 1.0:
             last_optimal_action = 'buy'
@@ -355,10 +360,24 @@ class SSNTrader(Trader):
         self._net_for_output.W = self._net_for_learning.W.copy()
         
     def _decode_output_spikes(self, spike_unit_list):
-        bins = ((np.array(spike_unit_list) - self._binary_input_dimension * self._units_per_half_signal * 2) * (1.0 /(self._units_per_half_signal * 2))).astype(int)
+        bins = ((np.array(spike_unit_list) - self._binary_input_dimension * self._units_per_half_signal * 2) * (1.0 /(self._units_per_half_signal))).astype(int)
+        
+        #print 'num_output_spikes: ' + str(len(spike_unit_list))
+        # print 'a'
+        # a = (np.array(spike_unit_list) - self._binary_input_dimension * self._units_per_half_signal * 2)
+        # print a
+        # print 'b'
+        # b = (1.0 /(self._units_per_half_signal * 2))
+        # print b
+        # print 'a * b'
+        # print a * b
+        
         count_spikes_per_bin = []
         for b in range(self._binary_output_dimension * 2):
             count_spikes_per_bin.append(np.nonzero(bins == b)[0].shape[0])
+        
+        #print 'bins: ' + str(bins)
+        #print 'count_spikes_per_bin: ' + str(count_spikes_per_bin)
         
         # now every 2 bins we need to store winner, and normalized ratio of spike counts (as confidence)
         output_signals = np.zeros(self._binary_output_dimension)
