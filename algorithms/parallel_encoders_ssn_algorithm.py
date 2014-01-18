@@ -20,7 +20,7 @@ class ParallelEncodersSSNAlgorithm(ParallelEncoderZeroCrossingAlgorithm):
                                               'data_source': data_source,
                                               'trading_index': self._trading_index,
                                               'input_store_time': max_time,
-                                              'units_per_half_signal': 20, #2,
+                                              'units_per_half_signal': 10, #2,
                                               'network_timesteps_per_input_timestep': 10,
                                               'print_raster_per_input_timestep': 200,
                                               'learning_enabled': params_dict['learning_enabled']})

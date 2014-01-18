@@ -140,7 +140,8 @@ class SimpleSpikingNetwork(object):
         if force_spike_range is not None:
             sorted_force_indices = np.argsort(V[force_spike_range[0]:force_spike_range[1]])[::-1]
             V[force_spike_range[0]:force_spike_range[1]][sorted_force_indices[0:force_spike_num]] = 9e9
-
+            V[force_spike_range[0]:force_spike_range[1]][sorted_force_indices[force_spike_num::]] = 0.0
+            
         self.previous_spiked[:] = self.last_spiked[:]
         self.last_spiked = np.zeros(self._num_units)
 

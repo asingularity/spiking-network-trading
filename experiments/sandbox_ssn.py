@@ -28,7 +28,7 @@ def run_trial(use_commissions, base_foldername, desired_prod):
                                                           'DATA/JNJ_21_days', 'DATA/MRK_21_days',
                                                           'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
 
-    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
+    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 10 * 23400}, max_time=max_time)
 
 
     #ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
@@ -37,9 +37,9 @@ def run_trial(use_commissions, base_foldername, desired_prod):
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': 0.08})
 
-    timescale_factor = 4.0 #0.25
-    num_units = 1 #100
-    weight_factor = 0.0 #4.0
+    timescale_factor = 1.0 #0.25
+    num_units = 10 #100
+    weight_factor = 4.0 #0.0 #4.0
 
     alg = ParallelEncodersSSNAlgorithm(data_source=ds,
                                        params_dict={'trading_index': 0, 'action_threshold': 0.0, 
