@@ -2,18 +2,15 @@
 
 import os
 import shutil
-import pickle
+#import pickle
 import numpy as np
 
 from net.systems.system import System
 from net.data_sources.data_source_file import DataSourceFile
 from net.interfaces.interface_historical import InterfaceHistorical
-from net.algorithms.parallel_encoders_ssn_algorithm import ParallelEncodersSSNAlgorithm
+from net.algorithms.ssn_algorithm import SSNAlgorithm
 from net.net_utils.set_results_folder import results_folder
-# from net.post_run_analyzers.switching_analyzer import SwitchingAnalyzer
 
-
-# set random seeds for reproducibility
 import random
 random.seed(0)
 np.random.seed(0)
@@ -23,13 +20,12 @@ def run_trial(use_commissions, base_foldername, desired_prod):
 
     max_time = 23400  # 23400 * 2  # 23400
 
-    ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
-                                                          'DATA/HLF_21_days', 'DATA/HOLX_21_days',
-                                                          'DATA/JNJ_21_days', 'DATA/MRK_21_days',
-                                                          'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
+    #ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
+    #                                                      'DATA/HLF_21_days', 'DATA/HOLX_21_days',
+    #                                                      'DATA/JNJ_21_days', 'DATA/MRK_21_days',
+    #                                                      'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
 
     ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 10 * 23400}, max_time=max_time)
-
 
     #ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
@@ -37,31 +33,23 @@ def run_trial(use_commissions, base_foldername, desired_prod):
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': 0.08})
 
-    timescale_factor = 1.0 #0.25
-    num_units = 10 #100
-    weight_factor = 4.0 #0.0 #4.0
-
-    alg = ParallelEncodersSSNAlgorithm(data_source=ds,
-                                       params_dict={'trading_index': 0, 'action_threshold': 0.0, 
-                                                     'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                     'num_units': num_units, 'input_weight': 1.0,
-                                                     'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
-                                                     'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                     'max_deriv': 0.0005 * 0.25 * timescale_factor,
-                                                     'learning_enabled': True},
-                                       max_time=max_time)
+    alg = SSNAlgorithm(data_source=ds,
+                       params_dict={'trading_index': 0},
+                       max_time=max_time)
 
     trading_sys = System(data_source=ds, interface=intf, algorithm=alg, base_output_folder_name=base_foldername, output_folder_name=None)
+    
+    # SHOULD MOVE TO trading_sys
+    alg.init()
+    
     sys_foldername = trading_sys.run()
 
-    # analyzer = SwitchingAnalyzer()
-    # analyzer.run_analysis(trading_sys)
-
     assert os.path.exists(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat')
-    f = open(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat', 'r')
-    trading_stats = pickle.load(f)
-    f.close()
-    
+
+    #f = open(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat', 'r')
+    # trading_stats = pickle.load(f)
+    #f.close()
+
     #assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
     if desired_prod is not None:
         assert abs((np.prod(trading_sys._interface.ratios) - desired_prod) / desired_prod) < 1.0e-8

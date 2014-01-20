@@ -1,0 +1,131 @@
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+#import os
+import numpy as np
+
+#from net.net_utils.set_results_folder import results_folder
+
+from net.algorithms.algorithm import Algorithm
+from net.networks.simple_mapping_network import SimpleMappingNetwork as Network
+
+
+class SSNAlgorithm(Algorithm):
+    def __init__(self, data_source, params_dict, max_time=None):
+        '''
+        this algorithm will encode a (filtered) data input signal to the network, and run the network
+        should it map to prediction (future) of same signal?
+
+        params_dict = {'trading_index' : 0}
+        '''
+
+        super(SSNAlgorithm, self).__init__(data_source, params_dict, max_time)
+
+        trading_index = params_dict['trading_index']
+
+        self._trading_index = trading_index
+
+        # how many quantized states to use for signal?
+        # THIS IS NOT USED MUST FIX
+        signal_dimension = 10
+
+        self._binary_input_dimension = signal_dimension
+        self._binary_output_dimension = signal_dimension
+
+        self._TEMP = 0
+    
+    def init(self):
+        self._map_params = self._get_mapping_network_parameters()
+        self._net = Network(params_dict=self._map_params)
+
+    def _get_mapping_network_parameters(self):
+        map_params = {}
+        map_params['steps_behind'] = 128
+        map_params['input_store_time'] = 23400 * 40
+        map_params['binary_input_dimension'] = 10
+        map_params['binary_output_dimension'] = 10
+        map_params['units_per_signal'] = 5
+        map_params['network_timesteps_per_input_timestep'] = 3
+        print 'self._output_folder: ' + str(self._output_folder)
+        map_params['output_folder'] = self._output_folder
+
+        map_params['network_params'] = self._get_network_parameters(self._binary_input_dimension, self._binary_output_dimension, map_params['units_per_signal'] )
+        
+        return map_params
+
+    def _get_network_parameters(self, binary_input_dimension, binary_output_dimension, units_per_signal):
+
+        network_params = {}
+
+        network_params['recompute_connectivity'] = True
+
+        network_params['num_units'] = 1024
+        network_params['num_input_units'] = binary_input_dimension * units_per_signal + binary_output_dimension * units_per_signal  # for display in different color
+        network_params['active_proportion_per_step'] = 0.05
+        network_params['unit_threshold'] = 0.5
+        network_params['active_proportion_fixed'] = True  # if False, it acts as a max and threshold is as set above
+
+        network_params['allow_self_connection'] = False  # NEED TO IMPLEMENT THIS!
+
+        network_params['connection_proportion'] = 0.05
+        network_params['connection_max_delay'] = 5
+        network_params['learning_rate'] = 0.005 * 0.25
+        network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
+
+        network_params['initial_weights_randomized'] = True
+        network_params['initial_weights'] = 0.4
+
+        network_params['initial_state_randomized'] = True
+        network_params['initial_state'] = 0.5
+
+        return network_params
+
+    def step(self, holding, holding_time):
+        self._steps_ahead = 2
+        self._seek_ratio = 0.0001
+
+        current_price = self._data_source.get_current_value(self._trading_index)
+        # encode whatever data we need to encode
+        self._TEMP += 1
+        if self._TEMP > 9:
+            self._TEMP = 0
+        
+        current_input = np.zeros(10)
+        current_output = np.zeros(10)
+        
+        current_input[self._TEMP] = 1
+        current_output[self._TEMP] = 1
+        
+        #current_input = current_price
+        #current_output = current_price
+
+        # encode these into binary (0/1) signals
+
+        predicted_future_output = self._net.step(current_input, current_output)
+
+        # use predicted_future_data_value to determine action
+
+        action = None
+
+        #if holding and holding_time > self._steps_ahead - 1:
+        #    action = 'close'
+
+        #if (not holding) and future_price / current_price > 1.0 + self._seek_ratio:
+        #    action = 'buy'
+
+        #if (not holding) and future_price / current_price < 1.0 - self._seek_ratio:
+        #    action = 'short_sell'
+
+        return action, self._trading_index
+
+    def finalize_outputs(self):
+        if self._output_folder is not None:
+
+            fig1 = plt.figure(figsize=(20, 10))
+            ax1 = fig1.add_subplot(1, 1, 1)
+            some_data = []
+            ax1.plot(some_data, 'r-')
+            fig1.savefig(self._output_folder + '/' + 'some_data.png', dpi=100)
+
+            plt.close('all')
