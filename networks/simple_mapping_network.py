@@ -33,7 +33,7 @@ class SimpleMappingNetwork(object):
         self._input_history = np.zeros((self._input_store_time, self._binary_input_dimension))
 
         self._input_off_probability = 0.0
-        self._print_raster_per_input_timestep = 100
+        self._print_raster_per_input_timestep = 300 # 100
 
     def step(self, current_input, current_output):
         # stores current_input
