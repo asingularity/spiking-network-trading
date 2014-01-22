@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 #import os
 import numpy as np
 import math
+import random
 
 #from net.net_utils.set_results_folder import results_folder
 
@@ -29,7 +30,7 @@ class SSNAlgorithm(Algorithm):
 
         # how many quantized states to use for signal?
         # THIS IS NOT USED MUST FIX
-        signal_dimension = 30
+        signal_dimension = 20
 
         self._signal_dimension = signal_dimension
         self._binary_input_dimension = signal_dimension
@@ -52,7 +53,7 @@ class SSNAlgorithm(Algorithm):
         map_params['input_store_time'] = 23400 * 40
         map_params['binary_input_dimension'] = self._binary_input_dimension
         map_params['binary_output_dimension'] = self._binary_output_dimension
-        map_params['units_per_signal'] = 3
+        map_params['units_per_signal'] = 5
         map_params['network_timesteps_per_input_timestep'] = 3
         print 'self._output_folder: ' + str(self._output_folder)
         map_params['output_folder'] = self._output_folder
@@ -76,7 +77,7 @@ class SSNAlgorithm(Algorithm):
         network_params['allow_self_connection'] = False  # NEED TO IMPLEMENT THIS!
 
         network_params['connection_proportion'] = 0.05
-        network_params['connection_max_delay'] = 15
+        network_params['connection_max_delay'] = 5
         network_params['learning_rate'] = 0.005 * 0.25
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
@@ -115,9 +116,9 @@ class SSNAlgorithm(Algorithm):
                 print 'max: ' + str(self._TEMP_MAX)
 
         # encode whatever data we need to encode
-        # self._TEMP += 1
-        # if self._TEMP > 9:
-        #    self._TEMP = 0
+        self._TEMP += 1
+        if self._TEMP == num_bins:
+            self._TEMP = 0
 
         current_input = np.zeros(num_bins)
         current_output = np.zeros(num_bins)
@@ -128,8 +129,15 @@ class SSNAlgorithm(Algorithm):
         if data_bin > num_bins - 1:
             data_bin = num_bins - 1
 
-        current_input[data_bin] = 1
-        current_output[data_bin] = 1
+        # data_bin is random for debugging HACK
+        data_bin = random.randint(0, num_bins - 1)
+
+        #current_input[data_bin] = 1
+        #current_output[data_bin] = 1
+
+        current_input[self._TEMP] = 1
+        current_output[self._TEMP] = 1
+
 
         if self._t > self._filter_timescale:
             predicted_future_output = self._net.step(current_input, current_output)
