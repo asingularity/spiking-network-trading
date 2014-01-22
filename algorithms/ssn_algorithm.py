@@ -34,14 +34,14 @@ class SSNAlgorithm(Algorithm):
         self._binary_output_dimension = signal_dimension
 
         self._TEMP = 0
-    
+
     def init(self):
         self._map_params = self._get_mapping_network_parameters()
         self._net = Network(params_dict=self._map_params)
 
     def _get_mapping_network_parameters(self):
         map_params = {}
-        map_params['steps_behind'] = 128
+        map_params['steps_behind'] = 2  # 128
         map_params['input_store_time'] = 23400 * 40
         map_params['binary_input_dimension'] = 10
         map_params['binary_output_dimension'] = 10
@@ -50,8 +50,8 @@ class SSNAlgorithm(Algorithm):
         print 'self._output_folder: ' + str(self._output_folder)
         map_params['output_folder'] = self._output_folder
 
-        map_params['network_params'] = self._get_network_parameters(self._binary_input_dimension, self._binary_output_dimension, map_params['units_per_signal'] )
-        
+        map_params['network_params'] = self._get_network_parameters(self._binary_input_dimension, self._binary_output_dimension, map_params['units_per_signal'])
+
         return map_params
 
     def _get_network_parameters(self, binary_input_dimension, binary_output_dimension, units_per_signal):
@@ -82,21 +82,19 @@ class SSNAlgorithm(Algorithm):
         return network_params
 
     def step(self, holding, holding_time):
-        self._steps_ahead = 2
-        self._seek_ratio = 0.0001
 
         current_price = self._data_source.get_current_value(self._trading_index)
         # encode whatever data we need to encode
         self._TEMP += 1
         if self._TEMP > 9:
             self._TEMP = 0
-        
+
         current_input = np.zeros(10)
         current_output = np.zeros(10)
-        
+
         current_input[self._TEMP] = 1
         current_output[self._TEMP] = 1
-        
+
         #current_input = current_price
         #current_output = current_price
 

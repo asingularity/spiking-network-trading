@@ -29,12 +29,12 @@ class SimpleMappingNetwork(object):
         self._units_per_signal = params_dict['units_per_signal']
         self._network_timesteps_per_input_timestep = params_dict['network_timesteps_per_input_timestep']
         self._output_folder = params_dict['output_folder']
-            
+
         self._input_history = np.zeros((self._input_store_time, self._binary_input_dimension))
-        
+
         self._input_off_probability = 0.0
         self._print_raster_per_input_timestep = 100
-        
+
     def step(self, current_input, current_output):
         # stores current_input
         self._input_history[self._t, :] = current_input[:]
