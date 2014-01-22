@@ -29,8 +29,9 @@ class SSNAlgorithm(Algorithm):
 
         # how many quantized states to use for signal?
         # THIS IS NOT USED MUST FIX
-        signal_dimension = 10
+        signal_dimension = 30
 
+        self._signal_dimension = signal_dimension
         self._binary_input_dimension = signal_dimension
         self._binary_output_dimension = signal_dimension
 
@@ -41,18 +42,17 @@ class SSNAlgorithm(Algorithm):
 
         self._t = 0
 
-
     def init(self):
         self._map_params = self._get_mapping_network_parameters()
         self._net = Network(params_dict=self._map_params)
 
     def _get_mapping_network_parameters(self):
         map_params = {}
-        map_params['steps_behind'] = 4  # 128
+        map_params['steps_behind'] = 0  # prediction time! 4? 128
         map_params['input_store_time'] = 23400 * 40
-        map_params['binary_input_dimension'] = 10
-        map_params['binary_output_dimension'] = 10
-        map_params['units_per_signal'] = 5
+        map_params['binary_input_dimension'] = self._binary_input_dimension
+        map_params['binary_output_dimension'] = self._binary_output_dimension
+        map_params['units_per_signal'] = 3
         map_params['network_timesteps_per_input_timestep'] = 3
         print 'self._output_folder: ' + str(self._output_folder)
         map_params['output_folder'] = self._output_folder
@@ -76,7 +76,7 @@ class SSNAlgorithm(Algorithm):
         network_params['allow_self_connection'] = False  # NEED TO IMPLEMENT THIS!
 
         network_params['connection_proportion'] = 0.05
-        network_params['connection_max_delay'] = 5
+        network_params['connection_max_delay'] = 15
         network_params['learning_rate'] = 0.005 * 0.25
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
@@ -94,7 +94,7 @@ class SSNAlgorithm(Algorithm):
         self._filter_timescale = 16
         self._data_min = -0.15
         self._data_max = 0.15
-        num_bins = 10
+        num_bins = self._signal_dimension
 
         bin_size = (self._data_max - self._data_min) / num_bins
 
