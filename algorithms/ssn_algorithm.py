@@ -31,8 +31,13 @@ class SSNAlgorithm(Algorithm):
         # how many quantized states to use for signal?
         # THIS IS NOT USED MUST FIX
         signal_dimension = 20
+        num_delayed_inputs = 5
+        self._delay_step = 3
 
-        self._binary_input_dimension = signal_dimension
+        self._signal_dimension = signal_dimension
+        self._num_delayed_inputs = num_delayed_inputs
+
+        self._binary_input_dimension = signal_dimension * num_delayed_inputs
         self._binary_output_dimension = signal_dimension
 
         self._TEMP = 0
@@ -69,7 +74,7 @@ class SSNAlgorithm(Algorithm):
 
         network_params['recompute_connectivity'] = True
 
-        network_params['num_units'] = 1024  # * 5
+        network_params['num_units'] = 1024 * 2  # * 5
         network_params['num_input_units'] = binary_input_dimension * units_per_signal + binary_output_dimension * units_per_signal  # for display in different color
         network_params['active_proportion_per_step'] = 0.05
         network_params['unit_threshold'] = 0.5
@@ -90,6 +95,10 @@ class SSNAlgorithm(Algorithm):
 
         return network_params
 
+    def f(self, x):
+        # np.sin(x * 0.2)  # + np.sin(x * 0.31)  # - np.cos(x * 0.11)
+        return np.sin(x * 0.2)
+
     def step(self, holding, holding_time):
         # current_price = self._data_source.get_current_value(self._trading_index)
         # past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
@@ -103,38 +112,53 @@ class SSNAlgorithm(Algorithm):
         # past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
         # curr_data_value = (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
         #if self._t > self._filter_timescale:
+        #if False:
+        #    if curr_data_value > self._TEMP_MAX:
+        #        self._TEMP_MAX = curr_data_value
+        #        print 'min: ' + str(self._TEMP_MIN)
+        #        print 'max: ' + str(self._TEMP_MAX)
         #
+        #    if curr_data_value < self._TEMP_MIN:
+        #        self._TEMP_MIN = curr_data_value
+        #        print 'min: ' + str(self._TEMP_MIN)
+        #        print 'max: ' + str(self._TEMP_MAX)
+
+        # use self._num_delayed_inputs, self._signal_dimension,
+        #     self._binary_input_dimension, self._binary_output_dimension
+        #     self._delay_step
 
         self._data_min = -1.0
         self._data_max = 1.0
-        num_bins = self._binary_input_dimension
-
+        num_bins = self._signal_dimension
         bin_size = (self._data_max - self._data_min) / num_bins
 
-        curr_data_value = np.sin(self._t * 0.2)  # + np.sin(self._t * 0.31)  # - np.cos(self._t * 0.11)
+        # get data values to use for input and output (not counting prediction)
+        input_data_values = self.f(np.arange(self._t - self._delay_step * (self._num_delayed_inputs - 1),
+                                             self._t + self._delay_step, self._delay_step))
+        output_data_value = self.f(self._t)
 
-        if False:
-            if curr_data_value > self._TEMP_MAX:
-                self._TEMP_MAX = curr_data_value
-                print 'min: ' + str(self._TEMP_MIN)
-                print 'max: ' + str(self._TEMP_MAX)
+        input_data_bins = np.floor((input_data_values - self._data_min) / bin_size)
 
-            if curr_data_value < self._TEMP_MIN:
-                self._TEMP_MIN = curr_data_value
-                print 'min: ' + str(self._TEMP_MIN)
-                print 'max: ' + str(self._TEMP_MAX)
+        for k in range(input_data_bins.shape[0]):
+            if input_data_bins[k] < 0:
+                input_data_bins[k] = 0
+            if input_data_bins[k] > num_bins - 1:
+                input_data_bins[k] = num_bins - 1
 
-        current_input = np.zeros(num_bins)
+        input_data_bins = input_data_bins + np.arange(0, num_bins * self._num_delayed_inputs, num_bins)
+
+        output_data_bin = math.floor((output_data_value - self._data_min) / bin_size)
+
+        if output_data_bin < 0:
+            output_data_bin = 0
+        if output_data_bin > num_bins - 1:
+            output_data_bin = num_bins - 1
+
+        current_input = np.zeros(num_bins * self._num_delayed_inputs)
         current_output = np.zeros(num_bins)
 
-        data_bin = math.floor((curr_data_value - self._data_min) / bin_size)
-        if data_bin < 0:
-            data_bin = 0
-        if data_bin > num_bins - 1:
-            data_bin = num_bins - 1
-
-        current_input[data_bin] = 1
-        current_output[data_bin] = 1
+        current_input[input_data_bins.astype(np.int)] = 1
+        current_output[int(output_data_bin)] = 1
 
         self._net.step(current_input, current_output)
 
