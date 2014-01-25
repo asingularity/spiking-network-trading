@@ -40,9 +40,9 @@ class SSNAlgorithm(Algorithm):
 
         self._TEMP_MIN = 9e9
         self._TEMP_MAX = -9e9
-        
+
         self._prev_data_bin = 0
-        
+
         self._t = 0
 
     def init(self):
@@ -70,7 +70,7 @@ class SSNAlgorithm(Algorithm):
 
         network_params['recompute_connectivity'] = True
 
-        network_params['num_units'] = 1024
+        network_params['num_units'] = 1024  # * 5
         network_params['num_input_units'] = binary_input_dimension * units_per_signal + binary_output_dimension * units_per_signal  # for display in different color
         network_params['active_proportion_per_step'] = 0.05
         network_params['unit_threshold'] = 0.5
@@ -80,7 +80,7 @@ class SSNAlgorithm(Algorithm):
 
         network_params['connection_proportion'] = 0.05
         network_params['connection_max_delay'] = 5
-        network_params['learning_rate'] = 0.005 * 0.25  # * 0.25
+        network_params['learning_rate'] = 0.005 * 0.25  # * 0.5  # * 0.25
         network_params['learning_pre_decay'] = 0.0  # 0.65 stable, 0.75 unstable
 
         network_params['initial_weights_randomized'] = True
@@ -95,17 +95,17 @@ class SSNAlgorithm(Algorithm):
 
         #current_price = self._data_source.get_current_value(self._trading_index)
         self._filter_timescale = 16
-        self._data_min = -1.00
-        self._data_max = 1.00
+        self._data_min = -1.0  # -0.25 #-1.00
+        self._data_max = 1.0  # 0.25 #1.00
         num_bins = self._signal_dimension
 
         bin_size = (self._data_max - self._data_min) / num_bins
 
         past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
         #curr_data_value = (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
-            
-        curr_data_value = np.sin(self._t * 0.2)
-        
+
+        curr_data_value = np.sin(self._t * 0.2) #+ np.sin(self._t * 0.31)  # - np.cos(self._t * 0.11)
+
         if False:
             if curr_data_value > self._TEMP_MAX:
                 self._TEMP_MAX = curr_data_value
@@ -133,13 +133,13 @@ class SSNAlgorithm(Algorithm):
 
         # data_bin is random for debugging HACK
         # data_bin = random.randint(0, num_bins - 1)
-        
+
 
         current_input[data_bin] = 1
         current_output[data_bin] = 1
-        
+
         #current_output[self._prev_data_bin] = 1
-        
+
         #self._prev_data_bin = data_bin
         #current_input[self._TEMP] = 1
         #current_output[self._TEMP] = 1

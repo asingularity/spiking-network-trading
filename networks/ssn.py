@@ -223,6 +223,16 @@ class SimpleSpikingNetwork(object):
         fig.savefig(Filename, dpi=100)
         plt.close()
 
+        fig = plt.figure(figsize=(10, 10))
+        ax = fig.add_subplot(1, 1, 1)
+
+        ax.plot(self.store_input_spike_times, self.store_input_spike_units, 'k.')
+        ax.set_ylim([-1, self._num_input_units + 1])
+
+        Filename = outpath + '/raster_input_only_t_' + str(self.t) + '_' + postfix + '.png'
+        fig.savefig(Filename, dpi=100)
+        plt.close()
+
         self.store_input_spike_times = []
         self.store_input_spike_units = []
 

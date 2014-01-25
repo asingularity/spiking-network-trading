@@ -18,7 +18,7 @@ np.random.seed(0)
 
 def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 23400  # 23400 * 2  # 23400
+    max_time = 23400 * 10  # 23400 * 2  # 23400
 
     #ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
     #                                                      'DATA/HLF_21_days', 'DATA/HOLX_21_days',
@@ -38,10 +38,10 @@ def run_trial(use_commissions, base_foldername, desired_prod):
                        max_time=max_time)
 
     trading_sys = System(data_source=ds, interface=intf, algorithm=alg, base_output_folder_name=base_foldername, output_folder_name=None)
-    
+
     # SHOULD MOVE TO trading_sys
     alg.init()
-    
+
     sys_foldername = trading_sys.run()
 
     assert os.path.exists(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat')
