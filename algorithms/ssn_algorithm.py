@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 #import os
 import numpy as np
 import math
-import random
+#import random
 
 #from net.net_utils.set_results_folder import results_folder
 
@@ -32,7 +32,6 @@ class SSNAlgorithm(Algorithm):
         # THIS IS NOT USED MUST FIX
         signal_dimension = 20
 
-        self._signal_dimension = signal_dimension
         self._binary_input_dimension = signal_dimension
         self._binary_output_dimension = signal_dimension
 
@@ -92,19 +91,27 @@ class SSNAlgorithm(Algorithm):
         return network_params
 
     def step(self, holding, holding_time):
+        # current_price = self._data_source.get_current_value(self._trading_index)
+        # past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
+        # curr_data_value = (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
+        # self._filter_timescale = 16
+        #current_output[self._prev_data_bin] = 1
+        #self._prev_data_bin = data_bin
+        #current_input[self._TEMP] = 1
+        #current_output[self._TEMP] = 1
+        # current_price = self._data_source.get_current_value(self._trading_index)
+        # past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
+        # curr_data_value = (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
+        #if self._t > self._filter_timescale:
+        #
 
-        #current_price = self._data_source.get_current_value(self._trading_index)
-        self._filter_timescale = 16
-        self._data_min = -1.0  # -0.25 #-1.00
-        self._data_max = 1.0  # 0.25 #1.00
-        num_bins = self._signal_dimension
+        self._data_min = -1.0
+        self._data_max = 1.0
+        num_bins = self._binary_input_dimension
 
         bin_size = (self._data_max - self._data_min) / num_bins
 
-        past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
-        #curr_data_value = (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
-
-        curr_data_value = np.sin(self._t * 0.2) #+ np.sin(self._t * 0.31)  # - np.cos(self._t * 0.11)
+        curr_data_value = np.sin(self._t * 0.2)  # + np.sin(self._t * 0.31)  # - np.cos(self._t * 0.11)
 
         if False:
             if curr_data_value > self._TEMP_MAX:
@@ -117,11 +124,6 @@ class SSNAlgorithm(Algorithm):
                 print 'min: ' + str(self._TEMP_MIN)
                 print 'max: ' + str(self._TEMP_MAX)
 
-        # encode whatever data we need to encode
-        self._TEMP += 1
-        if self._TEMP == num_bins:
-            self._TEMP = 0
-
         current_input = np.zeros(num_bins)
         current_output = np.zeros(num_bins)
 
@@ -131,22 +133,10 @@ class SSNAlgorithm(Algorithm):
         if data_bin > num_bins - 1:
             data_bin = num_bins - 1
 
-        # data_bin is random for debugging HACK
-        # data_bin = random.randint(0, num_bins - 1)
-
-
         current_input[data_bin] = 1
         current_output[data_bin] = 1
 
-        #current_output[self._prev_data_bin] = 1
-
-        #self._prev_data_bin = data_bin
-        #current_input[self._TEMP] = 1
-        #current_output[self._TEMP] = 1
-
-
-        if self._t > self._filter_timescale:
-            predicted_future_output = self._net.step(current_input, current_output)
+        self._net.step(current_input, current_output)
 
         # use predicted_future_data_value to determine action
 
@@ -160,7 +150,6 @@ class SSNAlgorithm(Algorithm):
 
         #if (not holding) and future_price / current_price < 1.0 - self._seek_ratio:
         #    action = 'short_sell'
-
 
         self._t += 1
         return action, self._trading_index
