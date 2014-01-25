@@ -31,8 +31,8 @@ class SSNAlgorithm(Algorithm):
         # how many quantized states to use for signal?
         # THIS IS NOT USED MUST FIX
         signal_dimension = 20
-        num_delayed_inputs = 5
-        self._delay_step = 3
+        num_delayed_inputs = 10
+        self._delay_step = 5
 
         self._signal_dimension = signal_dimension
         self._num_delayed_inputs = num_delayed_inputs
@@ -97,7 +97,11 @@ class SSNAlgorithm(Algorithm):
 
     def f(self, x):
         # np.sin(x * 0.2)  # + np.sin(x * 0.31)  # - np.cos(x * 0.11)
-        return np.sin(x * 0.2)
+        return np.sin(x * 0.2) + np.sin(x * 0.31)
+
+    def min_max_f(self):
+        #return[-1.0, 1.0]
+        return[-2.0, 2.0]
 
     def step(self, holding, holding_time):
         # current_price = self._data_source.get_current_value(self._trading_index)
@@ -127,8 +131,8 @@ class SSNAlgorithm(Algorithm):
         #     self._binary_input_dimension, self._binary_output_dimension
         #     self._delay_step
 
-        self._data_min = -1.0
-        self._data_max = 1.0
+        self._data_min = self.min_max_f()[0]
+        self._data_max = self.min_max_f()[1]
         num_bins = self._signal_dimension
         bin_size = (self._data_max - self._data_min) / num_bins
 
