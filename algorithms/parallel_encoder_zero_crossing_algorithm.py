@@ -37,7 +37,12 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
         max_inter_weight = params_dict['max_inter_weight']  # 0.0
         pulse_rate = params_dict['pulse_rate']  # 2.0 * bandwidth
         max_deriv = params_dict['max_deriv']  # 0.0005
-
+        
+        if 'max_delay' in params_dict:
+            max_delay = params_dict['max_delay']
+        else:
+            max_delay = 1
+        
         initial_data = data_source.get_current_value(self._trading_index)
         self._initial_data = initial_data
 
@@ -45,7 +50,7 @@ class ParallelEncoderZeroCrossingAlgorithm(Algorithm):
         self._net = ParallelEncoderNetwork(num_units=num_units, input_weight=input_weight, min_inter_weight=min_inter_weight,
                                            max_inter_weight=max_inter_weight, bandwidth=bandwidth, pulse_rate=pulse_rate,
                                            max_deriv=max_deriv, data_0=initial_data,
-                                           store_data_time=self._max_time)
+                                           store_data_time=self._max_time, max_delay=max_delay)
 
         self._last_norm_sum_z = None
         self._norm_sum_z = None

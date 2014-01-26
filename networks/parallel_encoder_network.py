@@ -56,7 +56,7 @@ class ParallelEncoderNetwork(network):
         for higher dimensional - need bitwise distance measure
 
     '''
-    def __init__(self, num_units, input_weight, min_inter_weight, max_inter_weight, bandwidth, pulse_rate, max_deriv, data_0, store_data_time=None):
+    def __init__(self, num_units, input_weight, min_inter_weight, max_inter_weight, bandwidth, pulse_rate, max_deriv, data_0, max_delay=1, store_data_time=None):
         # define parameters
         self._num_units = num_units
         self._input_weight = input_weight
