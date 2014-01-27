@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import numpy as np
 from net.networks.network import network
 
 
@@ -24,14 +25,26 @@ class CascadeParallelEncoderNetwork(network):
                 nonlinearity_threshold
                 num_units_per_layer
                 num_layers
+                feedback_gain
         '''
 
         self._tau = params_dict['tau']
         self._b = params_dict['nonlinearity_threshold']
         self._num_units_per_layer = params_dict['num_units_per_layer']
         self._num_layers = params_dict['num_layers']
+        self._feedback_gain = params_dict['feedback_gain']
 
-        self._W_in = 1
+        N = self._num_units_per_layer
+        self._Win = 1
+
+        desired_spectral_radius = 1.0
+        Wrand = np.random.random((N, N))
+        w, v = np.linalg.eig(Wrand)
+        Wrand = Wrand * 1.0 / (np.amax(np.abs(w)) * (1.0 / desired_spectral_radius))
+
+        g3 = self._feedback_gain
+
+        # self._Wr = g3 *
 
     def step(self, input_signal_value):
 
