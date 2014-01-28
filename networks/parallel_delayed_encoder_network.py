@@ -61,8 +61,8 @@ class ParallelDelayedEncoderNetwork(network):
 
     def _f(self, input_array):
         input_array_modified = input_array
-        input_array_modified[np.nonzero(input_array < -self._b)] = -self._b
-        input_array_modified[np.nonzero(input_array > self._b)] = self._b
+        input_array_modified[np.nonzero(input_array <= 0)] = -self._b
+        input_array_modified[np.nonzero(input_array > 0)] = self._b
         return input_array_modified
 
     def step(self, input_signal_value):

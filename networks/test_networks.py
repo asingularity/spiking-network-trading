@@ -9,10 +9,10 @@ from net.networks.parallel_delayed_encoder_network import ParallelDelayedEncoder
 
 
 def test_parallel_delayed_encoder_network():
-    n = ParallelDelayedEncoderNetwork(params_dict={'tau': 5,
+    n = ParallelDelayedEncoderNetwork(params_dict={'tau': 20,
                                                    'nonlinearity_threshold': 1.0,
-                                                   'num_units': 10,
-                                                   'feedback_gain': 0.05})
+                                                   'num_units': 1,
+                                                   'feedback_gain': 0.2})
 
     x = []
     y = []
