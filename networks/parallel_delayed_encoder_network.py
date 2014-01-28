@@ -1,14 +1,9 @@
 # -*- coding: utf-8 -*-
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
+#import matplotlib
+#matplotlib.use('Agg')
+#import matplotlib.pyplot as plt
 
 import numpy as np
-from scipy.io import savemat
-from scipy.io import loadmat
-from scipy.sparse import lil_matrix
-from scipy.sparse import coo_matrix
-from scipy.sparse import find
 
 from net.networks.network import network
 
@@ -35,83 +30,75 @@ class ParallelDelayedEncoderNetwork(network):
                 nonlinearity_threshold
                 num_units
                 feedback_gain
-                
+
         '''
-        
+
         self._dt = 1.0
-        
+
         self._tau = params_dict['tau']
         self._b = params_dict['nonlinearity_threshold']
         self._num_units = params_dict['num_units']
         self._feedback_gain = params_dict['feedback_gain']
 
-        N = self._num_units
-        g3 = self._feedback_gain
-
-               
-        self._Win, self._Wr, self._Wout = self._init_weight_matrices(N=self._num_units, g3=self._feedback_gain, 
+        self._Win, self._Wr, self._Wout = self._init_weight_matrices(N=self._num_units, g3=self._feedback_gain,
                                                                      desired_spectral_radius=1.0)
-        
+
         self._x = np.zeros(self._num_units)
         self._delayed_feedback = np.zeros((self._tau, self._num_units))
-        
+
     def _init_weight_matrices(self, N, g3, desired_spectral_radius):
         # THIS IS BETWEEN [0, 1] is this right???
         Wrand = np.random.random((N, N))
         w, v = np.linalg.eig(Wrand)
         Wrand = Wrand * 1.0 / (np.amax(np.abs(w)) * (1.0 / desired_spectral_radius))
-        
+
         Win = np.ones(N)
         Wr = g3 * np.eye(N) + (1.0 / (2.0 * N)) * (Wrand - Wrand.transpose())
         Wout = np.dot(np.ones(N), (1.0 / N) * Wr)
         # TRANSPOSE???
-        
+
         return [Win, Wr, Wout]
-     
+
     def _f(self, input_array):
         input_array_modified = input_array
         input_array_modified[np.nonzero(input_array < -self._b)] = -self._b
         input_array_modified[np.nonzero(input_array > self._b)] = self._b
         return input_array_modified
-      
+
     def step(self, input_signal_value):
         '''
             requires:
                 self._x (array)
                 self._delayed_feedback(tau, num_units)
         '''
-        
+
         derivative_value = 0.0
         predicted_signal_value = 0.0
         denoised_signal_value = 0.0
-        
-        # 1. get input scalar    
+
+        # 1. get input scalar
         # 2. multiply by Win -> becomes array
-    
-        input_array = input_signal_value * self._Win 
-        
+
+        input_array = input_signal_value * self._Win
+
         # 3. subtract delayed feedback
         # 4. nonlinear transform resulting value -> z(t)
-        
+
         z = self._f(input_array - self._delayed_feedback[-1, :])
-        
+
         # 4.a. multiply z(t) by Wout (or Wout transpose??? - look) -> y(t) -> [derivative, prediction, denoise]
-        
+
         y = np.dot(z, self._Wout.transpose())
-        
+
         # 4.b. integrate z(t) -> x(t)
         self._x = self._x + z * self._dt
-        
+
         # 5. multiply x(t) * Wr -> feedback value
         feedback = np.dot(self._x, self._Wr)
-        
+
         # 6. roll delayed feedback and store new value for delay
         self._delayed_feedback = np.roll(self._delayed_feedback, 1, axis=0)
         self._delayed_feedback[0, :] = feedback[:]
-        
+
         derivative_value = y
         return derivative_value, predicted_signal_value, denoised_signal_value
-        
-
-    
-    
