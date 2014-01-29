@@ -46,9 +46,11 @@ class ParallelDelayedEncoderNetwork(network):
         self._x = np.zeros(self._num_units)
         self._delayed_feedback = np.zeros((self._tau, self._num_units))
 
+        self._t = 0
+
     def _init_weight_matrices(self, N, g3, desired_spectral_radius):
         # THIS IS BETWEEN [0, 1] is this right???
-        Wrand = np.random.random((N, N))
+        Wrand = 1.0 - 2.0 * np.random.random((N, N))
         w, v = np.linalg.eig(Wrand)
         Wrand = Wrand * 1.0 / (np.amax(np.abs(w)) * (1.0 / desired_spectral_radius))
 
@@ -71,6 +73,10 @@ class ParallelDelayedEncoderNetwork(network):
                 self._x (array)
                 self._delayed_feedback(tau, num_units)
         '''
+
+        #if self._t == 0:
+        #    self._x = input_signal_value
+        #    self._delayed_feedback[-1, :] = np.dot(self._x, self._Wr)
 
         derivative_value = 0.0
         predicted_signal_value = 0.0
