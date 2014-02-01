@@ -35,6 +35,7 @@ class ParallelDelayedEncoderNetwork(network):
 
         self._dt = params_dict['dt']
 
+        self._tau_real = params_dict['tau']
         self._tau = int(params_dict['tau'] * 1.0 / params_dict['dt'])
         self._b = params_dict['nonlinearity_threshold']
         self._num_units = params_dict['num_units']
@@ -67,13 +68,15 @@ class ParallelDelayedEncoderNetwork(network):
         input_array_modified[np.nonzero(input_array > 0)] = self._b
         return input_array_modified
 
-    def step(self, input_signal_value, dt=1.0):
+    def step(self, input_signal_value):
         '''
             requires:
                 self._x (array)
                 self._delayed_feedback(tau, num_units)
         '''
 
+        dt = self._dt
+        
         #if self._t == 0:
         #    self._x = input_signal_value
         #    self._delayed_feedback[-1, :] = np.dot(self._x, self._Wr)
@@ -107,4 +110,10 @@ class ParallelDelayedEncoderNetwork(network):
         self._delayed_feedback[0, :] = feedback[:]
 
         derivative_value = y
+        #print 'input_signal: ' + str(input_signal_value)
+        #print 'derivative: ' + str(derivative_value)
+        #print 'tau: ' + str(self._tau)
+        predicted_signal_value = input_signal_value + derivative_value * self._tau_real
+        #print '*** predicted signal: *** ' + str(predicted_signal_value)
+        
         return derivative_value, predicted_signal_value, denoised_signal_value

@@ -75,6 +75,7 @@ def test_parallel_delayed_encoder_network():
     x = []
     y = []
     dy = []
+    predicted_signal = []
 
     max_t = 1000.0
     plot_t = [max_t - 100.0, max_t]
@@ -87,16 +88,18 @@ def test_parallel_delayed_encoder_network():
         y_value = f(t)
         #y_value = 1.0
 
-        df, _, _ = n.step(input_signal_value=y_value, dt=params_dict['dt'])
+        df, predicted_signal_value, _ = n.step(input_signal_value=y_value) #, dt=params_dict['dt'])
         x.append(t)
         y.append(y_value)
         dy.append(df)
-
+        predicted_signal.append(predicted_signal_value)    
+            
     fig = plt.figure(figsize=(20, 10))
     ax = fig.add_subplot(1, 1, 1)
     ax.plot(x[plot_t[0]:plot_t[1]], y[plot_t[0]:plot_t[1]], 'k-')
     ax.plot(x[plot_t[0]:plot_t[1]], dy[plot_t[0]:plot_t[1]], 'b-')
-
+    ax.plot(x[plot_t[0]:plot_t[1]], predicted_signal[plot_t[0]:plot_t[1]], 'r-')
+    
     ax.set_ylim([-1.1, 1.1])
 
     Filename = results_folder + '/temp.png'
