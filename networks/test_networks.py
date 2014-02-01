@@ -41,7 +41,7 @@ def get_params_dict():
     params_dict['nonlinearity_threshold'] = b
     params_dict['feedback_gain'] = g3
 
-    params_dict['num_units'] = 100
+    params_dict['num_units'] = 100 # 100, 200 work, 400 fails
     params_dict['dt'] = 0.02
 
     return params_dict
