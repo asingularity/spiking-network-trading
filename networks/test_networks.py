@@ -8,32 +8,94 @@ from net.net_utils.set_results_folder import results_folder
 from net.networks.parallel_delayed_encoder_network import ParallelDelayedEncoderNetwork
 
 
-def test_parallel_delayed_encoder_network():
-    n = ParallelDelayedEncoderNetwork(params_dict={'tau': 20,
-                                                   'nonlinearity_threshold': 1.0,
-                                                   'num_units': 1,
-                                                   'feedback_gain': 1.0})
+# ******* INITIAL CONDITIONS!!! ***********
 
-    print n._Wr
-    print n._Wout
+def get_params_dict():
+    # {'tau': 2, 'nonlinearity_threshold': 1.0, num_units': 1, 'feedback_gain': 0.1}
+
+    BW = 0.0973
+    fp = 0.1946
+    du_max = 0.2245
+
+    b = 1
+    g1 = 1
+
+    m = (1.0 - BW / fp)
+    b_star = du_max / m
+    delta_star = b_star / (4.0 * fp)
+
+    print 'm: ' + str(m)
+    print 'b_star: ' + str(b_star)
+    print 'delta_star: ' + str(delta_star)
+
+    g3 = g1 * (b_star / b)
+    #delta = g1 * delta_star
+    tau = delta_star / b_star
+
+    print 'tau: ' + str(tau)
+    print 'b: ' + str(b)
+    print 'g3: ' + str(g3)
+
+    params_dict = {}
+    params_dict['tau'] = tau
+    params_dict['nonlinearity_threshold'] = b
+    params_dict['feedback_gain'] = g3
+
+    params_dict['num_units'] = 100
+    params_dict['dt'] = 0.02
+
+    return params_dict
+
+def f(t):
+    # signal parameters
+    f1 = 0.0127
+    f2 = 0.051
+    f3 = 0.0973
+    
+    a1 = 0.4145
+    a2 = 0.235
+    a3 = 0.19
+    
+    aDC = 0.085
+    
+    period1 = 1.0/f1
+    period2 = 1.0/f2
+    period3 = 1.0/f3
+    
+    #return a1 * sin((t / period3) * 2.0 * pi)
+    return aDC + a1 * sin((t / period1) * 2.0 * pi) + a2 * sin((t / period2) * 2.0 * pi) + a3 * sin((t / period3) * 2.0 * pi)
+
+def test_parallel_delayed_encoder_network():
+    params_dict = get_params_dict()
+    n = ParallelDelayedEncoderNetwork(params_dict)
+
+    # print n._Wr
+    # print n._Wout
 
     x = []
     y = []
     dy = []
 
-    period = 80.0
+    max_t = 1000.0
+    plot_t = [max_t - 100.0, max_t]
+    
+    plot_t[0] = int(plot_t[0] / params_dict['dt'])
+    plot_t[1] = int(plot_t[1] / params_dict['dt'])
+    
+    for t_step in range(0, int(max_t / params_dict['dt'])):
+        t = t_step * params_dict['dt']
+        y_value = f(t)
+        #y_value = 1.0
 
-    for t in range(0, 500):
-        y_value = sin((t / period) * 2.0 * pi)
-        df, _, _ = n.step(input_signal_value=y_value)
+        df, _, _ = n.step(input_signal_value=y_value, dt=params_dict['dt'])
         x.append(t)
         y.append(y_value)
         dy.append(df)
 
     fig = plt.figure(figsize=(20, 10))
     ax = fig.add_subplot(1, 1, 1)
-    ax.plot(x, y, 'k-')
-    ax.plot(x, dy, 'b-')
+    ax.plot(x[plot_t[0]:plot_t[1]], y[plot_t[0]:plot_t[1]], 'k-')
+    ax.plot(x[plot_t[0]:plot_t[1]], dy[plot_t[0]:plot_t[1]], 'b-')
 
     ax.set_ylim([-1.1, 1.1])
 
