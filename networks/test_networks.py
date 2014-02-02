@@ -15,8 +15,13 @@ random.seed(0)
 np.random.seed(0)
 
 
+# ******* INITIAL CONDITIONS!!! ***********
+# is tau for encoders really the same as quarter wavelength of smallest for this example?
+# predict time is same?
+# isnt encoder tau less??
+
+
 def get_params_dict():
-    # ******* INITIAL CONDITIONS!!! ***********
 
     BW = 0.0973
     fp = 0.1946
@@ -37,7 +42,7 @@ def get_params_dict():
     #delta = g1 * delta_star
     tau = delta_star / b_star
 
-    # print 'tau: ' + str(tau)
+    print 'tau: ' + str(tau)
     # print 'b: ' + str(b)
     # print 'g3: ' + str(g3)
 
@@ -52,21 +57,27 @@ def get_params_dict():
     return params_dict
 
 
+f1 = 0.0127
+f2 = 0.051
+f3 = 0.0973
+
+period1 = 1.0 / f1
+period2 = 1.0 / f2
+period3 = 1.0 / f3
+
+print 'period1: ' + str(period1)
+print 'period2: ' + str(period2)
+print 'period3: ' + str(period3)
+
+
 def f(t):
     # signal parameters
-    f1 = 0.0127
-    f2 = 0.051
-    f3 = 0.0973
 
     a1 = 0.4145
     a2 = 0.235
     a3 = 0.19
 
     aDC = 0.085
-
-    period1 = 1.0 / f1
-    period2 = 1.0 / f2
-    period3 = 1.0 / f3
 
     #return a1 * sin((t / period3) * 2.0 * pi)
     return aDC + a1 * sin((t / period1) * 2.0 * pi) + a2 * sin((t / period2) * 2.0 * pi) + a3 * sin((t / period3) * 2.0 * pi)

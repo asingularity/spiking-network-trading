@@ -1,0 +1,115 @@
+# -*- coding: utf-8 -*-
+
+import os
+import shutil
+# import pickle
+import numpy as np
+
+from net.systems.system import System
+from net.data_sources.data_source_file import DataSourceFile
+from net.interfaces.interface_historical import InterfaceHistorical
+from net.algorithms.parallel_delayed_encoder_algorithm import ParallelDelayedEncoderAlgorithm
+from net.net_utils.set_results_folder import results_folder
+
+# set random seeds for reproducibility
+import random
+random.seed(0)
+np.random.seed(0)
+
+
+def get_algorithm_params():
+    params_dict = {}
+
+    # is tau for encoders really the same as quarter wavelength of smallest for this example?
+    # predict time is same?
+    # isnt encoder tau less??
+
+    BW = 0.0973
+    fp = 0.1946
+    du_max = 0.2245
+    b = 1
+    g1 = 1
+
+    m = (1.0 - BW / fp)
+    b_star = du_max / m
+    delta_star = b_star / (4.0 * fp)
+    g3 = g1 * (b_star / b)
+    tau = delta_star / b_star
+
+    print 'tau: ' + str(tau)
+
+    params_dict['trading_index'] = 0
+    params_dict['num_units'] = 10
+
+    params_dict['tau'] = tau
+
+    params_dict['tau'] = tau
+    params_dict['nonlinearity_threshold'] = b
+    params_dict['feedback_gain'] = g3
+
+    params_dict['num_units'] = 100  # 100, 200 work, 400 fails
+    params_dict['dt'] = 0.02
+
+    return params_dict
+
+
+def run_trial(use_commissions, base_foldername, desired_prod):
+
+    max_time = 23400
+    use_data_source = 0
+
+    ds_0 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
+                                                          'DATA/HLF_21_days', 'DATA/HOLX_21_days',
+                                                          'DATA/JNJ_21_days', 'DATA/MRK_21_days',
+                                                          'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
+
+    ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 10 * 23400}, max_time=max_time)
+
+    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
+
+    if use_data_source == 0:
+        ds = ds_0
+        spread_amount = 0.02
+    elif use_data_source == 1:
+        ds = ds_1
+        spread_amount = 0.08
+    else:
+        ds = ds_2
+        spread_amount = 0.01
+
+    intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': spread_amount})
+
+    alg = ParallelDelayedEncoderAlgorithm(data_source=ds,
+                                          params_dict=get_algorithm_params(),
+                                          max_time=max_time)
+
+    trading_sys = System(data_source=ds, interface=intf, algorithm=alg, base_output_folder_name=base_foldername, output_folder_name=None)
+    sys_foldername = trading_sys.run()
+
+    assert os.path.exists(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat')
+    f = open(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat', 'r')
+    # trading_stats = pickle.load(f)
+    f.close()
+
+    #assert np.prod(trading_sys._interface.ratios) == trading_stats['prod_ratios']
+    if desired_prod is not None:
+        assert abs((np.prod(trading_sys._interface.ratios) - desired_prod) / desired_prod) < 1.0e-8
+
+
+def run_experiment(delete_output_folders):
+
+    base_foldername = 'sandbox'
+
+    run_trial(use_commissions=False, base_foldername=base_foldername, desired_prod=None)
+
+    if delete_output_folders and base_foldername is not 'sandbox':
+        assert(os.path.exists(results_folder + '/' + base_foldername))
+        shutil.rmtree(results_folder + '/' + base_foldername)
+        assert(not os.path.exists(results_folder + '/' + base_foldername))
+
+
+if __name__ == '__main__':
+
+    delete_output_folders = False
+
+    run_experiment(delete_output_folders)

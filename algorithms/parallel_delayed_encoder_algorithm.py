@@ -1,0 +1,155 @@
+
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+np.set_printoptions(suppress=True)
+
+from net.algorithms.algorithm import Algorithm
+
+
+from net.networks.parallel_delayed_encoder_network import ParallelDelayedEncoderNetwork
+
+
+class ParallelDelayedEncoderAlgorithm(Algorithm):
+    def __init__(self, data_source, params_dict, max_time=None):
+        '''
+        params_dict = {'trading_index' : 0, }
+        '''
+        super(ParallelDelayedEncoderAlgorithm, self).__init__(data_source, params_dict, max_time)
+
+        if max_time is None:
+            self._max_time = self._max_time - 1
+        else:
+            self._max_time = max_time
+
+        self._data_source = data_source
+
+        self._trading_index = params_dict['trading_index']
+
+        initial_data = data_source.get_current_value(self._trading_index)
+        self._initial_data = initial_data
+
+        self._num_units = params_dict['num_units']
+        self._tau = params_dict['tau']
+        self._dt = params_dict['dt']
+
+        self._filter_timescale = int(self._tau) * 4
+
+        self._net = ParallelDelayedEncoderNetwork(params_dict)
+
+        self._t_value = []
+        self._filtered_input = []
+        self._derivative_output = []
+        self._predicted_output = []
+
+    def step(self, holding, holding_time):
+        t = self._data_source.get_current_time()
+
+        action = None
+
+        #if t % 23400 == 1:
+        #    self._net.reset_encoders(self._data_source.get_current_value(self._trading_index))
+
+        past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
+        y_value = (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
+
+        derivative_value, predicted_signal_value, _ = self._net.step(input_signal_value=y_value)
+
+        self._t_value.append(t)
+        self._filtered_input.append(y_value)
+        self._derivative_output.append(derivative_value)
+        self._predicted_output.append(predicted_signal_value)
+
+        if t % 23400 == 23395:
+            action = 'close'
+
+        do_not_trade = True
+
+        if t % 23400 > 300 and t % 23400 < 23380:
+            do_not_trade = False
+
+        reverse = True
+
+        #zero_crossing_search_value = derivative_value
+        zero_crossing_search_value = predicted_signal_value
+
+        if zero_crossing_search_value > 0.0 and zero_crossing_search_value <= 0.0 and not do_not_trade:
+            if not reverse:
+                action = 'buy'
+            else:
+                action = 'short_sell'
+
+        if zero_crossing_search_value < 0.0 and zero_crossing_search_value >= 0.0 and not do_not_trade:
+            if not reverse:
+                action = 'short_sell'
+            else:
+                action = 'buy'
+
+        return action, self._trading_index
+
+    def finalize_outputs(self):
+        if self._output_folder is not None:
+            fig = plt.figure(figsize=(20, 10))
+            ax = fig.add_subplot(1, 1, 1)
+
+            max_t = self._max_time
+            plot_t = [max_t - 100.0, max_t]
+
+            #plot_t[0] = int(plot_t[0] / self._dt)
+            #plot_t[1] = int(plot_t[1] / self._dt)
+
+            plot_t[0] = int(plot_t[0])
+            plot_t[1] = int(plot_t[1])
+
+            #print 'finalize outputs'
+            print self._filter_timescale
+            #print self._t_value[plot_t[0]:plot_t[1]]
+            #print self._filtered_input[plot_t[0]:plot_t[1]]
+            #print self._derivative_output[plot_t[0]:plot_t[1]]
+            #print self._predicted_output[plot_t[0]:plot_t[1]]
+
+            ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._filtered_input[plot_t[0]:plot_t[1]], 'k-')
+            #ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._derivative_output[plot_t[0]:plot_t[1]], 'b-')
+            #ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._predicted_output[plot_t[0]:plot_t[1]], 'r-')
+
+            #ax.set_ylim([-1.1, 1.1])
+
+            Filename = self._output_folder + '/temp.png'
+            fig.savefig(Filename, dpi=100)
+            plt.close()
+
+    def _finalize_outputs(self):
+        '''
+            fix and rename to finalize_outputs(self)
+        '''
+
+        if self._output_folder is not None:
+
+            initial_data = self._initial_data
+            net = self._net
+            data_source_0 = self._data_source
+            T = self._max_time
+            data_index = self._trading_index
+
+            net.plot_pulse_sequence(folder=self._output_folder, unit=0, start_time=0, end_time=T, postfix=None)
+
+            net.plot_sampled_reconstruction(folder=self._output_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T,
+                                            additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
+
+            net.plot_continuous_reconstruction(folder=self._output_folder, unit=0, initial_data=initial_data, start_time=0, end_time=T,
+                                            additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
+
+            net.plot_continuous_reconstruction_from_sum(folder=self._output_folder, initial_data=initial_data, start_time=0, end_time=T,
+                                            additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1), postfix=None)
+
+            #net.plot_prediction_from_sum(folder=results_folder, actual_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1),
+            #                                start_time=0, end_time=T, prediction_scale=prediction_scale, postfix=None)
+
+            #net.plot_prediction_from_unit(folder=results_folder, actual_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1),
+            #                                unit=0, start_time=0, end_time=T, prediction_scale=prediction_scale, postfix=None)
+
+            net.plot_normalized_derivative_from_sum(folder=self._output_folder, start_time=0, end_time=T,
+                                            additional_data=data_source_0.get_past_values(data_index, steps=T, step_size=1, order=1))
+            plt.close('all')
