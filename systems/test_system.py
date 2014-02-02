@@ -40,10 +40,10 @@ def test_system_with_base_folder():
 
 
 def test_system_with_data_source_file():
-    data_source_1 = DataSourceFile(params_dict = {'data_file_list' : ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
+    data_source_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                     'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                     'DATA/JNJ_21_days', 'DATA/MRK_21_days',
-                                    'DATA/PFE_21_days'], 'skip_steps' : 19 * 23400})
+                                    'DATA/PFE_21_days'], 'skip_steps': 19 * 23400})
 
     system_foldername = _run_example_system(base_foldername=None, desired_prod=1.03794987687, data_source=data_source_1)
 
@@ -58,16 +58,16 @@ def test_system_with_parallel_encoders_alg_and_data_file(keep_folder=False, use_
     #1.00374543006 for 4000, 1.0614231435 for 23400
     desired_prod = 1.00374543006
 
-    data_source_1 = DataSourceFile(params_dict = {'data_file_list' : ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
+    data_source_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                     'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                     'DATA/JNJ_21_days', 'DATA/MRK_21_days',
-                                    'DATA/PFE_21_days'], 'skip_steps' : 0 * 23400}, max_time=max_time)
+                                    'DATA/PFE_21_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
     algorithm_1 = ParallelEncoderZeroCrossingAlgorithm(data_source=data_source_1,
-                                                       params_dict = {'trading_index' : 0, 'bandwidth' : (20.0 / 1024.0) * 0.1, 'num_units' : 100,
-                                                                      'input_weight' : 1.0, 'min_inter_weight' : -0.01 * 0.25 * 2.0,
-                                                                      'max_inter_weight' : 0.0, 'pulse_rate' : 2.0 * (20.0 / 1024.0) * 0.1,
-                                                                      'max_deriv' : 0.0005},
+                                                       params_dict={'trading_index': 0, 'bandwidth': (20.0 / 1024.0) * 0.1, 'num_units': 100,
+                                                                      'input_weight': 1.0, 'min_inter_weight': -0.01 * 0.25 * 2.0,
+                                                                      'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.1,
+                                                                      'max_deriv': 0.0005},
                                                        max_time=max_time)
 
     system_foldername = _run_example_system(base_foldername=None, desired_prod=desired_prod, data_source=data_source_1, algorithm=algorithm_1, use_commissions=use_commissions)
@@ -93,14 +93,14 @@ def _run_example_system(base_foldername, desired_prod, data_source=None, algorit
             algorithm can verify that algorithms that require an input dimension > K have at least K data_indices in data_source
     '''
     if data_source is None:
-        ds = DataSourceRandomWalk(params_dict = {'walk_drift' : 0.01})
+        ds = DataSourceRandomWalk(params_dict={'walk_drift': 0.01})
     else:
         ds = data_source
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 0})
 
     if algorithm is None:
-        alg = CheatingAlgorithm(data_source=ds, params_dict = {'trading_index' : 0, 'steps_ahead' : 128, 'seek_ratio' : 0.002})
+        alg = CheatingAlgorithm(data_source=ds, params_dict={'trading_index': 0, 'steps_ahead': 128, 'seek_ratio': 0.002})
     else:
         alg = algorithm
 
