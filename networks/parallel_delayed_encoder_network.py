@@ -40,7 +40,7 @@ class ParallelDelayedEncoderNetwork(network):
         self._b = params_dict['nonlinearity_threshold']
         self._num_units = params_dict['num_units']
         self._feedback_gain = params_dict['feedback_gain']
-
+        
         self._Win, self._Wr, self._Wout = self._init_weight_matrices(N=self._num_units, g3=self._feedback_gain,
                                                                      desired_spectral_radius=1.0)
 
@@ -48,7 +48,9 @@ class ParallelDelayedEncoderNetwork(network):
         self._delayed_feedback = np.zeros((self._tau, self._num_units))
 
         self._t = 0
-
+        
+        self._prediction_factor = 1.0  # should be 1.0!
+        
     def _init_weight_matrices(self, N, g3, desired_spectral_radius):
         # THIS IS BETWEEN [0, 1] is this right???
         Wrand = 1.0 - 2.0 * np.random.random((N, N))
@@ -112,8 +114,8 @@ class ParallelDelayedEncoderNetwork(network):
         derivative_value = y
         #print 'input_signal: ' + str(input_signal_value)
         #print 'derivative: ' + str(derivative_value)
-        #print 'tau: ' + str(self._tau)
-        predicted_signal_value = input_signal_value + derivative_value * self._tau_real
+        
+        predicted_signal_value = input_signal_value + derivative_value * self._tau_real * self._prediction_factor
         #print '*** predicted signal: *** ' + str(predicted_signal_value)
         
         return derivative_value, predicted_signal_value, denoised_signal_value
