@@ -24,7 +24,10 @@ def get_algorithm_params():
     # predict time is same?
     # isnt encoder tau less??
 
-    filter_wavelength = 512
+    filter_wavelength = 512  # 512
+
+    params_dict['prediction_factor'] = 1.0
+
     params_dict['filter_wavelength'] = filter_wavelength
 
     BW = 1.0 / (filter_wavelength * 0.5)
@@ -40,9 +43,9 @@ def get_algorithm_params():
     tau = delta_star / b_star
 
     print 'tau: ' + str(tau)
-    
+
     params_dict['input_gain'] = 100.0
-    
+
     params_dict['trading_index'] = 0
     params_dict['num_units'] = 10
 
@@ -59,7 +62,7 @@ def get_algorithm_params():
 
 def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 23400 * 3
+    max_time = 23400 * 1
     use_data_source = 0
 
     ds_0 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',

@@ -36,16 +36,16 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         self._dt = params_dict['dt']
 
         self._filter_timescale = params_dict['filter_wavelength']
-        
+
         self._input_gain = params_dict['input_gain']
-        
+
         self._net = ParallelDelayedEncoderNetwork(params_dict)
 
         self._t_value = []
         self._filtered_input = []
         self._derivative_output = []
         self._predicted_output = []
-        
+
         self._last_zero_crossing_search_value = None
 
     def step(self, holding, holding_time):
@@ -79,8 +79,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         #zero_crossing_search_value = derivative_value
         zero_crossing_search_value = predicted_signal_value
         #zero_crossing_search_value = y_value
-        
-        
+
         if self._last_zero_crossing_search_value is not None:
             if zero_crossing_search_value > 0.0 and self._last_zero_crossing_search_value <= 0.0 and not do_not_trade:
                 if not reverse:
@@ -106,7 +105,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             #print self._derivative_output[plot_t[0]:plot_t[1]]
             #print self._predicted_output[plot_t[0]:plot_t[1]]
         '''
-        
+
         if self._output_folder is not None:
             max_t = self._max_time
             plot_t = [max_t - 4000.0, max_t]
@@ -116,23 +115,21 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
 
             plot_t[0] = int(plot_t[0])
             plot_t[1] = int(plot_t[1])
-            
+
             ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._predicted_output[plot_t[0]:plot_t[1]], 'g-')
             ax.axhline(y=0, color='r')
             #ax = fig.add_subplot(3, 1, 2)
-            
+
             ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._filtered_input[plot_t[0]:plot_t[1]], 'k-')
-            
+
             #ax.set_ylim([-1.1, 1.1])
             ax = fig.add_subplot(2, 1, 2)
             ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._derivative_output[plot_t[0]:plot_t[1]], 'b-')
             ax.axhline(y=0, color='r')
-            
+
             Filename = self._output_folder + '/temp.png'
             fig.savefig(Filename, dpi=100)
             plt.close()
-
-            
 
     def _finalize_outputs(self):
         '''
