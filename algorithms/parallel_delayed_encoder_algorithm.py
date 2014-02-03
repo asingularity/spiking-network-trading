@@ -135,7 +135,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             plot_t[1] = int(plot_t[1])
 
             ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._predicted_output[plot_t[0]:plot_t[1]], 'g-')
-            ax.axhline(y=0, color='r')
+            #ax.axhline(y=0, color='r')
             #ax = fig.add_subplot(3, 1, 2)
 
             ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._filtered_input[plot_t[0]:plot_t[1]], 'k-')

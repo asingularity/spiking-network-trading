@@ -28,9 +28,27 @@ def get_algorithm_params():
     params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
 
     # ************************* THESE CHANGE TOGETHER ***********************
-    filter_wavelength = 512
-    du_max = 0.2245 / 100.0
-    params_dict['input_gain'] = 100.0
+
+    parameter_set = 1
+
+    if parameter_set == 0:
+        params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
+        params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
+        filter_wavelength = 512
+        du_max = 0.2245 / 100.0
+        params_dict['input_gain'] = 100.0
+
+    elif parameter_set == 1:
+        params_dict['input_data_type'] = 'original'  # 'original', 'filtered'
+        params_dict['zero_crossing_signal'] = 'derivative'  # 'input_signal', 'derivative', 'predicted_signal'
+        filter_wavelength = 512
+        du_max = 0.2245 / 10.0
+        params_dict['input_gain'] = 100.0
+
+    else:
+        print 'undefined parameter set: ' + str(parameter_set)
+        assert False
+
     # ************************ /THESE CHANGE TOGETHER/ **********************
 
     params_dict['prediction_factor'] = 1.0
