@@ -48,6 +48,10 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
 
         self._last_zero_crossing_search_value = None
 
+        # algorithm settings
+        self._data_type = params_dict['input_data_type']  # 'original', 'filtered'
+        self._zero_crossing_signal = params_dict['zero_crossing_signal']  # 'input_signal', 'derivative', 'predicted_signal'
+
     def step(self, holding, holding_time):
         t = self._data_source.get_current_time()
 
@@ -56,8 +60,16 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         #if t % 23400 == 1:
         #    self._net.reset_encoders(self._data_source.get_current_value(self._trading_index))
 
+        current_price = self._data_source.get_current_value(self._trading_index)
         past_prices = self._data_source.get_past_values(self._trading_index, steps=self._filter_timescale)
-        y_value = self._input_gain * (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
+
+        if self._data_type is 'original':
+            y_value = current_price
+        elif self._data_type is 'filtered':
+            y_value = self._input_gain * (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
+        else:
+            print 'unknown signal type for input: ' + self._data_type
+            assert(False)
 
         derivative_value, predicted_signal_value, _ = self._net.step(input_signal_value=y_value)
 
@@ -76,9 +88,15 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
 
         reverse = True
 
-        #zero_crossing_search_value = derivative_value
-        zero_crossing_search_value = predicted_signal_value
-        #zero_crossing_search_value = y_value
+        if self._zero_crossing_signal is 'input_signal':
+            zero_crossing_search_value = y_value
+        elif self._zero_crossing_signal is 'derivative':
+            zero_crossing_search_value = derivative_value
+        elif self._zero_crossing_signal is 'predicted_signal':
+            zero_crossing_search_value = predicted_signal_value
+        else:
+            print 'unknown signal typ for zero crossing: ' + self._zero_crossing_signal
+            assert(False)
 
         if self._last_zero_crossing_search_value is not None:
             if zero_crossing_search_value > 0.0 and self._last_zero_crossing_search_value <= 0.0 and not do_not_trade:
