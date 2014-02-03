@@ -29,7 +29,7 @@ def get_algorithm_params():
 
     # ************************* THESE CHANGE TOGETHER ***********************
 
-    parameter_set = 1
+    parameter_set = 0
 
     if parameter_set == 0:
         params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
@@ -70,7 +70,7 @@ def get_algorithm_params():
     print 'tau: ' + str(tau)
 
     params_dict['trading_index'] = 0
-    params_dict['num_units'] = 10
+    params_dict['num_units'] = 100
 
     params_dict['tau'] = tau
 

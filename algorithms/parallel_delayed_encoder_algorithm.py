@@ -57,6 +57,8 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
 
         action = None
 
+        an_offset = 0.0
+
         #if t % 23400 == 1:
         #    self._net.reset_encoders(self._data_source.get_current_value(self._trading_index))
 
@@ -67,6 +69,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             y_value = current_price
         elif self._data_type is 'filtered':
             y_value = self._input_gain * (np.sum(past_prices[self._filter_timescale / 2:self._filter_timescale]) - np.sum(past_prices[0:self._filter_timescale / 2])) / (self._filter_timescale * 1.0)
+            y_value += an_offset
         else:
             print 'unknown signal type for input: ' + self._data_type
             assert(False)
@@ -99,13 +102,13 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             assert(False)
 
         if self._last_zero_crossing_search_value is not None:
-            if zero_crossing_search_value > 0.0 and self._last_zero_crossing_search_value <= 0.0 and not do_not_trade:
+            if zero_crossing_search_value > an_offset and self._last_zero_crossing_search_value <= an_offset and not do_not_trade:
                 if not reverse:
                     action = 'buy'
                 else:
                     action = 'short_sell'
 
-            if zero_crossing_search_value < 0.0 and self._last_zero_crossing_search_value >= 0.0 and not do_not_trade:
+            if zero_crossing_search_value < an_offset and self._last_zero_crossing_search_value >= an_offset and not do_not_trade:
                 if not reverse:
                     action = 'short_sell'
                 else:
