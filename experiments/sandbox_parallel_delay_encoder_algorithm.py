@@ -4,9 +4,11 @@ import os
 import shutil
 # import pickle
 import numpy as np
+from math import pi
 
 from net.systems.system import System
 from net.data_sources.data_source_file import DataSourceFile
+from net.data_sources.data_source_sum_of_sines import DataSourceSumOfSines
 from net.interfaces.interface_historical import InterfaceHistorical
 from net.algorithms.parallel_delayed_encoder_algorithm import ParallelDelayedEncoderAlgorithm
 from net.net_utils.set_results_folder import results_folder
@@ -97,14 +99,25 @@ def run_trial(use_commissions, base_foldername, desired_prod):
 
     ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
+    ds_params = {}
+    ds_params['offset'] = 5.0
+    ds_params['amplitude_list'] = [1.0, 0.51, 0.12]
+    ds_params['period_list'] = [1501.0, 430.0, 715.0]
+    ds_params['phase_list'] = [pi / 2.0, 1.1 * pi / 4.0, 0 * pi]
+
+    ds_3 = DataSourceSumOfSines(ds_params, max_time=23400 * 20)
+
     if use_data_source == 0:
         ds = ds_0
         spread_amount = 0.02
     elif use_data_source == 1:
         ds = ds_1
         spread_amount = 0.08
-    else:
+    elif use_data_source == 2:
         ds = ds_2
+        spread_amount = 0.01
+    elif use_data_source == 3:
+        ds = ds_3
         spread_amount = 0.01
 
     intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': spread_amount})
