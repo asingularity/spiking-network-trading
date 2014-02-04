@@ -72,7 +72,7 @@ def get_algorithm_params():
 
     params_dict['num_units'] = 100  # 100, 200 work, 400 fails
     params_dict['dt'] = 1.0
-
+    params_dict['label'] = '1'
     return params_dict
 
 

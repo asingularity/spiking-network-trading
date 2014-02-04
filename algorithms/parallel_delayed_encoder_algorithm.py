@@ -37,7 +37,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         self._num_units = params_dict['num_units']
         self._tau = params_dict['tau']
         self._dt = params_dict['dt']
-
+        self._label = params_dict['label']
         self._filter_timescale = params_dict['filter_wavelength']
 
         self._input_gain = params_dict['input_gain']
@@ -57,6 +57,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             self._nets.append(ParallelDelayedEncoderNetwork(params_dict))
             #print 'before: ' + str(params_dict['du_max'])
             params_dict['du_max'] = params_dict['du_max'] * (2.0 * pi * params_dict['BW'])
+            #params_dict['label'] = str(int(params_dict['label']) + 1)
             #print 'after: ' + str(params_dict['du_max'])
             #params_dict['num_units'] = 2 * params_dict['num_units']
 
@@ -172,7 +173,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             ax.plot(self._t_value[plot_t[0]:plot_t[1]], self._derivative_output[plot_t[0]:plot_t[1]], 'b-')
             ax.axhline(y=0, color='r')
 
-            Filename = self._output_folder + '/temp.png'
+            Filename = self._output_folder + '/temp_' + self._label + '.png'
             fig.savefig(Filename, dpi=100)
             plt.close()
 
