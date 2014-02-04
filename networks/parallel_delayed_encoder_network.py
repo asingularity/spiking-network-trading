@@ -35,11 +35,30 @@ class ParallelDelayedEncoderNetwork(network):
 
         self._dt = params_dict['dt']
 
-        self._tau_real = params_dict['tau']
-        self._tau = int(params_dict['tau'] * 1.0 / params_dict['dt'])
-        self._b = params_dict['nonlinearity_threshold']
+        b = 1
+        g1 = 1.0
+
+        BW = params_dict['BW']
+        fp = params_dict['fp']
+        du_max = params_dict['du_max']
+
+        m = (1.0 - BW / fp)
+        b_star = du_max / m
+        delta_star = b_star / (4.0 * fp)
+        g3 = g1 * (b_star / b)
+        tau = delta_star / b_star
+
+        print '*** NETWORK INIT ***'
+        print 'BW: ' + str(BW)
+        print 'fp: ' + str(fp)
+        print 'du_max: ' + str(du_max)
+        print 'tau: ' + str(tau)
+
+        self._tau_real = tau
+        self._tau = int(tau * 1.0 / params_dict['dt'])
+        self._b = b
         self._num_units = params_dict['num_units']
-        self._feedback_gain = params_dict['feedback_gain']
+        self._feedback_gain = g3
 
         self._Win, self._Wr, self._Wout = self._init_weight_matrices(N=self._num_units, g3=self._feedback_gain,
                                                                      desired_spectral_radius=1.0)

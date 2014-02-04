@@ -36,14 +36,14 @@ def get_algorithm_params():
         params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
         params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
         filter_wavelength = 512
-        du_max = 0.2245 / 100.0
+        params_dict['du_max'] = 0.2245 / 100.0
         params_dict['input_gain'] = 100.0
 
     elif parameter_set == 1:
         params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
         params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
         filter_wavelength = 512
-        du_max = 0.2245 / 100.0  # 100.0
+        params_dict['du_max'] = 0.2245 / 100.0
         params_dict['input_gain'] = 1.0
 
     else:
@@ -56,16 +56,12 @@ def get_algorithm_params():
 
     params_dict['filter_wavelength'] = filter_wavelength
 
-    BW = 1.0 / (filter_wavelength * 0.5)
-    fp = 2.0 * BW
+    params_dict['BW'] = 1.0 / (filter_wavelength * 0.5)
+    params_dict['fp'] = 2.0 * params_dict['BW']
 
-    b = 1
-    g1 = 1.0
-
-    m = (1.0 - BW / fp)
-    b_star = du_max / m
-    delta_star = b_star / (4.0 * fp)
-    g3 = g1 * (b_star / b)
+    m = (1.0 - params_dict['BW'] / params_dict['fp'])
+    b_star = params_dict['du_max'] / m
+    delta_star = b_star / (4.0 * params_dict['fp'])
     tau = delta_star / b_star
 
     print 'tau: ' + str(tau)
@@ -73,9 +69,6 @@ def get_algorithm_params():
     params_dict['trading_index'] = 0
 
     params_dict['tau'] = tau
-
-    params_dict['nonlinearity_threshold'] = b
-    params_dict['feedback_gain'] = g3
 
     params_dict['num_units'] = 100  # 100, 200 work, 400 fails
     params_dict['dt'] = 1.0
@@ -85,7 +78,7 @@ def get_algorithm_params():
 
 def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 10000
+    max_time = 23400
     use_data_source = 3
 
     ds_0 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
