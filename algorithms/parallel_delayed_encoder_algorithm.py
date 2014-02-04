@@ -54,7 +54,8 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         self._nets = []
         for k in range(self._num_layers):
             self._nets.append(ParallelDelayedEncoderNetwork(params_dict))
-
+            #params_dict['num_units'] = 2 * params_dict['num_units']
+            
         self._t_value = []
         self._filtered_input = []
         self._derivative_output = []

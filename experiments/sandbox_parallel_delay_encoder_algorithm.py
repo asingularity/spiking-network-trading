@@ -23,7 +23,7 @@ def get_algorithm_params():
     params_dict = {}
 
     # for cascaded network only:
-    params_dict['num_layers'] = 2
+    params_dict['num_layers'] = 1
 
     params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
     params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
