@@ -89,7 +89,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         if t % 23400 > 300 and t % 23400 < 23380:
             do_not_trade = False
 
-        reverse = True
+        reverse = False
 
         if self._zero_crossing_signal is 'input_signal':
             zero_crossing_search_value = y_value
@@ -129,7 +129,7 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
 
         if self._output_folder is not None:
             max_t = self._max_time
-            plot_t = [max_t - 4000.0, max_t]
+            plot_t = [max_t - 8000.0, max_t]
 
             fig = plt.figure(figsize=(20, 10))
             ax = fig.add_subplot(2, 1, 1)

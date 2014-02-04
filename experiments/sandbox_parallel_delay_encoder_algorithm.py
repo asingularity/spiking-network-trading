@@ -22,16 +22,15 @@ np.random.seed(0)
 def get_algorithm_params():
     params_dict = {}
 
-    # is tau for encoders really the same as quarter wavelength of smallest for this example?
-    # predict time is same?
-    # isnt encoder tau less??
+    # for cascaded network only:
+    params_dict['num_layers'] = 2.0
 
     params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
     params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
 
     # ************************* THESE CHANGE TOGETHER ***********************
 
-    parameter_set = 0
+    parameter_set = 1
 
     if parameter_set == 0:
         params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
@@ -41,11 +40,11 @@ def get_algorithm_params():
         params_dict['input_gain'] = 100.0
 
     elif parameter_set == 1:
-        params_dict['input_data_type'] = 'original'  # 'original', 'filtered'
-        params_dict['zero_crossing_signal'] = 'derivative'  # 'input_signal', 'derivative', 'predicted_signal'
+        params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
+        params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
         filter_wavelength = 512
-        du_max = 0.2245 / 10.0
-        params_dict['input_gain'] = 100.0
+        du_max = 0.2245 / 100.0  # 100.0
+        params_dict['input_gain'] = 1.0
 
     else:
         print 'undefined parameter set: ' + str(parameter_set)
@@ -61,7 +60,7 @@ def get_algorithm_params():
     fp = 2.0 * BW
 
     b = 1
-    g1 = 1
+    g1 = 1.0
 
     m = (1.0 - BW / fp)
     b_star = du_max / m
@@ -72,7 +71,6 @@ def get_algorithm_params():
     print 'tau: ' + str(tau)
 
     params_dict['trading_index'] = 0
-    params_dict['num_units'] = 100
 
     params_dict['tau'] = tau
 
@@ -87,8 +85,8 @@ def get_algorithm_params():
 
 def run_trial(use_commissions, base_foldername, desired_prod):
 
-    max_time = 23400 * 1
-    use_data_source = 0
+    max_time = 10000
+    use_data_source = 1
 
     ds_0 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                           'DATA/HLF_21_days', 'DATA/HOLX_21_days',
@@ -102,7 +100,7 @@ def run_trial(use_commissions, base_foldername, desired_prod):
     ds_params = {}
     ds_params['offset'] = 5.0
     ds_params['amplitude_list'] = [1.0, 0.51, 0.12]
-    ds_params['period_list'] = [1501.0, 430.0, 715.0]
+    ds_params['period_list'] = [1501.0 * 1.1, 430.0 * 1.1, 715.0 * 1.1]
     ds_params['phase_list'] = [pi / 2.0, 1.1 * pi / 4.0, 0 * pi]
 
     ds_3 = DataSourceSumOfSines(ds_params, max_time=23400 * 20)
