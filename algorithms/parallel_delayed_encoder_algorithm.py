@@ -4,6 +4,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+from math import factorial
+from math import pow
 np.set_printoptions(suppress=True)
 
 from net.algorithms.algorithm import Algorithm
@@ -38,8 +40,20 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
         self._filter_timescale = params_dict['filter_wavelength']
 
         self._input_gain = params_dict['input_gain']
+        
+        if 'num_layers' in params_dict:
+            self._num_layers = params_dict['num_layers']
+        else:
+            self._num_layers = 1
 
-        self._net = ParallelDelayedEncoderNetwork(params_dict)
+        if 'prediction_factor' in params_dict:
+            self._prediction_factor = params_dict['prediction_factor']  # should be 1.0!
+        else:
+            self._prediction_factor = 1.0  # should be 1.0!
+                
+        self._nets = []
+        for k in range(self._num_layers):
+            self._nets.append(ParallelDelayedEncoderNetwork(params_dict))
 
         self._t_value = []
         self._filtered_input = []
@@ -74,8 +88,13 @@ class ParallelDelayedEncoderAlgorithm(Algorithm):
             print 'unknown signal type for input: ' + self._data_type
             assert(False)
 
-        derivative_value, predicted_signal_value, _ = self._net.step(input_signal_value=y_value)
-
+        temp_input_signal_value = y_value
+        predicted_signal_value = y_value
+        for k in range(self._num_layers):
+            derivative_value, _, _ = self._nets[k].step(input_signal_value=temp_input_signal_value)
+            temp_input_signal_value = derivative_value
+            predicted_signal_value += (derivative_value / factorial(k + 1)) * pow((self._tau * self._prediction_factor), (k+1))
+            
         self._t_value.append(t)
         self._filtered_input.append(y_value)
         self._derivative_output.append(derivative_value)

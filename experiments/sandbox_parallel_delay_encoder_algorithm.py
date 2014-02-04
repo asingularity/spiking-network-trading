@@ -23,7 +23,7 @@ def get_algorithm_params():
     params_dict = {}
 
     # for cascaded network only:
-    params_dict['num_layers'] = 2.0
+    params_dict['num_layers'] = 2
 
     params_dict['input_data_type'] = 'filtered'  # 'original', 'filtered'
     params_dict['zero_crossing_signal'] = 'predicted_signal'  # 'input_signal', 'derivative', 'predicted_signal'
@@ -86,7 +86,7 @@ def get_algorithm_params():
 def run_trial(use_commissions, base_foldername, desired_prod):
 
     max_time = 10000
-    use_data_source = 1
+    use_data_source = 3
 
     ds_0 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                           'DATA/HLF_21_days', 'DATA/HOLX_21_days',
