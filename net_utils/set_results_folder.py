@@ -1,3 +1,8 @@
 
-#results_folder = '/users/ibolyaszuromi/sp/plots'
-results_folder = '/home/intec/plots/'
+
+tisean_path = '/Users/ibolyaszuromi/sp/Tisean'
+#tisean_path = '/home/intec/bin'
+
+results_folder = '/users/ibolyaszuromi/sp/plots'
+#results_folder = '/home/intec/plots/'
+
