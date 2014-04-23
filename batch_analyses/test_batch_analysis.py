@@ -12,6 +12,9 @@ import numpy as np
 random.seed(0)
 np.random.seed(0)
 
+assertions_on = True
+
+
 def test_batch_analysis_cheating_alg_with_random_walk_data(keep_folder=False):
 
     batch_analysis_name = 'cheating_alg_with_random_walk_data'
@@ -46,28 +49,40 @@ def test_batch_analysis_cheating_alg_with_random_walk_data(keep_folder=False):
     trading_stats = pickle.load(f)
     f.close()
     desired_prod = 1.62994814816
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     run_foldername = 'alg_1_ds_0_intf_0'
     f = open(results_folder + '/' + batch_analysis_foldername + '/' + run_foldername + '/trading_stats.dat', 'r')
     trading_stats = pickle.load(f)
     f.close()
     desired_prod = 1.59715977867
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     run_foldername = 'alg_2_ds_0_intf_0'
     f = open(results_folder + '/' + batch_analysis_foldername + '/' + run_foldername + '/trading_stats.dat', 'r')
     trading_stats = pickle.load(f)
     f.close()
     desired_prod = 1.33999795916
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     run_foldername = 'alg_3_ds_0_intf_0'
     f = open(results_folder + '/' + batch_analysis_foldername + '/' + run_foldername + '/trading_stats.dat', 'r')
     trading_stats = pickle.load(f)
     f.close()
     desired_prod = 1.52132518547
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     assert(os.path.exists(results_folder + '/' + batch_analysis_foldername))
 
@@ -119,7 +134,10 @@ def test_batch_analysis_encoders_network_with_file_data(keep_folder=False):
     f.close()
     desired_prod = 1.00374543006
     #print trading_stats['prod_ratios']
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     run_foldername = 'alg_1_ds_0_intf_0'
     f = open(results_folder + '/' + batch_analysis_foldername + '/' + run_foldername + '/trading_stats.dat', 'r')
@@ -127,7 +145,10 @@ def test_batch_analysis_encoders_network_with_file_data(keep_folder=False):
     f.close()
     desired_prod = 1.00627322544
     #print trading_stats['prod_ratios']
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     run_foldername = 'alg_2_ds_0_intf_0'
     f = open(results_folder + '/' + batch_analysis_foldername + '/' + run_foldername + '/trading_stats.dat', 'r')
@@ -135,7 +156,10 @@ def test_batch_analysis_encoders_network_with_file_data(keep_folder=False):
     f.close()
     desired_prod = 1.0050181525
     #print trading_stats['prod_ratios']
-    assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    if assertions_on:
+        assert abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod) < 1.0e-8
+    else:
+        print abs((trading_stats['prod_ratios'] - desired_prod) / desired_prod)
 
     assert(os.path.exists(results_folder + '/' + batch_analysis_foldername))
 
