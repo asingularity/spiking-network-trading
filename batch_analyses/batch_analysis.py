@@ -181,22 +181,24 @@ class BatchAnalysis(object):
                     trading_stats = pickle.load(f)
                     f.close()
 
-                    for var in vars_to_plot:
-                        data_to_plot[var].append(trading_stats[var])
+                    if trading_stats is not None:
+                        for var in vars_to_plot:
+                            data_to_plot[var].append(trading_stats[var])
 
                 for var in vars_to_plot:
-                    fig1 = plt.figure(figsize=(10, 10))
-                    ax1 = fig1.add_subplot(1, 1, 1)
-                    ax1.plot(data_to_plot[var], 'r.-')
-                    plt.gca().get_yaxis().get_major_formatter().set_useOffset(False)
-                    ax1.set_title(var + ', ds: ' + str(ds_index) + ', intf: ' + str(int_index))
-                    #ax1.axhline(y=1.0)
-                    ax1.set_xlim([-1, self._num_algorithms])
+                    if len(data_to_plot[var]) > 0:
+                        fig1 = plt.figure(figsize=(10, 10))
+                        ax1 = fig1.add_subplot(1, 1, 1)
+                        ax1.plot(data_to_plot[var], 'r.-')
+                        plt.gca().get_yaxis().get_major_formatter().set_useOffset(False)
+                        ax1.set_title(var + ', ds: ' + str(ds_index) + ', intf: ' + str(int_index))
+                        #ax1.axhline(y=1.0)
+                        ax1.set_xlim([-1, self._num_algorithms])
 
-                    data_np = np.array(data_to_plot[var])
-                    y_range = np.amax(data_np) - np.amin(data_np)
-                    ax1.set_ylim([np.amin(data_np) - 0.05 * y_range, np.amax(data_np) + 0.05 * y_range])
+                        data_np = np.array(data_to_plot[var])
+                        y_range = np.amax(data_np) - np.amin(data_np)
+                        ax1.set_ylim([np.amin(data_np) - 0.05 * y_range, np.amax(data_np) + 0.05 * y_range])
 
-                    file_name = var + '_ds_' + str(ds_index) + '_inf_' + str(int_index)
-                    fig1.savefig(plots_output_folder + '/' + file_name + '.png', dpi=100)
-                    plt.close('all')
+                        file_name = var + '_ds_' + str(ds_index) + '_inf_' + str(int_index)
+                        fig1.savefig(plots_output_folder + '/' + file_name + '.png', dpi=100)
+                        plt.close('all')
