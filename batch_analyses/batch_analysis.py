@@ -11,16 +11,8 @@ import matplotlib.pyplot as plt
 from multiprocessing import Pool
 
 from net.net_utils.set_results_folder import results_folder
+from net.net_utils.class_by_name import get_class
 from net.systems.system import System
-
-
-def get_class(kls):
-    parts = kls.split('.')
-    module = ".".join(parts[:-1])
-    m = __import__(module)
-    for comp in parts[1:]:
-        m = getattr(m, comp)
-    return m
 
 
 def f(input_list):
