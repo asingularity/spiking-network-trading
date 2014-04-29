@@ -37,7 +37,7 @@ class AuNetPredictionRoutine(PredictionRoutine):
 
         '''
 
-        self._output_folder = output_folder
+        self._output_folder = None
 
         self._m = params_dict['m']
         self._d = params_dict['d']

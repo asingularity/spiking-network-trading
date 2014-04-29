@@ -36,5 +36,9 @@ class PredictAlgorithm(Algorithm):
 
         return action, trading_index
 
+    def set_output_folder(self, output_folder):
+        super(PredictAlgorithm, self).set_output_folder(output_folder)
+        self._prediction_routine.set_output_folder(output_folder)
+
     def finalize_outputs(self):
         pass
