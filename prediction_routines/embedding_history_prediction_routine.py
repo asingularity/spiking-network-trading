@@ -3,22 +3,6 @@
 from abc import ABCMeta
 from abc import abstractmethod
 
-'''
-    params:
-        'predict_steps_ahead': 256
-        'embedding_m': 16
-            num delay coordinates
-        'embedding_d': 16
-            unit delay (per coordinate)
-        'training_window_steps': 256
-            (how many time steps is the training window)
-        'steps_between_training': 128
-            (how many steps to run algorithm after each training)
-            (i.e. how often to retrain)
-            *** should we reset all network states / weights each training? ***
-'''
-
-
 # -*- coding: utf-8 -*-
 # -*- coding: utf-8 -*-
 
@@ -32,21 +16,31 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
 
     def __init__(self, output_folder, params_dict):
         '''
-            params:
-                'net_type': 'EX_STD_ESN'
-
+        params:
+            'predict_steps_ahead': 256
+            'embedding_m': 16
+                num delay coordinates
+            'embedding_d': 16
+                unit delay (per coordinate)
+            'training_window_steps': 256
+                (how many time steps is the training window)
+            'steps_between_training': 128
+                (how many steps to run algorithm after each training)
+                (i.e. how often to retrain)
+                *** should we reset all network states / weights each training? ***
         '''
 
         self._output_folder = None
 
-        self._m = params_dict['m']
-        self._d = params_dict['d']
-
+        self._predict_steps_ahead = params_dict['predict_steps_ahead']
+        self._embedding_m = params_dict['embedding_m']
+        self._embedding_d = params_dict['embedding_d']
+        
         self._training_window_steps = params_dict['training_window_steps']
         self._steps_between_training = params_dict['steps_between_training']
 
-        # current step function only makes sense for 1
-        self._predict_steps = 1
+        self._m = self._embedding_m
+        self._d = self._embedding_d
 
         # data storage of input data for delay coordinates
         self._input_data_history = np.zeros(self._training_window_steps + self._predict_steps + self._m * self._d).astype(np.double)
@@ -54,23 +48,68 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
         # data storage of delay coordinates for training (one-step prediction)
         self._delay_coord_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self._m)).astype(np.double)
 
+        # data storage of desired output history
+        self._output_data_history = np.zeros(self._training_window_steps + self._predict_steps)
+
         self._au_net = AuNet(params_dict=params_dict)
 
-        self._tmp_input_data = np.zeros((self._m, self._training_window_steps)).astype(np.double)
-        self._tmp_curr_input_data = np.zeros((self._m, 1))
-        self._tmp_desired_output = np.zeros((1, self._training_window_steps)).astype(np.double)
+        # ??? Still need these ???
+        # no
+        #self._tmp_input_data = np.zeros((self._m, self._training_window_steps)).astype(np.double)
+        #self._tmp_curr_input_data = np.zeros((self._m, 1))
+        #self._tmp_desired_output = np.zeros((1, self._training_window_steps)).astype(np.double)
 
         self._t = 0
         self._last_print_time = time.time()
 
+    def _update_history(self, curr_data_in, curr_data_out):
+        # update data storage for delay coordinates
+        self._input_data_history = np.roll(self._input_data_history, 1, axis=0)
+        self._input_data_history[0] = curr_data_in
 
-    def self._update_history(curr_data_in, curr_data_out)
+        # update delay coordinate storage for training
+        current_delay_coords = self._input_data_history[0:self._m * self._d:self._d]
 
-    def input_data = self._get_embedded_input_history_for_training()
-    def desired_output_data = self._get_output_history_for_training()
+        self._delay_coord_history = np.roll(self._delay_coord_history, 1, axis=0)
+        self._delay_coord_history[0, :] = current_delay_coords[:]
+        
+        # update desired output data storage
+        self._output_data_history = np.roll(self._output_data_history, 1, axis=0)
+        self._output_data_history[0] = curr_data_out
 
+        self._t += 1
 
-    def step(self, input_data):
+    def _get_embedded_input_history_for_training(self):
+        training_embedded_input_history = None
+    
+        # this checking should be elsewhere?? in au_net or here? --  in EmbeddingHistoryPredictionRoutine
+        # CHECK THIS IS RIGHT
+        if self._t % self._steps_between_training == 0 and self._t > self._training_window_steps + self._predict_steps + self._m * self._d:
+            training_embedded_input_history = self._delay_coord_history[self._training_window_steps + self._predict_steps - 1:self._predict_steps - 1:-1, :].transpose()
+            
+        return training_embedded_input_history
+        
+    def _get_output_history_for_training(self):
+        training_desired_output_history = None
+        
+        if self._t % self._steps_between_training == 0 and self._t > self._training_window_steps + self._predict_steps + self._m * self._d:
+            # WHAT ABOUT ordering of points?
+            training_desired_output_history = self._output_data_history[self._training_window_steps - 1::-1]
+    
+        return training_desired_output_history
+    
+    # does it make a difference if this runs for all data points from t-t_predict to now, or only for now?
+    def _get_embedded_input_history_for_testing(self):
+        input_history_for_testing = None
+        
+        if :
+            # WHAT ABOUT ordering of points? Is it right?
+            input_history_for_testing = self._output_data_history[];
+        
+        return input_history_for_testing
+
+    @abstractmethod
+    def step(self, curr_data_in, curr_data_out):
         '''
             one step of algorithm
             *** input data must be right shape ***
@@ -79,43 +118,3 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
             !!!This algorithm does not make sense for not (predict_steps == 1)!!!
             Why???
         '''
-
-        # update data storage for delay coordinates
-        self._input_data_history = np.roll(self._input_data_history, 1, axis=0)
-        self._input_data_history[0] = input_data
-
-        # update delay coordinate storage for training
-        current_delay_coords = self._input_data_history[0:self._m * self._d:self._d]
-
-        self._delay_coord_history = np.roll(self._delay_coord_history, 1, axis=0)
-        self._delay_coord_history[0, :] = current_delay_coords[:]
-
-        if self._t % self._steps_between_training == 0 and self._t > self._training_window_steps + self._predict_steps + self._m * self._d:
-            # train one step
-            self._tmp_input_data[:, :] = self._delay_coord_history[self._training_window_steps + self._predict_steps - 1:self._predict_steps - 1:-1, :].transpose()
-
-            #print self._input_data_history.shape
-            #print np.arange(self._training_window_steps - 1 , 0 - 1 , -1)
-
-            self._tmp_desired_output[0, :] = self._input_data_history[self._training_window_steps - 1::-1]
-
-            # (n_vars x timesteps)
-            self._au_net.train(input_data=self._tmp_input_data, desired_output_data=self._tmp_desired_output)
-
-        # simulate one step and get output
-
-        self._tmp_curr_input_data[:, 0] = self._delay_coord_history[0, :].transpose()
-
-        if self._t > self._training_window_steps + self._predict_steps + self._m * self._d:
-            current_output = self._au_net.run(input_data=self._tmp_curr_input_data)
-        else:
-            current_output = 0
-
-        self._t += 1
-
-        if self._t % 1000 == 0:
-            temp_str = str([self._m, self._d, self._training_window_steps, self._steps_between_training])
-            print 't: ' + str(self._t) + ', [params]: ' + temp_str + ', dt: ' + str(time.time() - self._last_print_time)
-            self._last_print_time = time.time()
-
-        return current_output

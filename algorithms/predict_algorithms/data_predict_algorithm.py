@@ -39,12 +39,13 @@ class DataPredictAlgorithm(PredictAlgorithm):
                 action = 'close'
 
         else:
-            if predicted_value / current_value >= 1.0 + self._trading_threshold_ratio:
-                action = 'buy'
-            elif predicted_value / current_value <= 1.0 - self._trading_threshold_ratio:
-                action = 'short_sell'
-            else:
-                action = None
+            if predict_value is not None:
+                if predicted_value / current_value >= 1.0 + self._trading_threshold_ratio:
+                    action = 'buy'
+                elif predicted_value / current_value <= 1.0 - self._trading_threshold_ratio:
+                    action = 'short_sell'
+                else:
+                    action = None
 
         return action, trading_index
 
