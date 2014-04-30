@@ -35,7 +35,7 @@ def run_batch_analysis():
 
     '''
 
-    max_time = 23400 * 5
+    max_time = 4096 * 2
     skip_steps = 0 * 23400
     num_processes = 4
 
@@ -63,17 +63,17 @@ def run_batch_analysis():
                                     'net_type': 'EX_STD_ESN'},
                                    {'trading_threshold_ratio': 0.001,
                                     'prediction_routine': 'au_net_prediction_routine.AuNetPredictionRoutine',
-                                    'predict_steps_ahead': 256, 'm': 16, 'd': 16,
+                                    'predict_steps_ahead': 256, 'embedding_m': 16, 'embedding_d': 16,
                                     'training_window_steps': 512, 'steps_between_training': 256,
                                     'net_type': 'EX_STD_ESN'},
                                    {'trading_threshold_ratio': 0.001,
                                     'prediction_routine': 'au_net_prediction_routine.AuNetPredictionRoutine',
-                                    'predict_steps_ahead': 256, 'm': 16, 'd': 16,
+                                    'predict_steps_ahead': 256, 'embedding_m': 16, 'embedding_d': 16,
                                     'training_window_steps': 1024, 'steps_between_training': 512,
                                     'net_type': 'EX_STD_ESN'},
                                    {'trading_threshold_ratio': 0.001,
                                     'prediction_routine': 'au_net_prediction_routine.AuNetPredictionRoutine',
-                                    'predict_steps_ahead': 256, 'm': 16, 'd': 16,
+                                    'predict_steps_ahead': 256, 'embedding_m': 16, 'embedding_d': 16,
                                     'training_window_steps': 2048, 'steps_between_training': 1024,
                                     'net_type': 'EX_STD_ESN'}]
 
