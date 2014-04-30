@@ -35,7 +35,7 @@ def run_batch_analysis():
 
     '''
 
-    max_time = 23400 * 3
+    max_time = 23400 * 19
     skip_steps = 0 * 23400
     num_processes = 4
 
