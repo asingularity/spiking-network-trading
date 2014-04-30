@@ -63,6 +63,7 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
 
         # SHOULD BE (_m, 1) FOR SIMULATING ONLY 1 STEP!!!!!
         self._tmp_curr_input_data = np.zeros((self._m, self._predict_steps_ahead))
+        self._tmp_curr_input_data_short = np.zeros((self._m, 1))
 
         self._tmp_desired_output = np.zeros((1, self._training_window_steps)).astype(np.double)
 
@@ -115,7 +116,7 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
             return None
 
     # does it make a difference if this runs for all data points from t-t_predict to now, or only for now?
-    def _get_embedded_input_history_for_testing(self):
+    def _get_long_embedded_input_history_for_testing(self):
         input_history_for_testing = None
 
         if self._trained_once:
@@ -124,6 +125,19 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
         if input_history_for_testing is not None:
             self._tmp_curr_input_data[:, :] = input_history_for_testing[:, :]
             return self._tmp_curr_input_data
+        else:
+            return None
+
+    def _get_embedded_input_history_for_testing(self):
+        input_history_for_testing = None
+
+        if self._trained_once:
+            input_history_for_testing = self._delay_coord_history[-1, :].transpose()
+
+        if input_history_for_testing is not None:
+
+            self._tmp_curr_input_data_short[:, 0] = input_history_for_testing[:]
+            return self._tmp_curr_input_data_short
         else:
             return None
 
