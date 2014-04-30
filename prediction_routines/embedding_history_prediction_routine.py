@@ -27,7 +27,7 @@ import numpy as np
 from au_net.au_net import AuNet
 
 
-class AuNetPredictionRoutine(PredictionRoutine):
+class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
     __metaclass__ = ABCMeta
 
     def __init__(self, output_folder, params_dict):
@@ -62,6 +62,13 @@ class AuNetPredictionRoutine(PredictionRoutine):
 
         self._t = 0
         self._last_print_time = time.time()
+
+
+    def self._update_history(curr_data_in, curr_data_out)
+
+    def input_data = self._get_embedded_input_history_for_training()
+    def desired_output_data = self._get_output_history_for_training()
+
 
     def step(self, input_data):
         '''
