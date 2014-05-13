@@ -3,21 +3,47 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+from math import sin, cos
 
+from net.data_sources.data_source_file import DataSourceFile
 from net.prediction_routines.im_predict_routine import ImPredictionRoutine
 from net.net_utils.set_results_folder import results_folder
 
 
-if __name__ == '__main__':
-    dat = np.loadtxt('DATA/data/MackyG17.dat')
+def asd():
+    max_time = 1500
+
+    if True:
+        dat = np.loadtxt('DATA/data/MackyG17.dat')
+    if False:
+        dat = np.zeros(20000)
+        for t in range(20000):
+            x = t * 1.5
+            dat[t] = (sin(x * 0.1) * 0.5 * cos(x * 0.2) - 0.8 * sin(x * 0.35)) * (0.7 * sin(x * 0.17) + 0.1 * cos(x * 0.31) - 0.4 * sin(x * 0.06))
+    if False:
+        dat = []
+        filter_timescale = 64
+        ds = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 1 * 23400}, max_time=23400 * 10)
+        for step in range(900):
+            ds.step()
+        for step in range(20000):
+            ds.step()
+            past_prices = ds.get_past_values(0, steps=filter_timescale)
+            f_val = (np.sum(past_prices[filter_timescale / 2:filter_timescale]) - np.sum(past_prices[0:filter_timescale / 2]))
+            dat.append(f_val)
+            #print f_val
+        dat = np.array(dat)
+
+    dat -= np.amin(dat)
+    dat = dat * 1.0 / np.amax(dat)
+
     outpath = results_folder
 
     p_output = []
     actual_output = []
     predict_steps = 50
-    max_time = 900
 
-    p_routine = ImPredictionRoutine(params_dict={'predict_steps_ahead': predict_steps, 'im_pixels': 60, 'num_training_points': 400}, max_time=max_time)
+    p_routine = ImPredictionRoutine(params_dict={'predict_steps_ahead': predict_steps, 'im_pixels': 60, 'num_training_points': 800, 'train_every_k_steps': 80}, max_time=max_time)
 
     # plot actual, ideal output
     fig = plt.figure(figsize=(20, 10))
@@ -29,15 +55,27 @@ if __name__ == '__main__':
             p_output.append(p_routine_output)
             actual_output.append(dat[t + predict_steps])
 
-        if t % 10 == 0:
-            print 't=' + str(t)
-
         if t % 100 == 0:
+            print 't=' + str(t)
             ax.cla()
             ax.plot(p_output, 'b.-')
             ax.plot(actual_output, 'k.-')
-            ax.set_ylim([0.4, 1.6])
+            ax.set_title(str(np.corrcoef(np.array([list(p_output), list(actual_output)]))))
+            ax.axhline(y=0, color='g')
+            #ax.set_ylim([0.4, 1.6])
             Filename = outpath + '/prediction_' + str(predict_steps) + '_steps.png'
             fig.savefig(Filename, dpi=100)
 
+    ax.cla()
+    ax.plot(p_output, 'b.-')
+    ax.plot(actual_output, 'k.-')
+    ax.set_title(str(np.corrcoef(np.array([list(p_output), list(actual_output)]))))
+    ax.axhline(y=0, color='g')
+    #ax.set_ylim([0.4, 1.6])
+    Filename = outpath + '/prediction_' + str(predict_steps) + '_steps.png'
+    fig.savefig(Filename, dpi=100)
+
     plt.close()
+
+if __name__ == '__main__':
+    asd()
