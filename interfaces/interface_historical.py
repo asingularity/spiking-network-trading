@@ -14,13 +14,13 @@ class InterfaceHistorical(Interface):
             self.trading_delay = 1
 
         self.use_commissions = use_commissions
-        
+
         if 'spread' in params_dict:
             self.spread_amount = params_dict['spread']
         else:
             self.spread_amount = 0.01
-            
-        self.shares = 100
+
+        self.shares = 1000
 
         self.holding = False
         self.short_sell_now = False
