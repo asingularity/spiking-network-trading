@@ -23,7 +23,7 @@ from net.options_systems.options_system import OptionsSystem
 
 
 def run_trial(timescale_factor, base_foldername):
-    data_source = OptionsDataSourceHistoricalMysql(params_dict={'symbol': 'IWM', 'date_start': '2014-05-14', 'date_end': '2014-05-15'})
+    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_start': '2014-05-14', 'date_end': '2014-05-15'})
     # need an analysis that shows for the above set of data what the available options are - chart or graph. how many options above, below the stock price
 
     # how should we specify spread? it changes for every option...
@@ -40,7 +40,7 @@ def run_trial(timescale_factor, base_foldername):
     # should the strategy check for enough data (options surrounding stock price over requested data length) to execute the strategy?
 
     strategy = OptionsParallelEncoderStrategy(data_source=data_source,
-                                              params_dict={'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                              params_dict={'symbol': 'IWM', 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
                                                            'num_units': num_units, 'input_weight': 1.0,
                                                            'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
                                                            'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,

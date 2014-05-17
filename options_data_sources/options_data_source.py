@@ -11,9 +11,11 @@ from abc import abstractmethod
 class OptionsDataSource(object):
     __metaclass__ = ABCMeta
 
-    def __init__(self, params_dict, max_time=None):
+    def __init__(self, params_dict):
+        '''
+        must calculate self._max_time
+        '''
         self._output_folder = None
-        self._max_time = max_time
 
     @abstractmethod
     def get_max_time(self):
@@ -28,19 +30,35 @@ class OptionsDataSource(object):
         '''
 
     @abstractmethod
-    def get_current_value(self, trading_index):
+    def get_stock_current_value(self, symbol):
+        '''
+            must be overridden
+        '''
+        return 0.0
+        
+    def get_options_current_value(self, symbol, strike_price_list, p_c_list, expiry_list):
         '''
             must be overridden
         '''
         return 0.0
 
     @abstractmethod
-    def get_past_value(self, data_row, steps_back=0):
+    def get_stock_past_value(self, symbol, steps_back=0):
         '''
         '''
 
     @abstractmethod
-    def get_past_values(self, data_row, steps=1, step_size=1, order=-1):
+    def get_stock_past_values(self, symbol, steps=1, step_size=1, order=-1):
+        '''
+        '''
+
+    @abstractmethod
+    def get_options_past_value(self, symbol, steps_back=0):
+        '''
+        '''
+
+    @abstractmethod
+    def get_options_past_values(self, symbol, steps=1, step_size=1, order=-1):
         '''
         '''
 
