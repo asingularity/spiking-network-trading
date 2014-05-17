@@ -74,7 +74,7 @@ class OptionsSystem(object):
                 print 't: ' + str(self.t)
 
         # in interface, symbol_list=None by default, and if it is none, check for "close_all"
-        self._interface.execute('close_all')
+        self._interface.execute(['close_all'])
 
         self._data_source.finalize_outputs()
         self._interface.finalize_outputs()

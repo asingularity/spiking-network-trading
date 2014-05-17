@@ -20,38 +20,54 @@ class OptionsInterface(object):
         self.ratio_times = []
 
     @abstractmethod
-    def _buy(self, trading_index):
+    def _buy(self, symbol):
         '''
         '''
 
     @abstractmethod
-    def _short_sell(self, trading_index):
+    def _short_sell(self, symbol):
         '''
         '''
 
     @abstractmethod
-    def _close(self):
+    def _close(self, symbol):
         '''
         '''
 
     @abstractmethod
-    def get_holding(self):
+    def get_holding_list(self):
         '''
         '''
 
     @abstractmethod
-    def get_holding_time(self):
+    def get_holding_time_list(self):
         '''
         '''
 
-    def execute(self, action, trading_index):
-        if action == 'buy':
-            self._buy(trading_index)
-        if action == 'short_sell':
-            self._short_sell(trading_index)
-        if action == 'close':
-            self._close()
-
+    def execute(self, action_list, symbol_list=None):
+        if symbol_list is None:
+            if action_list[0] == 'close_all':
+                
+            else:
+                print 'WARNING: unrecognized action: ' + str(action_list[0])
+        else:
+            assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length!"
+            
+            k = 0
+            for action in action_list:
+                symbol = symbol_list[k]            
+                if action == 'buy':
+                    self._buy(symbol)
+                if action == 'short_sell':
+                    assert len(symbol) < 5, 'cannot short sell an option!'
+                    self._short_sell(symbol)
+                if action == 'close':
+                    self._close(symbol)
+                else:
+                    print 'WARNING: unrecognized action: ' + str(action)
+                
+                k += 1
+                
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder
 

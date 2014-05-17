@@ -30,45 +30,29 @@ class OptionsDataSource(object):
         '''
 
     @abstractmethod
-    def get_stock_current_value(self, symbol):
+    def get_current_value_list(self, symbol_list):
         '''
             must be overridden
         '''
         return 0.0
+
+    @abstractmethod
+    def get_past_value_list(self, symbol_list, steps_back=0):
+        '''
+        '''
         
-    def get_options_current_value(self, symbol, strike_price_list, p_c_list, expiry_list):
-        '''
-            must be overridden
-        '''
-        return 0.0
-
     @abstractmethod
-    def get_stock_past_value(self, symbol, steps_back=0):
+    def get_past_values_list(self, symbol_list, steps=1, step_size=1, order=-1):
         '''
         '''
 
-    @abstractmethod
-    def get_stock_past_values(self, symbol, steps=1, step_size=1, order=-1):
-        '''
-        '''
-
-    @abstractmethod
-    def get_options_past_value(self, symbol, steps_back=0):
-        '''
-        '''
-
-    @abstractmethod
-    def get_options_past_values(self, symbol, steps=1, step_size=1, order=-1):
-        '''
-        '''
-
-    def get_future_value(self, trading_index, steps_ahead):
+    def get_future_value_list(self, symbol_list, steps_ahead):
         '''
         not required, but if algorithm requires it (CheatingAlg for example, must override)
         '''
         return None
-
-    def get_future_values(self, data_row, start_steps_ahead=1, steps=1, step_size=1):
+        
+    def get_future_values_list(self, symbol_list, start_steps_ahead=1, steps=1, step_size=1):
         '''
         not required, but if algorithm requires it (CheatingAlg for example, must override)
         '''
@@ -82,3 +66,9 @@ class OptionsDataSource(object):
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder
 
+    def get_options_symbols(self, symbol, options_params):
+        '''
+        '''
+        
+        return 
+        
