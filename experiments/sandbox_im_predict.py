@@ -9,20 +9,25 @@ from net.data_sources.data_source_file import DataSourceFile
 from net.prediction_routines.im_predict_routine import ImPredictionRoutine
 from net.net_utils.set_results_folder import results_folder
 
+#def run_batch_analysis():
+
 
 def asd():
     max_time = 1500
 
-    if True:
+    if False:
+        predict_steps = 50
         dat = np.loadtxt('DATA/data/MackyG17.dat')
     if False:
+        predict_steps = 50
         dat = np.zeros(20000)
         for t in range(20000):
             x = t * 1.5
             dat[t] = (sin(x * 0.1) * 0.5 * cos(x * 0.2) - 0.8 * sin(x * 0.35)) * (0.7 * sin(x * 0.17) + 0.1 * cos(x * 0.31) - 0.4 * sin(x * 0.06))
-    if False:
+    if True:
+        predict_steps = 16
         dat = []
-        filter_timescale = 64
+        filter_timescale = 256
         ds = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 1 * 23400}, max_time=23400 * 10)
         for step in range(900):
             ds.step()
@@ -41,7 +46,6 @@ def asd():
 
     p_output = []
     actual_output = []
-    predict_steps = 50
 
     p_routine = ImPredictionRoutine(params_dict={'predict_steps_ahead': predict_steps, 'im_pixels': 60, 'num_training_points': 800, 'train_every_k_steps': 80}, max_time=max_time)
 
@@ -55,7 +59,7 @@ def asd():
             p_output.append(p_routine_output)
             actual_output.append(dat[t + predict_steps])
 
-        if t % 100 == 0:
+        if t % 200 == 0:
             print 't=' + str(t)
             ax.cla()
             ax.plot(p_output, 'b.-')

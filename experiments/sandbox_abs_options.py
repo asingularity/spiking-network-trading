@@ -19,20 +19,20 @@ np.random.seed(0)
 
 def run_trial(use_commissions, timescale_factor, base_foldername, desired_prod):
 
-    max_time = 23400 * 19  # 23400
+    max_time = 23400 * 10  # 23400
 
     ds_1 = DataSourceFile(params_dict={'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
                                                           'DATA/HLF_21_days', 'DATA/HOLX_21_days',
                                                           'DATA/JNJ_21_days', 'DATA/MRK_21_days',
                                                           'DATA/PFE_21_days'], 'skip_steps': 2 * 23400}, max_time=max_time)
 
-    #ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
+    ds_2 = DataSourceFile(params_dict={'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
-    #ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
+    ds_3 = DataSourceFile(params_dict={'data_file_list': ['DATA/SPY_20_days'], 'skip_steps': 0 * 23400}, max_time=max_time)
 
-    ds = ds_1
+    ds = ds_3
 
-    intf = InterfaceHistoricalABS(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1})
+    intf = InterfaceHistoricalABS(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1, 'spread': 0.08})
 
     timescale_factor = timescale_factor
     num_units = 100

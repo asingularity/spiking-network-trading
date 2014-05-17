@@ -105,5 +105,6 @@ class ImPredictionRoutine(PredictionRoutine):
         self._output_folder = output_folder
 
     def _G(self, a, b):
+        #return a
         return a - b
         #return (a + b)
