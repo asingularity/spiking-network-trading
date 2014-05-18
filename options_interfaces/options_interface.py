@@ -47,15 +47,16 @@ class OptionsInterface(object):
     def execute(self, action_list, symbol_list=None):
         if symbol_list is None:
             if action_list[0] == 'close_all':
-                
+                # do something here!
+                pass
             else:
                 print 'WARNING: unrecognized action: ' + str(action_list[0])
         else:
             assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length!"
-            
+
             k = 0
             for action in action_list:
-                symbol = symbol_list[k]            
+                symbol = symbol_list[k]
                 if action == 'buy':
                     self._buy(symbol)
                 if action == 'short_sell':
@@ -65,9 +66,9 @@ class OptionsInterface(object):
                     self._close(symbol)
                 else:
                     print 'WARNING: unrecognized action: ' + str(action)
-                
+
                 k += 1
-                
+
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder
 
@@ -75,7 +76,7 @@ class OptionsInterface(object):
         if self._output_folder is not None:
             self.ratios = np.array(self.ratios)
             self.ratio_times = np.array(self.ratio_times)
-        
+
             ratios = self.ratios
             ratio_times = self.ratio_times
 
@@ -89,4 +90,3 @@ class OptionsInterface(object):
 
             fig1.savefig(self._output_folder + '/' + file_name + '.png', dpi=100)
             plt.close('all')
-        

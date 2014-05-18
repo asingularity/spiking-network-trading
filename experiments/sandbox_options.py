@@ -57,6 +57,6 @@ def run_trial(timescale_factor, base_foldername):
 
 if __name__ == '__main__':
     base_foldername = 'sandbox_options'
-    
+
     run_trial(timescale_factor=0.25, base_foldername=base_foldername)
     run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)

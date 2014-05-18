@@ -84,7 +84,7 @@ class OptionsSystem(object):
         if len(self._interface.ratios) > 0:
             trading_stats['num_rt_trades'] = len(self._interface.ratios)
             trading_stats['mean_ratios'] = np.mean(self._interface.ratios)
-            
+
             # this has to be cumulative (average of ratios for a given set of parallel trades, multiply these averages over time)
             trading_stats['prod_ratios'] = np.prod(self._interface.ratios)
             trading_stats['median_ratios'] = np.median(self._interface.ratios)
@@ -107,7 +107,7 @@ class OptionsSystem(object):
         pickle.dump(trading_stats, f)
         f.close()
 
-        f = open(self._output_folder + '/trading_stats.txt', 'w')        
+        f = open(self._output_folder + '/trading_stats.txt', 'w')
         if trading_stats is not None:
             for stat in trading_stats:
                 if stat is not 'ratios' and stat is not 'ratio_times':
