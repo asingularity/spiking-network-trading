@@ -19,6 +19,8 @@ class OptionsInterface(object):
         self.ratios = []
         self.ratio_times = []
 
+        self._positions = {}
+
     @abstractmethod
     def _buy(self, symbol):
         '''
@@ -57,7 +59,10 @@ class OptionsInterface(object):
             k = 0
             for action in action_list:
                 symbol = symbol_list[k]
+                # What to do if we have a position already for the symbol?
                 if action == 'buy':
+                    self._close(symbol)
+                    self._positions[symbol + '']
                     self._buy(symbol)
                 if action == 'short_sell':
                     assert len(symbol) < 5, 'cannot short sell an option!'

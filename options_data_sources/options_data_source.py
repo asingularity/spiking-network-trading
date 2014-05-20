@@ -65,10 +65,4 @@ class OptionsDataSource(object):
         
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder
-
-    def get_options_symbols(self, symbol, options_params):
-        '''
-        '''
-        
-        return 
         
