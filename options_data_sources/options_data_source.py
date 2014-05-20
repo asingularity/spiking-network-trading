@@ -1,9 +1,5 @@
 # Copyright ME
 
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-
 from abc import ABCMeta
 from abc import abstractmethod
 
@@ -40,7 +36,7 @@ class OptionsDataSource(object):
     def get_past_value_list(self, symbol_list, steps_back=0):
         '''
         '''
-        
+
     @abstractmethod
     def get_past_values_list(self, symbol_list, steps=1, step_size=1, order=-1):
         '''
@@ -51,7 +47,7 @@ class OptionsDataSource(object):
         not required, but if algorithm requires it (CheatingAlg for example, must override)
         '''
         return None
-        
+
     def get_future_values_list(self, symbol_list, start_steps_ahead=1, steps=1, step_size=1):
         '''
         not required, but if algorithm requires it (CheatingAlg for example, must override)
@@ -62,7 +58,6 @@ class OptionsDataSource(object):
         '''
         not required, but if algorithm requires it (CheatingAlg for example, must override)
         '''
-        
+
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder
-        

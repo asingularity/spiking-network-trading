@@ -9,17 +9,22 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
+LONG = 1
+SHORT = -1
+
 
 class OptionsInterface(object):
     __metaclass__ = ABCMeta
 
     def __init__(self, data_source, params_dict):
-        self.data_source = data_source
+        self._data_source = data_source
         self._output_folder = None
-        self.ratios = []
-        self.ratio_times = []
+        self._ratios = []
+        self._ratio_time_start = []
+        self._ratio_time_end = []
 
         self._positions = {}
+        self._position_start_times = {}
 
     @abstractmethod
     def _buy(self, symbol):
@@ -32,19 +37,57 @@ class OptionsInterface(object):
         '''
 
     @abstractmethod
-    def _close(self, symbol):
+    def _close(self, symbol, position):
         '''
         '''
 
     @abstractmethod
-    def get_holding_list(self):
+    def _calculate_ratio(self, symbol, position, holding_time):
         '''
+            calculate value of current position in this symbol
+            one way is to use data_source.get_current_value and get_past_value,
+            but another would be to get it in real-time directly
         '''
 
-    @abstractmethod
-    def get_holding_time_list(self):
+    def get_holding_symbols_list(self):
+        '''
+            every symbol where symbol in self._positions and self._positions[symbol] is not None
+        '''
+        lst = []
+        for symbol in self._positions:
+            if self._positions[symbol] is not None:
+                lst.append(symbol)
+        return lst
+
+    def get_holding_positions_list(self):
+        '''
+            self._positions[symbol] in order as above function
+        '''
+        lst = []
+        for symbol in self._positions:
+            if self._positions[symbol] is not None:
+                lst.append(self._positions[symbol])
+        return lst
+
+    def get_holding_times_list(self):
+        '''
+            self._data_source.get_time_step() - self._position_start_times[symbol], in order as above functions
+        '''
+        lst = []
+        for symbol in self._positions:
+            if self._positions[symbol] is not None:
+                lst.append(self._data_source.get_time_step() - self._position_start_times[symbol])
+        return lst
+
+    def _close_and_calc_profit(self, symbol):
         '''
         '''
+        if symbol in self._positions and self._positions[symbol] is not None:
+            self._ratios.append(self._calculate_ratio(symbol, self._positions[symbol], self._data_source.get_time_step() - self._position_start_times[symbol]))
+            self._ratio_time_start.append(self._position_start_times[symbol])
+            self._ratio_time_end.append(self._data_source.get_time_step())
+            self._close(symbol, self._positions[symbol])
+            self._positions[symbol] = None
 
     def execute(self, action_list, symbol_list=None):
         if symbol_list is None:
@@ -61,14 +104,18 @@ class OptionsInterface(object):
                 symbol = symbol_list[k]
                 # What to do if we have a position already for the symbol?
                 if action == 'buy':
-                    self._close(symbol)
-                    self._positions[symbol + '']
+                    self._close_and_calc_profit(symbol)
                     self._buy(symbol)
+                    self._positions[symbol] = LONG
+                    self._position_start_times[symbol] = self._data_source.get_time_step()
                 if action == 'short_sell':
+                    self._close_and_calc_profit(symbol)
                     assert len(symbol) < 5, 'cannot short sell an option!'
                     self._short_sell(symbol)
+                    self._positions[symbol] = SHORT
+                    self._position_start_times[symbol] = self._data_source.get_time_step()
                 if action == 'close':
-                    self._close(symbol)
+                    self._close_and_calc_profit(symbol)
                 else:
                     print 'WARNING: unrecognized action: ' + str(action)
 

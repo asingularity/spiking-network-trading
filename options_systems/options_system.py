@@ -64,7 +64,7 @@ class OptionsSystem(object):
         self._run_time = run_time
 
         for dt in range(0, run_time):
-            action_list, symbol_list = self._strategy.step(self._interface.get_holding_list(), self._interface.get_holding_time_list())
+            action_list, symbol_list = self._strategy.step(self._interface.get_holding_symbols_list(), self._interface.get_holding_positions_list(), self._interface.get_holding_times_list())
             if action_list is not None:
                 self._interface.execute(action_list, symbol_list)
             self._data_source.step()

@@ -1,5 +1,7 @@
 
-
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 
 
 def finalize_outputs(self):
@@ -36,7 +38,7 @@ def plot_all_data(self, folder, start_time=0, end_time=None):
             end_time = self._max_time
         else:
             end_time = min(end_time, self._max_time)
-        
+
         for r in range(self.all_data.shape[0]):
             self.plot_data(folder, data_row=r, start_time=start_time, end_time=end_time, postfix=str(r))
             plt.close('all')

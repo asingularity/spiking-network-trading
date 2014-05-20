@@ -21,7 +21,7 @@ class OptionsStrategy:
         self._max_time = self._data_source.get_max_time()
 
     @abstractmethod
-    def step(self, holding, holding_time):
+    def step(self, holding_symbols_list, holding_positions_list, holding_times_list):
         action = None
         trading_index = 0
         return action, trading_index
