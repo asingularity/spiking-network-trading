@@ -9,7 +9,6 @@ class OptionsDataSource(object):
 
     def __init__(self, params_dict):
         '''
-        must calculate self._max_time
         '''
         self._output_folder = None
 
@@ -26,33 +25,31 @@ class OptionsDataSource(object):
         '''
 
     @abstractmethod
-    def get_current_value_list(self, symbol_list):
-        '''
-            must be overridden
-        '''
-        return 0.0
-
-    @abstractmethod
-    def get_past_value_list(self, symbol_list, steps_back=0):
-        '''
-        '''
-
-    @abstractmethod
     def get_past_values_list(self, symbol_list, steps=1, step_size=1, order=-1):
         '''
         '''
+
+    @abstractmethod
+    def get_future_values_list(self, symbol_list, steps=1, step_size=1, order=-1):
+        '''
+        should return None if no future values exist yet.
+        '''
+
+    def get_current_value_list(self, symbol_list):
+        '''
+        '''
+        return self.get_past_values_list(symbol_list, steps=1, step_size=1, order=-1)
+
+    def get_past_value_list(self, symbol_list, steps_back=0):
+        '''
+        '''
+        return self.get_past_values_list(symbol_list, steps=1, step_size=steps_back, order=-1)
 
     def get_future_value_list(self, symbol_list, steps_ahead):
         '''
         not required, but if algorithm requires it (CheatingAlg for example, must override)
         '''
-        return None
-
-    def get_future_values_list(self, symbol_list, start_steps_ahead=1, steps=1, step_size=1):
-        '''
-        not required, but if algorithm requires it (CheatingAlg for example, must override)
-        '''
-        return None
+        return self.get_future_values_list(symbol_list, steps=1, step_size=steps_ahead, order=-1)
 
     def finalize_outputs(self):
         '''

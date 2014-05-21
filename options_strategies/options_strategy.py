@@ -13,7 +13,7 @@ class OptionsStrategy:
         some algorithms may return a different trading_index on each trade (different stock from basket)
     '''
 
-    def __init__(self, data_source, params_dict, max_time=None):
+    def __init__(self, data_source, params_dict):
         self._output_folder = None
         self._data_source = data_source
 
@@ -22,9 +22,9 @@ class OptionsStrategy:
 
     @abstractmethod
     def step(self, holding_symbols_list, holding_positions_list, holding_times_list):
-        action = None
-        trading_index = 0
-        return action, trading_index
+        action_list = []
+        symbol_list = []
+        return action_list, symbol_list
 
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder

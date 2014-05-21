@@ -9,7 +9,7 @@ import os
 from net.net_utils.set_results_folder import results_folder
 from net.options_data_sources.options_data_source_historical_mysql import OptionsDataSourceHistoricalMysql
 from net.options_interfaces.options_interface_historical import OptionsInterfaceHistorical
-from net.options_strategies.options_parallel_encoder_strategy import OptionsParallelEncoderStrategy
+from net.options_strategies.options_parallel_encoder_strategy import OptionsCheatingStrategy, OptionsParallelEncoderStrategy
 from net.options_systems.options_system import OptionsSystem
 
 # need new base classes, with derived classes:
@@ -33,18 +33,23 @@ def run_trial(timescale_factor, base_foldername):
     interface = OptionsInterfaceHistorical(data_source=data_source,
                                            params_dict={'include_commissions': True, 'include_spread': True, 'trading_delay': 1})
 
+    use_cheating_strategy = True
     timescale_factor = timescale_factor
     num_units = 100
     weight_factor = 4.0  # 2.0
 
     # should the strategy check for enough data (options surrounding stock price over requested data length) to execute the strategy?
 
-    strategy = OptionsParallelEncoderStrategy(data_source=data_source,
-                                              params_dict={'base_symbol': 'IWM', 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                           'num_units': num_units, 'input_weight': 1.0,
-                                                           'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
-                                                           'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                           'max_deriv': 0.0005 * 0.25 * timescale_factor})
+    if use_cheating_strategy:
+        strategy = OptionsCheatingStrategy(data_source=data_source,
+                                           params_dict={'base_symbol': 'IWM', 'ratio_trigger': 1.001})
+    else:
+        strategy = OptionsParallelEncoderStrategy(data_source=data_source,
+                                                  params_dict={'base_symbol': 'IWM', 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                                               'num_units': num_units, 'input_weight': 1.0,
+                                                               'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
+                                                               'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                                               'max_deriv': 0.0005 * 0.25 * timescale_factor})
 
     trading_sys = OptionsSystem(data_source=data_source, interface=interface, strategy=strategy, base_output_folder_name=base_foldername, output_folder_name=None)
     sys_foldername = trading_sys.run()
