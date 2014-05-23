@@ -68,16 +68,16 @@ def run_data_source_test(base_foldername, symbol_list):
         os.mkdir(base_output_folder)
 
     # initialize data source
-    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_start': '2014-05-14', 'date_end': '2014-05-15'})
+    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_list': ['2014-05-14', '2014-05-15']})
 
     # step and save data for plotting
     data_for_plotting = np.zeros((data_source.get_max_time(), len(symbol_list)))
 
     for step in range(data_source.get_max_time()):
+        data_for_plotting[step, :] = data_source.get_current_value_list(symbol_list)[:]
+        if step % 1000 == 0:
+            print step
         data_source.step()
-        data_for_plotting[step, :] = data_source.get_current_value_list(symbol_list)
-        #if step % 1000 == 0:
-        print step
 
     fig1 = plt.figure(figsize=(20, 10))
     ax1 = fig1.add_subplot(1, 1, 1)
