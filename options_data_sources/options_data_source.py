@@ -17,6 +17,10 @@ class OptionsDataSource(object):
         '''
             must be overridden
         '''
+    @abstractmethod
+    def get_time_step(self):
+        '''
+        '''
 
     @abstractmethod
     def step(self):

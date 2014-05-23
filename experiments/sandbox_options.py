@@ -60,8 +60,17 @@ def run_trial(timescale_factor, base_foldername):
     #f.close()
 
 
+def run_data_source_test(base_foldername):
+    '''
+        steps through database and plots data at the end
+    '''
+
+    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_start': '2014-05-14', 'date_end': '2014-05-15'})
+
+
 if __name__ == '__main__':
     base_foldername = 'sandbox_options'
 
-    run_trial(timescale_factor=0.25, base_foldername=base_foldername)
-    run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)
+    run_data_source_test(base_foldername=base_foldername)
+    #run_trial(timescale_factor=0.25, base_foldername=base_foldername)
+    #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)

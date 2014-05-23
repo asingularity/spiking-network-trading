@@ -6,7 +6,7 @@ from net.options_interfaces.options_interface import OptionsInterface
 
 class OptionsInterfaceHistorical(OptionsInterface):
     def __init__(self, data_source, params_dict):
-        super.init
+        super_c.init
 
     def _buy(self, symbol):
         '''
