@@ -55,10 +55,5 @@ class OptionsDataSource(object):
         '''
         return self.get_future_values_list(symbol_list, steps=1, step_size=steps_ahead, order=-1)
 
-    def finalize_outputs(self):
-        '''
-        not required, but if algorithm requires it (CheatingAlg for example, must override)
-        '''
-
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder

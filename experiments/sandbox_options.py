@@ -2,24 +2,20 @@
 
 # import pymysql as sql
 # conn = sql.connect (host = "10.0.1.7", port = 3306, user = "remoteuser", passwd = "make34money4644", db = "money")
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 
+import numpy as np
 import os
 #import pickle
 
 from net.net_utils.set_results_folder import results_folder
 from net.options_data_sources.options_data_source_historical_mysql import OptionsDataSourceHistoricalMysql
 from net.options_interfaces.options_interface_historical import OptionsInterfaceHistorical
-from net.options_strategies.options_parallel_encoder_strategy import OptionsCheatingStrategy, OptionsParallelEncoderStrategy
+from net.options_strategies.options_parallel_encoder_strategy import OptionsParallelEncoderStrategy
+from net.options_strategies.options_cheating_strategy import OptionsCheatingStrategy
 from net.options_systems.options_system import OptionsSystem
-
-# need new base classes, with derived classes:
-#    OptionsDataSource
-#        OptionsDataSourceHistoricalMysql
-#    OptionsInterface
-#        OptionsInterfaceHistorical
-#    OptionsStrategy
-#        OptionsParallelEncoderStrategy
-#    OptionsSystem
 
 
 def run_trial(timescale_factor, base_foldername):
@@ -60,17 +56,39 @@ def run_trial(timescale_factor, base_foldername):
     #f.close()
 
 
-def run_data_source_test(base_foldername):
+def run_data_source_test(base_foldername, symbol_list):
     '''
         steps through database and plots data at the end
     '''
 
+    # create base_foldername if not exists
+    base_output_folder = results_folder + '/' + base_foldername
+
+    if not os.path.exists(base_output_folder):
+        os.mkdir(base_output_folder)
+
+    # initialize data source
     data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_start': '2014-05-14', 'date_end': '2014-05-15'})
 
+    # step and save data for plotting
+    data_for_plotting = np.zeros((data_source.get_max_time(), len(symbol_list)))
+
+    for step in range(data_source.get_max_time()):
+        data_source.step()
+        data_for_plotting[step, :] = data_source.get_current_value_list(symbol_list)
+        #if step % 1000 == 0:
+        print step
+
+    fig1 = plt.figure(figsize=(20, 10))
+    ax1 = fig1.add_subplot(1, 1, 1)
+    ax1.plot(data_for_plotting)
+    fig1.savefig(base_output_folder + '/' + 'DataSource.png', dpi=100)
+    plt.close('all')
 
 if __name__ == '__main__':
     base_foldername = 'sandbox_options'
 
-    run_data_source_test(base_foldername=base_foldername)
+    run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM'])
+
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername)
     #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)
