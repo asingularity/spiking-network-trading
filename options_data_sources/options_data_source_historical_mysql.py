@@ -55,6 +55,12 @@ class OptionsDataSourceHistoricalMysql(OptionsDataSource):
     def get_time_step(self):
         '''
         '''
+        return self._time_step
+
+    def get_time_step_in_day(self):
+        '''
+        '''
+        return self._time_step_in_day
 
     def step(self):
         '''
@@ -81,6 +87,29 @@ class OptionsDataSourceHistoricalMysql(OptionsDataSource):
         k = 0
         for symbol in symbol_list:
             query = 'select close from tickdata where symbol = "' + symbol + '" and data_date = "' + self._current_date + ' 06:30:00" + interval ' + str(self._time_step_in_day) + ' second'
+            res = self._cur.execute(query)
+            if res == 0:
+                print 'MISSING DATA: ' + symbol + ' ' + str(self._current_date) + ', sec: ' + str(self._time_step_in_day)
+            else:
+                r = self._cur.fetchall()
+                return_data[k] = r[0][0]
+            k += 1
+
+        return return_data
+
+    def get_future_value_list(self, symbol_list, steps_ahead):
+        '''
+            THIS DOES NOT HAVE TO BE OVERRIDDEN
+            FILL IN MISSING VALUES and return an array
+
+            req = 'select close from tickdata where symbol = "IWM" and data_date <= "2014-05-14 06:30:00" + interval 1543 second order by data_date desc limit 100'
+        '''
+        return_data = np.zeros(len(symbol_list)) * np.nan
+        k = 0
+        for symbol in symbol_list:
+            query = 'select close from tickdata where symbol = "' + symbol + '" and data_date = "' + self._current_date + ' 06:30:00" + interval ' + str(self._time_step_in_day + steps_ahead)
+            query += ' second'
+
             res = self._cur.execute(query)
             if res == 0:
                 print 'MISSING DATA: ' + symbol + ' ' + str(self._current_date) + ', sec: ' + str(self._time_step_in_day)

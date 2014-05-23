@@ -23,6 +23,11 @@ class OptionsDataSource(object):
         '''
 
     @abstractmethod
+    def get_time_step_in_day(self):
+        '''
+        '''
+
+    @abstractmethod
     def step(self):
         '''
             must be overridden

@@ -84,6 +84,9 @@ class OptionsInterface(object):
                 lst.append(self._data_source.get_time_step() - self._position_start_times[symbol])
         return lst
 
+    def get_positions_dict(self):
+        return self._positions
+
     def _close_and_calc_profit(self, symbol):
         '''
         '''
@@ -96,36 +99,39 @@ class OptionsInterface(object):
             self._initial_prices[symbol] = None
 
     def execute(self, action_list, symbol_list=None):
+        '''
+            buy, short_sell, close, close_all
+        '''
         if symbol_list is None:
             if action_list[0] == 'close_all':
                 # do something here!
                 pass
             else:
-                print 'WARNING: unrecognized action: ' + str(action_list[0])
+                print 'WARNING: no symbol given for: ' + str(action_list[0])
         else:
             assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length!"
 
             k = 0
             for action in action_list:
                 symbol = symbol_list[k]
-                # What to do if we have a position already for the symbol?
+
                 if action == 'buy':
                     self._close_and_calc_profit(symbol)
                     self._buy(symbol)
                     [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
                     self._positions[symbol] = LONG
                     self._position_start_times[symbol] = self._data_source.get_time_step()
-                if action == 'short_sell':
+                elif action == 'short_sell':
                     self._close_and_calc_profit(symbol)
                     assert len(symbol) < 5, 'cannot short sell an option!'
                     self._short_sell(symbol)
                     [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
                     self._positions[symbol] = SHORT
                     self._position_start_times[symbol] = self._data_source.get_time_step()
-                if action == 'close':
+                elif action == 'close':
                     self._close_and_calc_profit(symbol)
                 else:
-                    print 'WARNING: unrecognized action: ' + str(action)
+                    print 'WARNING: unrecognized action: ' + str(action) + ' for symbol: ' + str(symbol)
 
                 k += 1
 

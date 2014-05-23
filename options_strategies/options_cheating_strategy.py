@@ -1,4 +1,7 @@
 
+import numpy as np
+
+from net.options_interfaces.options_interface import LONG, SHORT
 from net.options_strategies.options_strategy import OptionsStrategy
 
 
@@ -9,13 +12,56 @@ class OptionsCheatingStrategy(OptionsStrategy):
 
     def __init__(self, data_source, params_dict):
         '''
-            'base_symbol': 'IWM', 'ratio_trigger': 1.001, 'trade_options': False
+            'skip_begin_steps:' 600
+            'skip_end_steps: ' 300
+            'base_symbol': 'IWM'
+            'ratio_trigger': 1.001
+            'predict_time_steps': 128
+            'trade_options': False
+
+            do not look ahead if looking ahead goes beyond data max time!!!
         '''
         super(OptionsCheatingStrategy, self).__init__(data_source, params_dict)
 
-    def step(self, holding_symbols_list, holding_positions_list, holding_times_list):
-        action_list = []
-        symbol_list = []
+        self._skip_begin_steps = params_dict['skip_begin_steps']
+        self._skip_end_steps = params_dict['skip_end_steps']
+        self._base_symbol = params_dict['base_symbol']
+        self._ratio_trigger = params_dict['ratio_trigger']
+        self._predict_time_steps = params_dict['predict_time_steps']
+        self._trade_options = params_dict['trade_options']
+
+    def step(self, positions_dict):
+        '''
+            do not look ahead if looking ahead goes beyond data max time!!!
+            also: where should controls go for when to start/finish trading etc, close trades before end of day, etc, etc
+            what to do about missing data? Currently NAN!!!
+
+            finish this, add commissions stuff to interface historical
+        '''
+
+        action_list = None
+        symbol_list = None
+
+        if self._data_source.get_time_step_in_day() > self._skip_begin_steps and self._data_source.get_time_step_in_day() < 23400 - self._skip_begin_steps:
+            if self._trade_options:
+                pass
+            else:
+                current_value = self._data_source.get_current_value_list(symbol_list=[self._base_symbol])[0]
+                future_value = self._data_source.get_future_value_list(symbol_list=[self._base_symbol], steps_ahead=self._predict_time_steps)[0]
+                if not np.isnan(current_value) and not np.isnan(future_value):
+                    if future_value / current_value > self._ratio_trigger and not (self._base_symbol in positions_dict and positions_dict[self._base_symbol] == LONG):
+                        action_list = ['buy']
+                        symbol_list = [self._base_symbol]
+                    elif current_value / future_value > self._ratio_trigger and not (self._base_symbol in positions_dict and positions_dict[self._base_symbol] == SHORT):
+                        action_list = ['short_sell']
+                        symbol_list = [self._base_symbol]
+                    else:
+                        pass
+
+        if self._data_source.get_time_step_in_day() == 23400 - self._skip_end_steps:
+            action_list = ['close_all']
+            symbol_list = None
+
         return action_list, symbol_list
 
     def finalize_outputs(self):

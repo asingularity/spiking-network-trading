@@ -54,7 +54,7 @@ class OptionsInterfaceHistorical(OptionsInterface):
             NEED TO INCORPORATED COMMISSIONS, TRADING_DELAY, SPREAD!!!
         '''
 
-        [current_price] = self._data_source.get_current_value_list(symbol_list=[symbol])
+        current_price = self._data_source.get_current_value_list(symbol_list=[symbol])[0]
 
         if self._positions[symbol] == LONG:
             return current_price / self._initial_prices[symbol]
