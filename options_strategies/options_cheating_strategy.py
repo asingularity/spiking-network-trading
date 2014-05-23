@@ -8,6 +8,9 @@ class OptionsCheatingStrategy(OptionsStrategy):
     '''
 
     def __init__(self, data_source, params_dict):
+        '''
+            'base_symbol': 'IWM', 'ratio_trigger': 1.001, 'trade_options': False
+        '''
         super(OptionsCheatingStrategy, self).__init__(data_source, params_dict)
 
     def step(self, holding_symbols_list, holding_positions_list, holding_times_list):

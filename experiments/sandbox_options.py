@@ -39,7 +39,7 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
 
     if use_cheating_strategy:
         strategy = OptionsCheatingStrategy(data_source=data_source,
-                                           params_dict={'base_symbol': 'IWM', 'ratio_trigger': 1.001})
+                                           params_dict={'base_symbol': 'IWM', 'ratio_trigger': 1.001, 'trade_options': False})
     else:
         strategy = OptionsParallelEncoderStrategy(data_source=data_source,
                                                   params_dict={'base_symbol': 'IWM', 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
