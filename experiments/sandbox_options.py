@@ -56,7 +56,7 @@ def run_trial(timescale_factor, base_foldername):
     #f.close()
 
 
-def run_data_source_test(base_foldername, symbol_list):
+def run_data_source_test(base_foldername, symbol_list, date_list, max_time_steps=None):
     '''
         steps through database and plots data at the end
     '''
@@ -68,7 +68,7 @@ def run_data_source_test(base_foldername, symbol_list):
         os.mkdir(base_output_folder)
 
     # initialize data source
-    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_list': ['2014-05-14', '2014-05-15']})
+    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_list': date_list, 'max_time_steps': max_time_steps})
 
     # step and save data for plotting
     data_for_plotting = np.zeros((data_source.get_max_time(), len(symbol_list)))
@@ -80,15 +80,18 @@ def run_data_source_test(base_foldername, symbol_list):
         data_source.step()
 
     fig1 = plt.figure(figsize=(20, 10))
-    ax1 = fig1.add_subplot(1, 1, 1)
-    ax1.plot(data_for_plotting)
+    ax1 = fig1.add_subplot(2, 1, 1)
+    ax1.plot(data_for_plotting[:, 0])
+    ax2 = fig1.add_subplot(2, 1, 2)
+    ax2.plot(data_for_plotting[:, 1::])
     fig1.savefig(base_output_folder + '/' + 'DataSource.png', dpi=100)
     plt.close('all')
 
 if __name__ == '__main__':
     base_foldername = 'sandbox_options'
 
-    run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM'])
+    # ['2014-05-14', '2014-05-15']
+    run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM', 'IWM   140621C00109000', 'IWM   140621P00109000'], date_list=['2014-05-14'], max_time_steps=5000)
 
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername)
     #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)

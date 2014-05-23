@@ -32,6 +32,11 @@ class OptionsDataSourceHistoricalMysql(OptionsDataSource):
         # set max time
         self._max_time_steps = len(self._date_list) * 23400
 
+        if 'max_time_steps' in params_dict:
+            if params_dict['max_time_steps'] is not None:
+                assert params_dict['max_time_steps'] <= self._max_time_steps, 'ERROR: data length less than requested max time steps!'
+                self._max_time_steps = params_dict['max_time_steps']
+
         # set current time
         self._current_day = 0
         self._time_step = 0
@@ -78,7 +83,7 @@ class OptionsDataSourceHistoricalMysql(OptionsDataSource):
             query = 'select close from tickdata where symbol = "' + symbol + '" and data_date = "' + self._current_date + ' 06:30:00" + interval ' + str(self._time_step_in_day) + ' second'
             res = self._cur.execute(query)
             if res == 0:
-                print 'MISSING DATA: ' + symbol + ' ' + str(self._current_date) + ', sec: ' + self._time_step_in_day
+                print 'MISSING DATA: ' + symbol + ' ' + str(self._current_date) + ', sec: ' + str(self._time_step_in_day)
             else:
                 r = self._cur.fetchall()
                 return_data[k] = r[0][0]
