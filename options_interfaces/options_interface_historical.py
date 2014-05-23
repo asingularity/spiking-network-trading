@@ -19,10 +19,3 @@ class OptionsInterfaceHistorical(OptionsInterface):
     def _close(self, symbol, position):
         '''
         '''
-
-    def _calculate_ratio(self, symbol, position, holding_time):
-        '''
-            calculate value of current position in this symbol
-            one way is to use data_source.get_current_value and get_past_value,
-            but another would be to get it in real-time directly
-        '''

@@ -17,6 +17,10 @@ class OptionsInterface(object):
     __metaclass__ = ABCMeta
 
     def __init__(self, data_source, params_dict):
+        '''
+            we should keep track of cash directly, in addition to ratios
+        '''
+
         self._data_source = data_source
         self._output_folder = None
         self._ratios = []
@@ -25,6 +29,7 @@ class OptionsInterface(object):
 
         self._positions = {}
         self._position_start_times = {}
+        self._initial_prices = {}
 
     @abstractmethod
     def _buy(self, symbol):
@@ -39,14 +44,6 @@ class OptionsInterface(object):
     @abstractmethod
     def _close(self, symbol, position):
         '''
-        '''
-
-    @abstractmethod
-    def _calculate_ratio(self, symbol, position, holding_time):
-        '''
-            calculate value of current position in this symbol
-            one way is to use data_source.get_current_value and get_past_value,
-            but another would be to get it in real-time directly from the actual trade
         '''
 
     def get_holding_symbols_list(self):
@@ -79,15 +76,56 @@ class OptionsInterface(object):
                 lst.append(self._data_source.get_time_step() - self._position_start_times[symbol])
         return lst
 
+    def _calculate_ratio(self, symbol):
+        '''
+            NEED TO INCORPORATED COMMISSIONS, TRADING_DELAY, SPREAD!!!
+
+            calculate value of current position in this symbol
+            one way is to use data_source.get_current_value and get_past_value,
+            but another would be to get it in real-time directly
+
+            self.close_price = self.data_source.get_future_value(self.holding_data_index, steps_ahead=self.trading_delay)
+
+            if self.short_sell_now:
+                if self.use_commissions:
+                    commissions = max(0.01 * self.shares, 2.0)
+                    self.ratios.append((self.open_price * self.shares - commissions - self.spread_amount * self.shares) / (self.close_price * self.shares))
+                    self.ratio_times.append(self.data_source.get_current_time())
+                else:
+                    #print 'ratio: ' + str(self.open_price / self.close_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
+                    self.ratios.append(self.open_price / self.close_price)
+                    self.ratio_times.append(self.data_source.get_current_time())
+            else:
+                if self.use_commissions:
+
+                    commissions = max(0.01 * self.shares, 2.0)
+                    self.ratios.append((self.close_price * self.shares - commissions - self.spread_amount * self.shares) / (self.open_price * self.shares))
+                    self.ratio_times.append(self.data_source.get_current_time())
+                else:
+                    #print 'ratio: ' + str(self.close_price / self.open_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
+                    self.ratios.append(self.close_price / self.open_price)
+                    self.ratio_times.append(self.data_source.get_current_time())
+
+            NEED TO INCORPORATED COMMISSIONS, TRADING_DELAY, SPREAD!!!
+        '''
+
+        [current_price] = self._data_source.get_current_value_list(symbol_list=[symbol])
+
+        if self._positions[symbol] == LONG:
+            return current_price / self._initial_prices[symbol]
+        else:
+            return self._initial_prices[symbol] / current_price
+
     def _close_and_calc_profit(self, symbol):
         '''
         '''
         if symbol in self._positions and self._positions[symbol] is not None:
-            self._ratios.append(self._calculate_ratio(symbol, self._positions[symbol], self._data_source.get_time_step() - self._position_start_times[symbol]))
+            self._ratios.append(self._calculate_ratio(symbol))
             self._ratio_time_start.append(self._position_start_times[symbol])
             self._ratio_time_end.append(self._data_source.get_time_step())
             self._close(symbol, self._positions[symbol])
             self._positions[symbol] = None
+            self._initial_prices[symbol] = None
 
     def execute(self, action_list, symbol_list=None):
         if symbol_list is None:
@@ -106,12 +144,14 @@ class OptionsInterface(object):
                 if action == 'buy':
                     self._close_and_calc_profit(symbol)
                     self._buy(symbol)
+                    [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
                     self._positions[symbol] = LONG
                     self._position_start_times[symbol] = self._data_source.get_time_step()
                 if action == 'short_sell':
                     self._close_and_calc_profit(symbol)
                     assert len(symbol) < 5, 'cannot short sell an option!'
                     self._short_sell(symbol)
+                    [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
                     self._positions[symbol] = SHORT
                     self._position_start_times[symbol] = self._data_source.get_time_step()
                 if action == 'close':
@@ -126,11 +166,12 @@ class OptionsInterface(object):
 
     def finalize_outputs(self):
         if self._output_folder is not None:
-            self.ratios = np.array(self.ratios)
-            self.ratio_times = np.array(self.ratio_times)
+            self._ratios = np.array(self._ratios)
+            self._ratio_time_start = np.array(self._ratio_time_start)
+            self._ratio_time_end = np.array(self._ratio_time_end)
 
-            ratios = self.ratios
-            ratio_times = self.ratio_times
+            ratios = self._ratios
+            ratio_times = self._ratio_time_start
 
             file_name = 'ratios_'
 

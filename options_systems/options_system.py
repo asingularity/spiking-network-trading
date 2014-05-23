@@ -76,29 +76,28 @@ class OptionsSystem(object):
         # in interface, symbol_list=None by default, and if it is none, check for "close_all"
         self._interface.execute(['close_all'])
 
-        self._data_source.finalize_outputs()
         self._interface.finalize_outputs()
-        self._algorithm.finalize_outputs()
+        self._strategy.finalize_outputs()
 
         trading_stats = {}
-        if len(self._interface.ratios) > 0:
-            trading_stats['num_rt_trades'] = len(self._interface.ratios)
-            trading_stats['mean_ratios'] = np.mean(self._interface.ratios)
+        if len(self._interface._ratios) > 0:
+            trading_stats['num_rt_trades'] = len(self._interface._ratios)
+            trading_stats['mean_ratios'] = np.mean(self._interface._ratios)
 
             # this has to be cumulative (average of ratios for a given set of parallel trades, multiply these averages over time)
-            trading_stats['prod_ratios'] = np.prod(self._interface.ratios)
-            trading_stats['median_ratios'] = np.median(self._interface.ratios)
-            trading_stats['max_ratios'] = np.amax(self._interface.ratios)
-            trading_stats['min_ratios'] = np.amin(self._interface.ratios)
+            trading_stats['prod_ratios'] = np.prod(self._interface._ratios)
+            trading_stats['median_ratios'] = np.median(self._interface._ratios)
+            trading_stats['max_ratios'] = np.amax(self._interface._ratios)
+            trading_stats['min_ratios'] = np.amin(self._interface._ratios)
 
-            trading_stats['prop_ratios_greater_than_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios > 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
-            trading_stats['prop_ratios_less_than_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios < 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
-            trading_stats['prop_ratios_equal_to_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios == 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
-            trading_stats['mean_holding_time'] = np.mean(np.diff(self._interface.ratio_times))
-            trading_stats['median_holding_time'] = np.median(np.diff(self._interface.ratio_times))
+            trading_stats['prop_ratios_greater_than_one'] = len(self._interface._ratios[np.nonzero(self._interface._ratios > 1.0)]) * 1.0 / (len(self._interface._ratios) * 1.0)
+            trading_stats['prop_ratios_less_than_one'] = len(self._interface._ratios[np.nonzero(self._interface._ratios < 1.0)]) * 1.0 / (len(self._interface._ratios) * 1.0)
+            trading_stats['prop_ratios_equal_to_one'] = len(self._interface._ratios[np.nonzero(self._interface._ratios == 1.0)]) * 1.0 / (len(self._interface._ratios) * 1.0)
+            trading_stats['mean_holding_time'] = np.mean(self._interface._ratio_time_end - self._interface._ratio_time_start)
+            trading_stats['median_holding_time'] = np.median(self._interface._ratio_time_end - self._interface._ratio_time_start)
 
-            trading_stats['ratios'] = self._interface.ratios
-            trading_stats['ratio_times'] = self._interface.ratio_times
+            trading_stats['ratios'] = self._interface._ratios
+            trading_stats['ratio_times'] = self._interface._ratio_time_start
         else:
             trading_stats = None
 
@@ -114,6 +113,6 @@ class OptionsSystem(object):
                     f.write(stat + ': ' + str(trading_stats[stat]) + '\n')
         f.close()
 
-        #print self._interface.ratios
+        #print self._interface._ratios
 
         return self._output_folder_name

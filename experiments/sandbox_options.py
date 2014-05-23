@@ -18,8 +18,9 @@ from net.options_strategies.options_cheating_strategy import OptionsCheatingStra
 from net.options_systems.options_system import OptionsSystem
 
 
-def run_trial(timescale_factor, base_foldername):
-    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_start': '2014-05-14', 'date_end': '2014-05-15'})
+def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None):
+
+    data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_list': date_list, 'max_time_steps': max_time_steps})
     # need an analysis that shows for the above set of data what the available options are - chart or graph. how many options above, below the stock price
 
     # how should we specify spread? it changes for every option...
@@ -92,5 +93,6 @@ if __name__ == '__main__':
 
     run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM', 'IWM   140621C00109000', 'IWM   140621P00109000'], date_list=['2014-05-22'], max_time_steps=5000)
 
-    #run_trial(timescale_factor=0.25, base_foldername=base_foldername)
+    run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-22'], max_time_steps=5000)
+
     #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)
