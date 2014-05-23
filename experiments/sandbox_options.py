@@ -90,8 +90,7 @@ def run_data_source_test(base_foldername, symbol_list, date_list, max_time_steps
 if __name__ == '__main__':
     base_foldername = 'sandbox_options'
 
-    # ['2014-05-14', '2014-05-15']
-    run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM', 'IWM   140621C00109000', 'IWM   140621P00109000'], date_list=['2014-05-14'], max_time_steps=5000)
+    run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM', 'IWM   140621C00109000', 'IWM   140621P00109000'], date_list=['2014-05-22'], max_time_steps=5000)
 
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername)
     #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)
