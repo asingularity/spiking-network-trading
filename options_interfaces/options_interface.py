@@ -90,15 +90,17 @@ class OptionsInterface(object):
     def _close_and_calc_profit(self, symbol):
         '''
         '''
+
+        ratio = None
         if symbol in self._positions and self._positions[symbol] is not None:
             ratio = self._calculate_ratio(symbol)
             assert not np.isnan(ratio), 'ERROR: ratio should not be nan!'
-            self._ratios.append(ratio)
-            self._ratio_time_start.append(self._position_start_times[symbol])
-            self._ratio_time_end.append(self._data_source.get_time_step())
+
             self._close(symbol, self._positions[symbol])
             self._positions[symbol] = None
             self._initial_prices[symbol] = None
+
+        return ratio
 
     def execute(self, action_list, symbol_list, close_all):
         '''
@@ -114,9 +116,22 @@ class OptionsInterface(object):
 
         if close_all:
             k = 0
+
+            sum_ratios = 0
+            num_ratios = 0
+            print 'closing all: '
+            print self._data_source.get_time_step()
             for symbol in self._positions:
-                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
-                    self._close_and_calc_profit(symbol)
+                if self._positions[symbol] is not None:
+                    if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                        sum_ratios += self._close_and_calc_profit(symbol)
+                        num_ratios += 1
+                        position_start_time = self._position_start_times[symbol]
+            if num_ratios > 0:
+                print 'closed some'
+                self._ratios.append((sum_ratios * 1.0) / (num_ratios * 1.0))
+                self._ratio_time_start.append(position_start_time)
+                self._ratio_time_end.append(self._data_source.get_time_step())
 
         assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length!"
 

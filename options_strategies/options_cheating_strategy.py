@@ -29,7 +29,8 @@ class OptionsCheatingStrategy(OptionsStrategy):
         self._ratio_trigger = params_dict['ratio_trigger']
         self._predict_time_steps = params_dict['predict_time_steps']
         self._trade_options = params_dict['trade_options']
-        self._strike_price_deviation = params_dict['strike_price_deviation']
+        self._call_strike_price_deviation = params_dict['call_strike_price_deviation']
+        self._put_strike_price_deviation = params_dict['put_strike_price_deviation']
 
         # local variables used for options trading:
         self._last_buy_time = -1000
@@ -86,8 +87,8 @@ class OptionsCheatingStrategy(OptionsStrategy):
                         close_all = True
                         action_list = ['buy', 'buy']
 
-                        P_strike_price = round(current_value) - self._strike_price_deviation  # + 2
-                        C_strike_price = round(current_value) + self._strike_price_deviation  # - 2
+                        P_strike_price = round(current_value) - self._put_strike_price_deviation  # + 2
+                        C_strike_price = round(current_value) + self._call_strike_price_deviation  # - 2
 
                         P_symbol = self._base_symbol + "   140621P00" + str(int(P_strike_price)) + "000"
                         C_symbol = self._base_symbol + "   140621C00" + str(int(C_strike_price)) + "000"
