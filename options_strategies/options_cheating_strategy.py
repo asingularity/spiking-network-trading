@@ -31,6 +31,8 @@ class OptionsCheatingStrategy(OptionsStrategy):
         self._trade_options = params_dict['trade_options']
 
         # local variables used for options trading:
+        self._last_trade_point_was_long = False
+        self._last_trade_point_was_short = False
 
     def step(self, positions_dict):
         '''
@@ -39,6 +41,19 @@ class OptionsCheatingStrategy(OptionsStrategy):
             what to do about missing data? Currently NAN!!!
 
             finish this, add commissions stuff to interface historical
+
+            highest volumes:
+                call, strike price right below current price
+                put, strike price right below current price
+
+            +/- $1 from current price: spread seems to be $0.01
+
+            $0.01 spreads:
+                call, strike price above current price
+                put, strike price below current price
+
+            call sp should be higher, put sp should be lower than current price
+
         '''
 
         action_list = []
@@ -55,17 +70,28 @@ class OptionsCheatingStrategy(OptionsStrategy):
                 # buy both P and C
 
                 if not np.isnan(current_value) and not np.isnan(future_value):
-                    if future_value / current_value > self._ratio_trigger and not (self._base_symbol in positions_dict and positions_dict[self._base_symbol] == LONG):
-                        close_all = True
-                        action_list = ['buy']
-                        symbol_list = [self._base_symbol]
-                    elif current_value / future_value > self._ratio_trigger and not (self._base_symbol in positions_dict and positions_dict[self._base_symbol] == SHORT):
-                        close_all = True
-                        action_list = ['buy']
-                        symbol_list = [self._base_symbol]
+                    buy_now = False
+                    if future_value / current_value > self._ratio_trigger and not (self._last_trade_point_was_long):
+                        buy_now = True
+                        self._last_trade_point_was_long = True
+                        self._last_trade_point_was_short = False
+                    elif current_value / future_value > self._ratio_trigger and not (self._last_trade_point_was_short):
+                        buy_now = True
+                        self._last_trade_point_was_long = False
+                        self._last_trade_point_was_short = True
                     else:
                         pass
 
+                    if buy_now:
+                        close_all = True
+                        action_list = ['buy', 'buy']
+
+                        P_strike_price = round(current_value - 2.0)
+                        C_strike_price = round(current_value + 2.0)
+                        P_symbol = self._base_symbol + "   140621P00" + str(int(P_strike_price)) + "000"
+                        C_symbol = self._base_symbol + "   140621C00" + str(int(C_strike_price)) + "000"
+
+                        symbol_list = [P_symbol, C_symbol]
                 else:
                     pass
             else:
