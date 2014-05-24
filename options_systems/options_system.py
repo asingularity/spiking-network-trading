@@ -65,14 +65,15 @@ class OptionsSystem(object):
 
         for dt in range(0, run_time):
             #action_list, symbol_list = self._strategy.step(self._interface.get_holding_symbols_list(), self._interface.get_holding_positions_list(), self._interface.get_holding_times_list())
-            action_list, symbol_list, close_all = self._strategy.step(self._interface.get_positions_dict())
+            action_list, symbol_list, close_all = self._strategy.step(self._interface.get_positions_dict(), self._interface.get_holding_symbols_list())
             if action_list is not None:
                 self._interface.execute(action_list, symbol_list, close_all)
             self._data_source.step()
             self.t += 1
 
-            if self.t % 23400 == 0:
+            if self.t % 5850 == 0:
                 print 't: ' + str(self.t)
+                self._interface.finalize_outputs()
 
         # in interface, symbol_list=None by default, and if it is none, check for "close_all"
         self._interface.execute(action_list=[], symbol_list=[], close_all=True)
@@ -80,25 +81,27 @@ class OptionsSystem(object):
         self._interface.finalize_outputs()
         self._strategy.finalize_outputs()
 
+        ratios = np.array(self._interface._ratios)
+
         trading_stats = {}
-        if len(self._interface._ratios) > 0:
-            trading_stats['num_rt_trades'] = len(self._interface._ratios)
-            trading_stats['mean_ratios'] = np.mean(self._interface._ratios)
+        if len(ratios) > 0:
+            trading_stats['num_rt_trades'] = len(ratios)
+            trading_stats['mean_ratios'] = np.mean(ratios)
 
             # this has to be cumulative (average of ratios for a given set of parallel trades, multiply these averages over time)
-            trading_stats['prod_ratios'] = np.prod(self._interface._ratios)
-            trading_stats['median_ratios'] = np.median(self._interface._ratios)
-            trading_stats['max_ratios'] = np.amax(self._interface._ratios)
-            trading_stats['min_ratios'] = np.amin(self._interface._ratios)
+            trading_stats['prod_ratios'] = np.prod(ratios)
+            trading_stats['median_ratios'] = np.median(ratios)
+            trading_stats['max_ratios'] = np.amax(ratios)
+            trading_stats['min_ratios'] = np.amin(ratios)
 
-            trading_stats['prop_ratios_greater_than_one'] = len(self._interface._ratios[np.nonzero(self._interface._ratios > 1.0)]) * 1.0 / (len(self._interface._ratios) * 1.0)
-            trading_stats['prop_ratios_less_than_one'] = len(self._interface._ratios[np.nonzero(self._interface._ratios < 1.0)]) * 1.0 / (len(self._interface._ratios) * 1.0)
-            trading_stats['prop_ratios_equal_to_one'] = len(self._interface._ratios[np.nonzero(self._interface._ratios == 1.0)]) * 1.0 / (len(self._interface._ratios) * 1.0)
-            trading_stats['mean_holding_time'] = np.mean(self._interface._ratio_time_end - self._interface._ratio_time_start)
-            trading_stats['median_holding_time'] = np.median(self._interface._ratio_time_end - self._interface._ratio_time_start)
+            trading_stats['prop_ratios_greater_than_one'] = len(ratios[np.nonzero(ratios > 1.0)]) * 1.0 / (len(ratios) * 1.0)
+            trading_stats['prop_ratios_less_than_one'] = len(ratios[np.nonzero(ratios < 1.0)]) * 1.0 / (len(ratios) * 1.0)
+            trading_stats['prop_ratios_equal_to_one'] = len(ratios[np.nonzero(ratios == 1.0)]) * 1.0 / (len(ratios) * 1.0)
+            trading_stats['mean_holding_time'] = np.mean(np.array(self._interface._ratio_time_end) - np.array(self._interface._ratio_time_start))
+            trading_stats['median_holding_time'] = np.median(np.array(self._interface._ratio_time_end) - np.array(self._interface._ratio_time_start))
 
-            trading_stats['ratios'] = self._interface._ratios
-            trading_stats['ratio_times'] = self._interface._ratio_time_start
+            trading_stats['ratios'] = ratios
+            trading_stats['ratio_times'] = np.array(self._interface._ratio_time_start)
         else:
             trading_stats = None
 

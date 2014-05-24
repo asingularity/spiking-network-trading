@@ -29,12 +29,12 @@ class OptionsCheatingStrategy(OptionsStrategy):
         self._ratio_trigger = params_dict['ratio_trigger']
         self._predict_time_steps = params_dict['predict_time_steps']
         self._trade_options = params_dict['trade_options']
+        self._strike_price_deviation = params_dict['strike_price_deviation']
 
         # local variables used for options trading:
-        self._last_trade_point_was_long = False
-        self._last_trade_point_was_short = False
+        self._last_buy_time = -1000
 
-    def step(self, positions_dict):
+    def step(self, positions_dict, holding_symbols_list):
         '''
             do not look ahead if looking ahead goes beyond data max time!!!
             also: where should controls go for when to start/finish trading etc, close trades before end of day, etc, etc
@@ -56,6 +56,8 @@ class OptionsCheatingStrategy(OptionsStrategy):
 
         '''
 
+        holding_now = len(holding_symbols_list) > 0
+
         action_list = []
         symbol_list = []
         close_all = False
@@ -71,14 +73,12 @@ class OptionsCheatingStrategy(OptionsStrategy):
 
                 if not np.isnan(current_value) and not np.isnan(future_value):
                     buy_now = False
-                    if future_value / current_value > self._ratio_trigger and not (self._last_trade_point_was_long):
+                    if future_value / current_value > self._ratio_trigger and not holding_now:
                         buy_now = True
-                        self._last_trade_point_was_long = True
-                        self._last_trade_point_was_short = False
-                    elif current_value / future_value > self._ratio_trigger and not (self._last_trade_point_was_short):
+                        self._last_buy_time = self._data_source.get_time_step()
+                    elif current_value / future_value > self._ratio_trigger and not holding_now:
                         buy_now = True
-                        self._last_trade_point_was_long = False
-                        self._last_trade_point_was_short = True
+                        self._last_buy_time = self._data_source.get_time_step()
                     else:
                         pass
 
@@ -86,14 +86,19 @@ class OptionsCheatingStrategy(OptionsStrategy):
                         close_all = True
                         action_list = ['buy', 'buy']
 
-                        P_strike_price = round(current_value - 2.0)
-                        C_strike_price = round(current_value + 2.0)
+                        P_strike_price = round(current_value) - self._strike_price_deviation  # + 2
+                        C_strike_price = round(current_value) + self._strike_price_deviation  # - 2
+
                         P_symbol = self._base_symbol + "   140621P00" + str(int(P_strike_price)) + "000"
                         C_symbol = self._base_symbol + "   140621C00" + str(int(C_strike_price)) + "000"
 
                         symbol_list = [P_symbol, C_symbol]
                 else:
                     pass
+
+                if holding_now and self._data_source.get_time_step() > self._last_buy_time + self._predict_time_steps:
+                    close_all = True
+
             else:
                 current_value = self._data_source.get_current_value_list(symbol_list=[self._base_symbol])[0]
                 future_value = self._data_source.get_future_value_list(symbol_list=[self._base_symbol], steps_ahead=self._predict_time_steps)[0]
@@ -107,7 +112,7 @@ class OptionsCheatingStrategy(OptionsStrategy):
                     else:
                         pass
 
-        if self._data_source.get_time_step_in_day() == 23400 - self._skip_end_steps:
+        if self._data_source.get_time_step_in_day() >= 23400 - self._skip_end_steps:
             close_all = True
             action_list = []
             symbol_list = []

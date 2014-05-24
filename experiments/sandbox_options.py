@@ -40,8 +40,9 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
     if use_cheating_strategy:
         strategy = OptionsCheatingStrategy(data_source=data_source,
                                            params_dict={'skip_begin_steps': 600, 'skip_end_steps': 300,
-                                                        'base_symbol': 'IWM', 'ratio_trigger': 1.001,
-                                                        'predict_time_steps': 128, 'trade_options': True})
+                                                        'base_symbol': 'IWM', 'ratio_trigger': 1.004,
+                                                        'predict_time_steps': 512, 'trade_options': True,
+                                                        'strike_price_deviation': 2})
     else:
         strategy = OptionsParallelEncoderStrategy(data_source=data_source,
                                                   params_dict={'base_symbol': 'IWM', 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
@@ -95,6 +96,7 @@ if __name__ == '__main__':
 
     #run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM', 'IWM   140621C00109000', 'IWM   140621P00109000'], date_list=['2014-05-22'], max_time_steps=5000)
 
-    run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-21'])  # max_time_steps=10000)
+    run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-14', '2014-05-15', '2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
+    # , max_time_steps=6000)
 
     #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)

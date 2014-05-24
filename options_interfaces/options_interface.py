@@ -91,7 +91,9 @@ class OptionsInterface(object):
         '''
         '''
         if symbol in self._positions and self._positions[symbol] is not None:
-            self._ratios.append(self._calculate_ratio(symbol))
+            ratio = self._calculate_ratio(symbol)
+            assert not np.isnan(ratio), 'ERROR: ratio should not be nan!'
+            self._ratios.append(ratio)
             self._ratio_time_start.append(self._position_start_times[symbol])
             self._ratio_time_end.append(self._data_source.get_time_step())
             self._close(symbol, self._positions[symbol])
@@ -113,7 +115,8 @@ class OptionsInterface(object):
         if close_all:
             k = 0
             for symbol in self._positions:
-                self._close_and_calc_profit(symbol)
+                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                    self._close_and_calc_profit(symbol)
 
         assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length!"
 
@@ -122,20 +125,23 @@ class OptionsInterface(object):
             symbol = symbol_list[k]
 
             if action == 'buy':
-                self._close_and_calc_profit(symbol)
-                self._buy(symbol)
-                [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
-                self._positions[symbol] = LONG
-                self._position_start_times[symbol] = self._data_source.get_time_step()
+                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                    self._close_and_calc_profit(symbol)
+                    self._buy(symbol)
+                    [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
+                    self._positions[symbol] = LONG
+                    self._position_start_times[symbol] = self._data_source.get_time_step()
             elif action == 'short_sell':
-                self._close_and_calc_profit(symbol)
-                assert len(symbol) < 5, 'cannot short sell an option!'
-                self._short_sell(symbol)
-                [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
-                self._positions[symbol] = SHORT
-                self._position_start_times[symbol] = self._data_source.get_time_step()
+                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                    self._close_and_calc_profit(symbol)
+                    assert len(symbol) < 5, 'cannot short sell an option!'
+                    self._short_sell(symbol)
+                    [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
+                    self._positions[symbol] = SHORT
+                    self._position_start_times[symbol] = self._data_source.get_time_step()
             elif action == 'close':
-                self._close_and_calc_profit(symbol)
+                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                    self._close_and_calc_profit(symbol)
             else:
                 print 'WARNING: unrecognized action: ' + str(action) + ' for symbol: ' + str(symbol)
 
@@ -146,20 +152,21 @@ class OptionsInterface(object):
 
     def finalize_outputs(self):
         if self._output_folder is not None:
-            self._ratios = np.array(self._ratios)
-            self._ratio_time_start = np.array(self._ratio_time_start)
-            self._ratio_time_end = np.array(self._ratio_time_end)
+            ratios = np.array(self._ratios)
+            ratio_time_start = np.array(self._ratio_time_start)
+            # ratio_time_end = np.array(self._ratio_time_end)
 
-            ratios = self._ratios
-            ratio_times = self._ratio_time_start
+            ratio_times = ratio_time_start
 
             file_name = 'ratios_'
 
             fig1 = plt.figure(figsize=(14, 8))
 
             ax1 = fig1.add_subplot(1, 1, 1)
+
+            # THIS SHOULD BE AVERAGED FOR PARALLEL TRADES, NOT ALL MULTIPLIED
             ax1.plot(ratio_times, np.cumprod(ratios), 'r.-')
             ax1.axhline(y=1.0)
 
-            fig1.savefig(self._output_folder + '/' + file_name + '.png', dpi=100)
+            fig1.savefig(self._output_folder + '/' + file_name + '_' + str(self._data_source.get_time_step()) + '_.png', dpi=100)
             plt.close('all')
