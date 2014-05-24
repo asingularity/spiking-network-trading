@@ -24,7 +24,8 @@ class OptionsStrategy:
     def step(self, positions_dict):
         action_list = []
         symbol_list = []
-        return action_list, symbol_list
+        close_all = False
+        return action_list, symbol_list, close_all
 
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder

@@ -65,9 +65,9 @@ class OptionsSystem(object):
 
         for dt in range(0, run_time):
             #action_list, symbol_list = self._strategy.step(self._interface.get_holding_symbols_list(), self._interface.get_holding_positions_list(), self._interface.get_holding_times_list())
-            action_list, symbol_list = self._strategy.step(self._interface.get_positions_dict())
+            action_list, symbol_list, close_all = self._strategy.step(self._interface.get_positions_dict())
             if action_list is not None:
-                self._interface.execute(action_list, symbol_list)
+                self._interface.execute(action_list, symbol_list, close_all)
             self._data_source.step()
             self.t += 1
 
@@ -75,7 +75,7 @@ class OptionsSystem(object):
                 print 't: ' + str(self.t)
 
         # in interface, symbol_list=None by default, and if it is none, check for "close_all"
-        self._interface.execute(['close_all'])
+        self._interface.execute(action_list=[], symbol_list=[], close_all=True)
 
         self._interface.finalize_outputs()
         self._strategy.finalize_outputs()

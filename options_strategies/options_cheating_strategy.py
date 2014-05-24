@@ -30,6 +30,8 @@ class OptionsCheatingStrategy(OptionsStrategy):
         self._predict_time_steps = params_dict['predict_time_steps']
         self._trade_options = params_dict['trade_options']
 
+        # local variables used for options trading:
+
     def step(self, positions_dict):
         '''
             do not look ahead if looking ahead goes beyond data max time!!!
@@ -39,12 +41,33 @@ class OptionsCheatingStrategy(OptionsStrategy):
             finish this, add commissions stuff to interface historical
         '''
 
-        action_list = None
-        symbol_list = None
+        action_list = []
+        symbol_list = []
+        close_all = False
 
         if self._data_source.get_time_step_in_day() > self._skip_begin_steps and self._data_source.get_time_step_in_day() < 23400 - self._skip_begin_steps:
             if self._trade_options:
-                pass
+                current_value = self._data_source.get_current_value_list(symbol_list=[self._base_symbol])[0]
+                future_value = self._data_source.get_future_value_list(symbol_list=[self._base_symbol], steps_ahead=self._predict_time_steps)[0]
+
+                # close all positions
+                # pick option closest to stock price
+                # buy both P and C
+
+                if not np.isnan(current_value) and not np.isnan(future_value):
+                    if future_value / current_value > self._ratio_trigger and not (self._base_symbol in positions_dict and positions_dict[self._base_symbol] == LONG):
+                        close_all = True
+                        action_list = ['buy']
+                        symbol_list = [self._base_symbol]
+                    elif current_value / future_value > self._ratio_trigger and not (self._base_symbol in positions_dict and positions_dict[self._base_symbol] == SHORT):
+                        close_all = True
+                        action_list = ['buy']
+                        symbol_list = [self._base_symbol]
+                    else:
+                        pass
+
+                else:
+                    pass
             else:
                 current_value = self._data_source.get_current_value_list(symbol_list=[self._base_symbol])[0]
                 future_value = self._data_source.get_future_value_list(symbol_list=[self._base_symbol], steps_ahead=self._predict_time_steps)[0]
@@ -59,10 +82,11 @@ class OptionsCheatingStrategy(OptionsStrategy):
                         pass
 
         if self._data_source.get_time_step_in_day() == 23400 - self._skip_end_steps:
-            action_list = ['close_all']
-            symbol_list = None
+            close_all = True
+            action_list = []
+            symbol_list = []
 
-        return action_list, symbol_list
+        return action_list, symbol_list, close_all
 
     def finalize_outputs(self):
         pass
