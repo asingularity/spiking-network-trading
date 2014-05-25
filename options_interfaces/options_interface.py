@@ -119,8 +119,7 @@ class OptionsInterface(object):
 
             sum_ratios = 0
             num_ratios = 0
-            print 'closing all: '
-            print self._data_source.get_time_step()
+
             for symbol in self._positions:
                 if self._positions[symbol] is not None:
                     if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
@@ -128,39 +127,55 @@ class OptionsInterface(object):
                         num_ratios += 1
                         position_start_time = self._position_start_times[symbol]
             if num_ratios > 0:
-                print 'closed some'
+                print 'closed all: '
+                print self._data_source.get_time_step()
+                
+                assert num_ratios == 0 or num_ratios == 2, 'ERROR: strategy should make 2 trades at once'
+                
                 self._ratios.append((sum_ratios * 1.0) / (num_ratios * 1.0))
                 self._ratio_time_start.append(position_start_time)
                 self._ratio_time_end.append(self._data_source.get_time_step())
-
-        assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length!"
+        
+        assert len(action_list) == len(symbol_list), "ERROR: action and symbol list must be same length! " + str(action_list) + ' ' + str(symbol_list)
 
         k = 0
-        for action in action_list:
-            symbol = symbol_list[k]
+ 
+        any_nan = False
+        for symbol in symbol_list:
+             if np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                 any_nan = True
+        
+        if any_nan:
+            print 'ERROR: NAN DETECTED ON BUY! t: ' + str(self._data_source.get_time_step_in_day())
+            print 'symbol_list: ' + str(symbol_list)
+            print 'action_list: ' + str(action_list)
 
-            if action == 'buy':
-                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
-                    self._close_and_calc_profit(symbol)
-                    self._buy(symbol)
-                    [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
-                    self._positions[symbol] = LONG
-                    self._position_start_times[symbol] = self._data_source.get_time_step()
-            elif action == 'short_sell':
-                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
-                    self._close_and_calc_profit(symbol)
-                    assert len(symbol) < 5, 'cannot short sell an option!'
-                    self._short_sell(symbol)
-                    [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
-                    self._positions[symbol] = SHORT
-                    self._position_start_times[symbol] = self._data_source.get_time_step()
-            elif action == 'close':
-                if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
-                    self._close_and_calc_profit(symbol)
-            else:
-                print 'WARNING: unrecognized action: ' + str(action) + ' for symbol: ' + str(symbol)
+        else:
+            for action in action_list:
+                symbol = symbol_list[k]
 
-            k += 1
+                if action == 'buy':
+                    if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                        self._close_and_calc_profit(symbol)
+                        self._buy(symbol)
+                        [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
+                        self._positions[symbol] = LONG
+                        self._position_start_times[symbol] = self._data_source.get_time_step()
+                elif action == 'short_sell':
+                    if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                        self._close_and_calc_profit(symbol)
+                        assert len(symbol) < 5, 'cannot short sell an option!'
+                        self._short_sell(symbol)
+                        [self._initial_prices[symbol]] = self._data_source.get_current_value_list(symbol_list=[symbol])
+                        self._positions[symbol] = SHORT
+                        self._position_start_times[symbol] = self._data_source.get_time_step()
+                elif action == 'close':
+                    if not np.isnan(self._data_source.get_current_value_list(symbol_list=[symbol])[0]):
+                        self._close_and_calc_profit(symbol)
+                else:
+                    print 'WARNING: unrecognized action: ' + str(action) + ' for symbol: ' + str(symbol)
+
+                k += 1
 
     def set_output_folder(self, output_folder):
         self._output_folder = output_folder

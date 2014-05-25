@@ -63,7 +63,7 @@ class OptionsCheatingStrategy(OptionsStrategy):
         symbol_list = []
         close_all = False
 
-        if self._data_source.get_time_step_in_day() > self._skip_begin_steps and self._data_source.get_time_step_in_day() < 23400 - self._skip_begin_steps:
+        if self._data_source.get_time_step_in_day() > self._skip_begin_steps and self._data_source.get_time_step_in_day() < 23400 - self._skip_end_steps:
             if self._trade_options:
                 current_value = self._data_source.get_current_value_list(symbol_list=[self._base_symbol])[0]
                 future_value = self._data_source.get_future_value_list(symbol_list=[self._base_symbol], steps_ahead=self._predict_time_steps)[0]
@@ -87,15 +87,15 @@ class OptionsCheatingStrategy(OptionsStrategy):
                         close_all = True
                         action_list = ['buy', 'buy']
 
-                        P_strike_price = round(current_value) - self._put_strike_price_deviation  # + 2
-                        C_strike_price = round(current_value) + self._call_strike_price_deviation  # - 2
+                        P_strike_price = round(current_value) - self._put_strike_price_deviation
+                        C_strike_price = round(current_value) + self._call_strike_price_deviation
 
                         P_symbol = self._base_symbol + "   140621P00" + str(int(P_strike_price)) + "000"
                         C_symbol = self._base_symbol + "   140621C00" + str(int(C_strike_price)) + "000"
-
+                        
                         symbol_list = [P_symbol, C_symbol]
                 else:
-                    pass
+                    print 'ERROR: FOUND NAN IN STOCK DATA'
 
                 if holding_now and self._data_source.get_time_step() > self._last_buy_time + self._predict_time_steps:
                     close_all = True

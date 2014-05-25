@@ -2,9 +2,10 @@
 import pymysql as sql
 import numpy as np
 
+import net.net_utils.mysql_params as mysql_params
 from net.options_data_sources.options_data_source import OptionsDataSource
 
-conn = sql.connect(host="10.0.1.7", port=3306, user="remoteuser", passwd="make34money4644", db="money")
+conn = sql.connect(host=mysql_params.host, port=mysql_params.port, user=mysql_params.user, passwd=mysql_params.passwd, db=mysql_params.db)
 
 
 class OptionsDataSourceHistoricalMysql(OptionsDataSource):
@@ -89,7 +90,8 @@ class OptionsDataSourceHistoricalMysql(OptionsDataSource):
             query = 'select close from tickdata where symbol = "' + symbol + '" and data_date = "' + self._current_date + ' 06:30:00" + interval ' + str(self._time_step_in_day) + ' second'
             res = self._cur.execute(query)
             if res == 0:
-                print 'MISSING DATA: ' + symbol + ' ' + str(self._current_date) + ', sec: ' + str(self._time_step_in_day)
+                pass
+                #print 'MISSING DATA: ' + symbol + ' ' + str(self._current_date) + ', sec: ' + str(self._time_step_in_day)
             else:
                 r = self._cur.fetchall()
                 return_data[k] = r[0][0]
