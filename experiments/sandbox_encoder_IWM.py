@@ -33,7 +33,7 @@ def run_trial(use_commissions, timescale_factor, base_foldername, desired_prod):
         intf = InterfaceHistorical(data_source=ds, params_dict={'use_commissions': use_commissions, 'trading_delay': 1})
         
     timescale_factor = timescale_factor
-    num_units = 100
+    num_units = 1
     weight_factor = 4.0  # 2.0
 
     alg = ParallelEncoderToSwitchingTraderAlgorithm(data_source=ds,
@@ -63,7 +63,7 @@ def run_experiment(delete_output_folders):
 
     #run_trial(use_commissions=False, timescale_factor=0.25, base_foldername=base_foldername, desired_prod=None)
     #run_trial(use_commissions=False, timescale_factor=0.25 * 0.25, base_foldername=base_foldername, desired_prod=None)
-    run_trial(use_commissions=False, timescale_factor=0.25 * 0.25 * 0.25, base_foldername=base_foldername, desired_prod=None)
+    run_trial(use_commissions=False, timescale_factor=pow(0.25, 3), base_foldername=base_foldername, desired_prod=None)
 
     if delete_output_folders:
         assert(os.path.exists(results_folder + '/' + base_foldername))
