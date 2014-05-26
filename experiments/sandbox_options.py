@@ -28,10 +28,10 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
     interface = OptionsInterfaceHistorical(data_source=data_source,
                                            params_dict={'include_commissions': True, 'include_spread': True, 'trading_delay': 1})
 
-    use_cheating_strategy = True
+    use_cheating_strategy = False
     timescale_factor = timescale_factor
-    num_units = 100
-    weight_factor = 4.0  # 2.0
+    num_units = 1
+    weight_factor = 4.0
 
     # should the strategy check for enough data (options surrounding stock price over requested data length) to execute the strategy?
 
@@ -44,10 +44,18 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
                                                         'call_strike_price_deviation': 3, 'put_strike_price_deviation': 3})
     else:
         strategy = OptionsParallelEncoderStrategy(data_source=data_source,
-                                                  params_dict={'base_symbol': 'IWM', 'bandwidth': (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                               'num_units': num_units, 'input_weight': 1.0,
+                                                  params_dict={'skip_begin_steps': 600,
+                                                               'skip_end_steps': 600,
+                                                               'base_symbol': 'IWM',
+                                                               'trade_options': True,
+                                                               'call_strike_price_deviation': 3,
+                                                               'put_strike_price_deviation': 3,
+                                                               'bandwidth': 0.25 * (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                                               'num_units': num_units, 
+                                                               'input_weight': 1.0,
                                                                'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
-                                                               'max_inter_weight': 0.0, 'pulse_rate': 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
+                                                               'max_inter_weight': 0.0, 
+                                                               'pulse_rate': 0.25 * 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
                                                                'max_deriv': 0.0005 * 0.25 * timescale_factor})
 
     trading_sys = OptionsSystem(data_source=data_source, interface=interface, strategy=strategy, base_output_folder_name=base_foldername, output_folder_name=None)
@@ -116,7 +124,9 @@ if __name__ == '__main__':
      
     #run_data_source_test(base_foldername=base_foldername, symbol_list=symbol_list, date_list=date_list)  # , max_time_steps=23400)
 
-    run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-14', '2014-05-15', '2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
+    run_trial(timescale_factor=pow(0.25, 3), base_foldername=base_foldername, date_list=['2014-05-14', '2014-05-15', '2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
+    #run_trial(timescale_factor=pow(0.25, 3), base_foldername=base_foldername, date_list=['2014-05-14'], max_time_steps=23400)
+    
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-19'], max_time_steps=23400)
     
