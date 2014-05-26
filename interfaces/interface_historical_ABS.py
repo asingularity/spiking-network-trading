@@ -47,8 +47,12 @@ class InterfaceHistoricalABS(Interface):
                         self.ratios.append((self.close_price * self.shares - commissions - self.spread_amount * self.shares) / (self.open_price * self.shares))
                     self.ratio_times.append(self.data_source.get_current_time())
                 else:
-                    #print 'ratio: ' + str(self.open_price / self.close_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
-                    self.ratios.append(max(self.open_price / self.close_price, self.close_price / self.open_price))
+                    if self.close_price > self.open_price:
+                        self.ratios.append(self.close_price / self.open_price)
+                    else:
+                        self.ratios.append(self.open_price / self.close_price)
+                    
+                    #self.ratios.append(max(self.open_price / self.close_price, self.close_price / self.open_price))
                     self.ratio_times.append(self.data_source.get_current_time())
             else:
                 if self.use_commissions:
@@ -60,8 +64,12 @@ class InterfaceHistoricalABS(Interface):
                         self.ratios.append((self.close_price * self.shares - commissions - self.spread_amount * self.shares) / (self.open_price * self.shares))
                     self.ratio_times.append(self.data_source.get_current_time())
                 else:
-                    #print 'ratio: ' + str(self.close_price / self.open_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
-                    self.ratios.append(max(self.open_price / self.close_price, self.close_price / self.open_price))
+                    if self.close_price > self.open_price:
+                        self.ratios.append(self.close_price / self.open_price)
+                    else:
+                        self.ratios.append(self.open_price / self.close_price)
+                    
+                    #self.ratios.append(max(self.open_price / self.close_price, self.close_price / self.open_price))
                     self.ratio_times.append(self.data_source.get_current_time())
 
     def _buy(self, data_index):

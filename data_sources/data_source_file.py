@@ -30,8 +30,11 @@ class DataSourceFile(DataSource):
                 else:
                     a = np.array(a['close'][skip_steps::]).flatten()
             else:
-                a = np.loadtxt(data_file)
-                a = np.array(a['close'][skip_steps::]).flatten()
+                if data_file == 'DATA/IWM_7_days.dat':
+                    a = np.loadtxt(data_file)
+                else:
+                    a = np.loadtxt(data_file)
+                    a = np.array(a['close'][skip_steps::]).flatten()
 
             if self.all_data is None:
                 self.all_data = np.zeros((len(data_file_list), a.shape[0]))
