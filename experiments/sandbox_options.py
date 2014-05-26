@@ -82,8 +82,8 @@ def run_data_source_test(base_foldername, symbol_list, date_list, max_time_steps
         
         for k in range(len(symbol_list)):
             if np.isnan(new_data[k]):
-                if data_source.get_time_step_in_day() > 600:
-                    print 'missing data: ' + str(data_source._current_date) + ' ' + symbol_list[k] + ' ' + str(data_source.get_time_step_in_day())
+                #if data_source.get_time_step_in_day() > 600:
+                print 'missing data: ' + str(data_source._current_date) + ' ' + symbol_list[k] + ' ' + str(data_source.get_time_step_in_day())
             
         data_for_plotting[step, :] = new_data[:]
         if step % 5850 == 0:
