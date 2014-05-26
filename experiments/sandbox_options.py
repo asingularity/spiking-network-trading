@@ -26,7 +26,7 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
     # we also have to handle missing data (query returns nothing) - either skip this trade, or assume price same as last price?
 
     interface = OptionsInterfaceHistorical(data_source=data_source,
-                                           params_dict={'include_commissions': False, 'include_spread': True, 'trading_delay': 1})
+                                           params_dict={'include_commissions': True, 'include_spread': True, 'trading_delay': 1})
 
     use_cheating_strategy = True
     timescale_factor = timescale_factor
@@ -38,7 +38,7 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
     if use_cheating_strategy:
         strategy = OptionsCheatingStrategy(data_source=data_source,
                                            params_dict={'skip_begin_steps': 600, 'skip_end_steps': 600,
-                                                        'base_symbol': 'IWM', 'ratio_trigger': 1.004,
+                                                        'base_symbol': 'IWM', 'ratio_trigger': 1.006,
                                                         'predict_time_steps': int(1024), 'trade_options': True,
                                                         'call_strike_price_deviation': 3, 'put_strike_price_deviation': 3})
     else:
