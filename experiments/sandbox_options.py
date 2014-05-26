@@ -54,15 +54,15 @@ def run_trial(base_foldername, date_list):
                                                                'skip_end_steps': 600,
                                                                'base_symbol': 'IWM',
                                                                'trade_options': True,
-                                                               'call_strike_price_deviation': 0,
-                                                               'put_strike_price_deviation': 0,
+                                                               'call_strike_price_deviation': 1,
+                                                               'put_strike_price_deviation': 1,
                                                                'bandwidth': 0.5 * (20.0 / 1024.0) * 0.025 * timescale_factor,
                                                                'num_units': num_units, 
                                                                'input_weight': 1.0,
                                                                'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
                                                                'max_inter_weight': 0.0, 
                                                                'pulse_rate': 0.5 * 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                               'max_deriv': 0.00005 * 0.25 * timescale_factor})
+                                                               'max_deriv': 0.00025 * 0.25 * timescale_factor})
 
     trading_sys = OptionsSystem(data_source=data_source, interface=interface, strategy=strategy, base_output_folder_name=base_foldername, output_folder_name=None)
     sys_foldername = trading_sys.run()
