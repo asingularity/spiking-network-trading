@@ -70,7 +70,7 @@ class OptionsInterfaceHistorical(OptionsInterface):
         shares_per_contract = 100
         spread_per_share = 0.01
         
-        standard_commissions = False
+        standard_commissions = True
         
         if self._include_commissions:
             if self._positions[symbol] == LONG:
