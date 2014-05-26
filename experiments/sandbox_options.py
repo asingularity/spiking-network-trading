@@ -36,10 +36,11 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
     # should the strategy check for enough data (options surrounding stock price over requested data length) to execute the strategy?
 
     if use_cheating_strategy:
+        predict_time_steps = 1024
         strategy = OptionsCheatingStrategy(data_source=data_source,
-                                           params_dict={'skip_begin_steps': 600, 'skip_end_steps': 600,
+                                           params_dict={'skip_begin_steps': 600, 'skip_end_steps': predict_time_steps + 1,
                                                         'base_symbol': 'IWM', 'ratio_trigger': 1.006,
-                                                        'predict_time_steps': int(1024), 'trade_options': True,
+                                                        'predict_time_steps': int(predict_time_steps), 'trade_options': True,
                                                         'call_strike_price_deviation': 3, 'put_strike_price_deviation': 3})
     else:
         strategy = OptionsParallelEncoderStrategy(data_source=data_source,
@@ -92,9 +93,10 @@ def run_data_source_test(base_foldername, symbol_list, date_list, max_time_steps
     fig1 = plt.figure(figsize=(20, 10))
     ax1 = fig1.add_subplot(2, 1, 1)
     ax1.plot(data_for_plotting[:, 0])
-    ax2 = fig1.add_subplot(2, 1, 2)
-    ax2.plot(data_for_plotting[:, 1::])
-    fig1.savefig(base_output_folder + '/' + 'DataSource.png', dpi=100)
+    if data_for_plotting.shape[1] > 1:
+        ax2 = fig1.add_subplot(2, 1, 2)
+        ax2.plot(data_for_plotting[:, 1::])
+    fig1.savefig(base_output_folder + '/' + 'DataSource_symbol_start_' + str(symbol_list[0]) + '_date_start_' + str(date_list[0]) + '.png', dpi=100)
     plt.close('all')
 
 if __name__ == '__main__':
@@ -108,12 +110,15 @@ if __name__ == '__main__':
                    "IWM   140621C00110000", "IWM   140621P00111000", "IWM   140621C00111000",
                    "IWM   140621P00112000", "IWM   140621C00112000", "IWM   140621P00113000", 
                    "IWM   140621C00113000", "IWM   140621P00114000", "IWM   140621C00114000"]
-                   
+    
+    #for date in date_list:
+    #    run_data_source_test(base_foldername=base_foldername, symbol_list=['IWM'], date_list=[date])
+     
     #run_data_source_test(base_foldername=base_foldername, symbol_list=symbol_list, date_list=date_list)  # , max_time_steps=23400)
 
     run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-14', '2014-05-15', '2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-19'], max_time_steps=23400)
-
+    
     # '2014-05-14', '2014-05-15',
     #run_trial(timescale_factor=0.25 * 0.25, base_foldername=base_foldername)
