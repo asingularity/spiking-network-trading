@@ -16,22 +16,22 @@ from net.options_strategies.options_cheating_strategy import OptionsCheatingStra
 from net.options_systems.options_system import OptionsSystem
 
 
-def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None):
-
+def run_trial(base_foldername, date_list):
+    
+    max_time_steps=None
+    
     data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_list': date_list, 'max_time_steps': max_time_steps})
     # need an analysis that shows for the above set of data what the available options are - chart or graph. how many options above, below the stock price
 
     # how should we specify spread? it changes for every option...
     # can we derive spread as a function of high, low?
     # we also have to handle missing data (query returns nothing) - either skip this trade, or assume price same as last price?
+    
+    use_cheating_strategy = True
+    include_commissions = True
 
     interface = OptionsInterfaceHistorical(data_source=data_source,
-                                           params_dict={'include_commissions': True, 'include_spread': True, 'trading_delay': 1})
-
-    use_cheating_strategy = False
-    timescale_factor = timescale_factor
-    num_units = 1
-    weight_factor = 4.0
+                                           params_dict={'include_commissions': include_commissions, 'include_spread': True, 'trading_delay': 1})
 
     # should the strategy check for enough data (options surrounding stock price over requested data length) to execute the strategy?
 
@@ -43,6 +43,9 @@ def run_trial(timescale_factor, base_foldername, date_list, max_time_steps=None)
                                                         'predict_time_steps': int(predict_time_steps), 'trade_options': True,
                                                         'call_strike_price_deviation': 3, 'put_strike_price_deviation': 3})
     else:
+        num_units = 1
+        weight_factor = 4.0
+        timescale_factor=pow(0.25, 3)
         strategy = OptionsParallelEncoderStrategy(data_source=data_source,
                                                   params_dict={'skip_begin_steps': 600,
                                                                'skip_end_steps': 600,
@@ -124,7 +127,7 @@ if __name__ == '__main__':
      
     #run_data_source_test(base_foldername=base_foldername, symbol_list=symbol_list, date_list=date_list)  # , max_time_steps=23400)
 
-    run_trial(timescale_factor=pow(0.25, 3), base_foldername=base_foldername, date_list=['2014-05-14', '2014-05-15', '2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
+    run_trial(base_foldername=base_foldername, date_list=['2014-05-14', '2014-05-15', '2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
     #run_trial(timescale_factor=pow(0.25, 3), base_foldername=base_foldername, date_list=['2014-05-14'], max_time_steps=23400)
     
     #run_trial(timescale_factor=0.25, base_foldername=base_foldername, date_list=['2014-05-16', '2014-05-19', '2014-05-20', '2014-05-21', '2014-05-22'])
