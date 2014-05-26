@@ -74,7 +74,10 @@ class OptionsSystem(object):
             if self.t % 5850 == 0:
                 print 't: ' + str(self.t)
                 self._interface.finalize_outputs()
-
+            
+            if self.t % 23400 == 0:
+                self._strategy.finalize_outputs()
+            
         # in interface, symbol_list=None by default, and if it is none, check for "close_all"
         self._interface.execute(action_list=[], symbol_list=[], close_all=True)
 

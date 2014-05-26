@@ -18,8 +18,11 @@ from net.options_systems.options_system import OptionsSystem
 
 
 def run_trial(base_foldername, date_list):
+    max_time_steps=None
+    #max_time_steps=23400
     
-    max_time_steps=23400
+    use_cheating_strategy = False
+    include_commissions = False
     
     data_source = OptionsDataSourceHistoricalMysql(params_dict={'date_list': date_list, 'max_time_steps': max_time_steps})
     # need an analysis that shows for the above set of data what the available options are - chart or graph. how many options above, below the stock price
@@ -27,9 +30,6 @@ def run_trial(base_foldername, date_list):
     # how should we specify spread? it changes for every option...
     # can we derive spread as a function of high, low?
     # we also have to handle missing data (query returns nothing) - either skip this trade, or assume price same as last price?
-    
-    use_cheating_strategy = False
-    include_commissions = False
 
     interface = OptionsInterfaceHistorical(data_source=data_source,
                                            params_dict={'include_commissions': include_commissions, 'include_spread': True, 'trading_delay': 1})
@@ -46,29 +46,30 @@ def run_trial(base_foldername, date_list):
     else:
         num_units = 1
         weight_factor = 4.0
-        timescale_factor=pow(0.25, 1) # max_deriv 0.0005 * 0.25 * timescale_factor
-        #timescale_factor=1.0
+        #timescale_factor=0.25 #pow(0.25, 1) # max_deriv 0.0005 * 0.25 * timescale_factor
+        timescale_factor=1.0
         
         strategy = OptionsParallelEncoderStrategy(data_source=data_source,
                                                   params_dict={'skip_begin_steps': 600,
                                                                'skip_end_steps': 600,
                                                                'base_symbol': 'IWM',
                                                                'trade_options': True,
-                                                               'call_strike_price_deviation': 3,
-                                                               'put_strike_price_deviation': 3,
+                                                               'call_strike_price_deviation': 0,
+                                                               'put_strike_price_deviation': 0,
                                                                'bandwidth': 0.5 * (20.0 / 1024.0) * 0.025 * timescale_factor,
                                                                'num_units': num_units, 
                                                                'input_weight': 1.0,
                                                                'min_inter_weight': -0.01 * 0.25 * weight_factor * (100.0 / float(num_units)),
                                                                'max_inter_weight': 0.0, 
                                                                'pulse_rate': 0.5 * 2.0 * (20.0 / 1024.0) * 0.025 * timescale_factor,
-                                                               'max_deriv': 0.0005 * 0.25 * timescale_factor})
+                                                               'max_deriv': 0.00005 * 0.25 * timescale_factor})
 
     trading_sys = OptionsSystem(data_source=data_source, interface=interface, strategy=strategy, base_output_folder_name=base_foldername, output_folder_name=None)
     sys_foldername = trading_sys.run()
     assert os.path.exists(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat')
     
     shutil.copyfile('./net/experiments/sandbox_options.py', results_folder + '/' + base_foldername + '/' + sys_foldername + '/sandbox_options.py')
+    
     #f = open(results_folder + '/' + base_foldername + '/' + sys_foldername + '/trading_stats.dat', 'r')
     #trading_stats = pickle.load(f)
     #f.close()
