@@ -70,22 +70,28 @@ class OptionsInterfaceHistorical(OptionsInterface):
         shares_per_contract = 100
         spread_per_share = 0.01
         
+        standard_commissions = False
+        
         if self._include_commissions:
             if self._positions[symbol] == LONG:
-                if initial_price < 0.05:
-                    initial_commission = 0.25
-                elif initial_price < 0.10:
-                    initial_commission = 0.5
-                else:
-                    initial_commission = 0.70
+                if standard_commissions:
+                    if initial_price < 0.05:
+                        initial_commission = 0.25
+                    elif initial_price < 0.10:
+                        initial_commission = 0.5
+                    else:
+                        initial_commission = 0.70
 
-                if current_price < 0.05:
-                    current_commission = 0.25
-                elif current_price < 0.10:
-                    current_commission = 0.5
+                    if current_price < 0.05:
+                        current_commission = 0.25
+                    elif current_price < 0.10:
+                        current_commission = 0.5
+                    else:
+                        current_commission = 0.70
                 else:
-                    current_commission = 0.70
-            
+                    initial_commission = 0.075
+                    current_commission = 0.075
+                
                 starting_amount = cash
                 contracts = int(cash / (initial_price * shares_per_contract))
                 
