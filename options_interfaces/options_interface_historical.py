@@ -98,7 +98,7 @@ class OptionsInterfaceHistorical(OptionsInterface):
                 cash -= 1.0 * contracts * (initial_price * shares_per_contract)
                 cash -= contracts * initial_commission
                 
-                cash += 1.0 * contracts * (current_price * shares_per_contract)
+                cash += 1.0 * contracts * ((current_price - spread_per_share) * shares_per_contract)
                 cash -= contracts * current_commission
                 
                 money_left = cash
