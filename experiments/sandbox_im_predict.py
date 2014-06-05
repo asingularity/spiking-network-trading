@@ -9,7 +9,13 @@ from net.data_sources.data_source_file import DataSourceFile
 from net.prediction_routines.im_predict_routine import ImPredictionRoutine
 from net.net_utils.set_results_folder import results_folder
 
-#def run_batch_analysis():
+# run on following data, one function with good parameters for quarter-wave for each data file:
+#    product of sines
+#    MackyG17.dat
+#    EXPTCHAO.DAT
+#    Lorenz.dat
+#    random_walk_7_days.dat_filtered_32.dat
+#    IWM__7_days.dat_filtered_32.dat
 
 
 def asd():
