@@ -26,15 +26,20 @@ class ImPredictionRoutine(PredictionRoutine):
         self._num_training_points = params_dict['num_training_points']
         self._train_every_k_steps = params_dict['train_every_k_steps']
         self._max_delay_for_image = (self._im_pixels - 1) * self._d_length + (self._im_pixels - 1) * self._d_length
-
-        self._training_images_history = np.zeros((self._num_training_points + self._predict_steps_ahead, self._im_pixels * self._im_pixels))
+        self._max_time = max_time
+        
+        self._training_images_history = np.zeros((max_time, self._im_pixels * self._im_pixels))
         self._input_history = np.zeros(self._max_delay_for_image)  # has to be enough points exatly to make an image, which is max_delay_for_image
         self._output_history = np.zeros(self._num_training_points)  # used as desired output, for training. need num training points length.
 
         self._plot_images_on = params_dict['plot_images']
-        self._fig = plt.figure(figsize=(10, 10))
-        self._ax = self._fig.add_subplot(1, 1, 1)
-
+        self._fig = plt.figure(figsize=(20, 10))
+        self._ax_1 = self._fig.add_subplot(1, 2, 1)
+        self._ax_2 = self._fig.add_subplot(1, 2, 2)
+        
+        self._im = np.zeros((self._im_pixels, self._im_pixels))
+        self._W = np.zeros(self._im_pixels * self._im_pixels)
+        
         self._t_step = 0
 
     def step(self, curr_data_in, curr_data_out):
@@ -59,43 +64,45 @@ class ImPredictionRoutine(PredictionRoutine):
         # store output data
         self._output_history = np.roll(self._output_history, 1)
         self._output_history[0] = curr_data_out
-
+        
+        if self._t_step < self._max_delay_for_image:
+            self._im = np.roll(self._im, 1, axis=0)
+            self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[range(self._im_pixels)]) * 10.0)
+        
         # create image
         if self._t_step >= self._max_delay_for_image:
-            im = np.zeros((self._im_pixels, self._im_pixels))
+            self._im = np.roll(self._im, 1, axis=0)
+            self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[range(self._im_pixels)]) * 10.0)
 
-            for r in range(self._im_pixels):
-                delay_1 = r * self._d_length
-                for c in range(self._im_pixels):
-                    delay_2 = c * self._d_length
-                    f_r = self._input_history[delay_1]
-                    f_c = self._input_history[delay_1 + delay_2]
-                    assert delay_1 + delay_2 < self._input_history.shape[0]
-                    im[r, c] = tanh(self._G(f_r, f_c) * 10.0)
-
+            im = self._im.copy()
             im -= np.amin(im)
             im = im * 1.0 / np.amax(im)
 
             # plot input image
-            if self._plot_images_on and self._t % 27 == 0:
-                self._ax.cla()
-                self._ax.imshow(im)
+            if self._plot_images_on and self._t_step % 100 == 0:
+                self._ax_1.cla()
+                self._ax_1.imshow(im, interpolation='nearest')
+                    
+                self._ax_2.cla()
+                W_im = self._W.copy().reshape((self._im_pixels, self._im_pixels))
+                W_im -= np.amin(W_im)
+                W_im = W_im * 1.0 / np.amax(W_im)
 
-                Filename = results_folder + '/out_' + str(self._t) + '.png'
+                self._ax_2.imshow(W_im, interpolation="nearest")
+                
+                Filename = results_folder + '/out_' + str(self._t_step) + '.png'
                 self._fig.savefig(Filename, dpi=100)
 
-            # update training images history, desired outputs history
-            self._training_images_history = np.roll(self._training_images_history, 1, 0)
-            self._training_images_history[0, :] = im.flatten()
-
+            self._training_images_history[self._t_step, :] = im.flatten()
+            
         # train on {assemble training images, desired outputs array}
-        if self._t >= train_start_time:
+        if self._t_step >= train_start_time:
 
-            # these should be right indexes, but verify
-            training_input = self._training_images_history[self._num_training_points + self._predict_steps_ahead - 1:self._predict_steps_ahead - 1:-1, :]
+            training_input = self._training_images_history[self._t_step - self._num_training_points - self._predict_steps_ahead + 1:self._t_step - self._predict_steps_ahead + 1, :]
+            
             training_output = self._output_history[self._num_training_points - 1::-1]
 
-            if self._t == train_start_time or self._t % self._train_every_k_steps == 0:
+            if self._t_step == train_start_time or self._t_step % self._train_every_k_steps == 0:
                 self._W = np.linalg.lstsq(training_input, training_output)[0]
             current_output = np.dot(self._W, im.flatten())
 
