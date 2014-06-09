@@ -40,7 +40,7 @@ class ImPredictionRoutine(PredictionRoutine):
         self._ax_1 = self._fig.add_subplot(1, 2, 1)
         self._ax_2 = self._fig.add_subplot(1, 2, 2)
         
-        self._im = np.zeros((self._im_pixels, self._im_pixels))
+        self._im = np.zeros((self._im_pixels * self._d_length, self._im_pixels))
         self._W = np.zeros(self._im_pixels * self._im_pixels)
         
         self._t_step = 0
@@ -70,6 +70,8 @@ class ImPredictionRoutine(PredictionRoutine):
         self._output_history[0] = curr_data_out
         
         if self._t_step < self._max_delay_for_image:
+            # THIS DOES NOT WORK- how can we make roll + any d_length work?
+            # *d_length pixels in one axis, then [::d_length] indexing for that axis, always roll by 1
             self._im = np.roll(self._im, 1, axis=0)
             self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(self._im_pixels)]) * 10.0)
         
@@ -79,6 +81,7 @@ class ImPredictionRoutine(PredictionRoutine):
             self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(self._im_pixels)]) * 10.0)
 
             im = self._im.copy()
+            im = im[::self._d_length, :]
             im -= np.amin(im)
             im = im * 1.0 / np.amax(im)
 
