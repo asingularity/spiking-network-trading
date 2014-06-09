@@ -27,7 +27,7 @@ class ImPredictionRoutine(PredictionRoutine):
         self._im_pixels = params_dict['im_pixels']
         self._num_training_points = params_dict['num_training_points']
         self._train_every_k_steps = params_dict['train_every_k_steps']
-        self._max_delay_for_image = (self._im_pixels - 1) * self._d_length * 2
+        self._max_delay_for_image = (self._im_pixels - 1) * self._d_length * 2 + 1
         self._max_time = max_time
         
         self._training_images_history = np.zeros((max_time, self._im_pixels * self._im_pixels))
@@ -73,18 +73,18 @@ class ImPredictionRoutine(PredictionRoutine):
             # THIS DOES NOT WORK- how can we make roll + any d_length work?
             # *d_length pixels in one axis, then [::d_length] indexing for that axis, always roll by 1
             self._im = np.roll(self._im, 1, axis=0)
-            self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(self._im_pixels)]) * 10.0)
+            self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(1, self._im_pixels + 1)]) * 10.0)
         
         # create image
         if self._t_step >= self._max_delay_for_image:
             self._im = np.roll(self._im, 1, axis=0)
-            self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(self._im_pixels)]) * 10.0)
-
+            self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(1, self._im_pixels + 1)]) * 10.0)
+            
             im = self._im.copy()
             im = im[::self._d_length, :]
             im -= np.amin(im)
             im = im * 1.0 / np.amax(im)
-
+            
             # plot input image
             if self._plot_images_on and self._t_step % self._plot_images_interval == 0:
                 self._ax_1.cla()
