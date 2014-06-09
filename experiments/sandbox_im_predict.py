@@ -59,8 +59,8 @@ def run_experiment(exp_number, test_time_steps):
     elif exp_number == 3:
        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False)
        params_dict={'predict_steps_ahead': 16,
-                    'im_pixels': 32, 
-                    'num_training_points': 1600,
+                    'im_pixels': 64, 
+                    'num_training_points': 800,
                     'train_every_k_steps': 80,
                     'd_length': 1,
                     'plot_images': True,
@@ -68,8 +68,8 @@ def run_experiment(exp_number, test_time_steps):
     elif exp_number == 4:
        dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_32.dat', normalize=False)
        params_dict={'predict_steps_ahead': 16,
-                    'im_pixels': 32, 
-                    'num_training_points': 1600,
+                    'im_pixels': 64, 
+                    'num_training_points': 800,
                     'train_every_k_steps': 80,
                     'd_length': 1,
                     'plot_images': True,
