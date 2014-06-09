@@ -58,21 +58,21 @@ def run_experiment(exp_number, test_time_steps):
                     'plot_images_interval': 200}
     elif exp_number == 3:
        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False)
-       params_dict={'predict_steps_ahead': 8,
-                    'im_pixels': 60, 
-                    'num_training_points': 800,
+       params_dict={'predict_steps_ahead': 16,
+                    'im_pixels': 32, 
+                    'num_training_points': 1600,
                     'train_every_k_steps': 80,
-                    'd_length': 4,
+                    'd_length': 1,
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 4:
        dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_32.dat', normalize=False)
-       params_dict={'predict_steps_ahead': 8,
-                    'im_pixels': 60, 
-                    'num_training_points': 800,
+       params_dict={'predict_steps_ahead': 16,
+                    'im_pixels': 32, 
+                    'num_training_points': 1600,
                     'train_every_k_steps': 80,
-                    'd_length': 4,
-                    'plot_images': False,
+                    'd_length': 1,
+                    'plot_images': True,
                     'plot_images_interval': 200}
     else:
         pass
@@ -116,6 +116,9 @@ def run_experiment(exp_number, test_time_steps):
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
     
+    actual_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
+    p_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
+    
     corr_coef_future = np.corrcoef(np.array([list(p_output), list(actual_output)]))[0, 1]
     corr_coef_present = np.corrcoef(np.array([list(p_output), list(actual_output_past)]))[0, 1]
 
@@ -132,6 +135,7 @@ def run_experiment(exp_number, test_time_steps):
     print errors_info
 
     ax.cla()
+    
     ax.plot(p_output, 'b.-')
     ax.plot(actual_output, 'k.-')
     ax.set_title(str(corr_info) + ' ' + str(errors_info))
@@ -144,12 +148,13 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 1600
+    t_time_steps = 1000 #1600
     
     #run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
     
-    run_experiment(exp_number=2, test_time_steps=t_time_steps)
+    #run_experiment(exp_number=2, test_time_steps=t_time_steps)
+    
     run_experiment(exp_number=3, test_time_steps=t_time_steps)
     run_experiment(exp_number=4, test_time_steps=t_time_steps)    
     
