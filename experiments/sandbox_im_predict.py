@@ -20,12 +20,12 @@ from net.net_utils.set_results_folder import results_folder
 #    IWM__7_days.dat_filtered_32.dat
 
 
-def load_data_file(filename, normalize=False):
+def load_data_file(filename, normalize=False, skip_steps=0):
     dat = np.loadtxt(filename)
     if normalize:
         dat -= np.amin(dat)
         dat = dat * 1.0 / np.amax(dat)
-    return dat
+    return dat[skip_steps::]
 
 
 def run_experiment(exp_number, test_time_steps):
@@ -57,21 +57,21 @@ def run_experiment(exp_number, test_time_steps):
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 3:
-       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False)
-       params_dict={'predict_steps_ahead': 16,
+       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
+       params_dict={'predict_steps_ahead': 256,
                     'im_pixels': 64, 
                     'num_training_points': 800,
-                    'train_every_k_steps': 80,
-                    'd_length': 1,
+                    'train_every_k_steps': 10,
+                    'd_length': 16,
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 4:
-       dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_32.dat', normalize=False)
-       params_dict={'predict_steps_ahead': 16,
+       dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
+       params_dict={'predict_steps_ahead': 256,
                     'im_pixels': 64, 
                     'num_training_points': 800,
-                    'train_every_k_steps': 80,
-                    'd_length': 1,
+                    'train_every_k_steps': 10,
+                    'd_length': 16,
                     'plot_images': True,
                     'plot_images_interval': 200}
     else:
@@ -116,8 +116,8 @@ def run_experiment(exp_number, test_time_steps):
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
     
-    actual_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
-    p_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
+    #actual_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
+    #p_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
     
     corr_coef_future = np.corrcoef(np.array([list(p_output), list(actual_output)]))[0, 1]
     corr_coef_present = np.corrcoef(np.array([list(p_output), list(actual_output_past)]))[0, 1]
@@ -148,7 +148,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 1000 #1600
+    t_time_steps = 2000 #1600
     
     #run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
