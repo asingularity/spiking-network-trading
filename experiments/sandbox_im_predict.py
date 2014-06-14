@@ -45,33 +45,34 @@ def run_experiment(exp_number, test_time_steps):
                       'num_training_points': 1800,
                       'train_every_k_steps': 80,
                       'd_length': 2,
-                      'plot_images': False,
+                      'plot_images': True,
                       'plot_images_interval': 200}
     elif exp_number == 2:
-       dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
-       params_dict={'predict_steps_ahead': 20,
-                    'im_pixels': 60, 
+       #dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
+       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
+       params_dict={'predict_steps_ahead': 32, #10
+                    'im_pixels': 60, # 180
                     'num_training_points': 800,
-                    'train_every_k_steps': 80,
-                    'd_length': 16,
+                    'train_every_k_steps': 10,
+                    'd_length': 4, # 10
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 3:
-       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 256,
-                    'im_pixels': 64, 
-                    'num_training_points': 800,
-                    'train_every_k_steps': 10,
-                    'd_length': 16,
+       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
+       params_dict={'predict_steps_ahead': 16,
+                    'im_pixels': 16, # 64 
+                    'num_training_points': 400,
+                    'train_every_k_steps': 20,
+                    'd_length': 8,
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 4:
        dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 256,
+       params_dict={'predict_steps_ahead': 64,
                     'im_pixels': 64, 
                     'num_training_points': 800,
-                    'train_every_k_steps': 10,
-                    'd_length': 16,
+                    'train_every_k_steps': 20,
+                    'd_length': 2,
                     'plot_images': True,
                     'plot_images_interval': 200}
     else:
@@ -153,8 +154,8 @@ if __name__ == '__main__':
     #run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
     
-    #run_experiment(exp_number=2, test_time_steps=t_time_steps)
+    run_experiment(exp_number=2, test_time_steps=t_time_steps)
     
-    run_experiment(exp_number=3, test_time_steps=t_time_steps)
-    run_experiment(exp_number=4, test_time_steps=t_time_steps)    
+    #run_experiment(exp_number=3, test_time_steps=t_time_steps)
+    #run_experiment(exp_number=4, test_time_steps=t_time_steps)    
     
