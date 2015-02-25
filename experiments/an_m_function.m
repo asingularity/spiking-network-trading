@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 
 function y = an_m_function(x)
     if ~isvector(x)
