@@ -1,170 +1,201 @@
+import numpy as np
+import commands
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import numpy as np
-import math
-import commands
-import scipy.io as sio
-import os
 import random
+import math
+from math import exp
+from scipy.spatial import distance
 
-from net.networks.network import network
-from net.networks.network import alpha
+from net.networks.network import alpha, network
+from net.net_utils.set_results_folder import results_folder
 
-class spiking_network(network):
-    '''
-    reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset
-    '''
-    def __init__(self, input_num_units, reservoir_num_units, reservoir_reservoir_max_delay, reservoir_reservoir_spectral_radius, reservoir_reservoir_weight_offset=-1.0):
-        # define parameters
-        self.input_num_units = input_num_units
-        self.num_reservoir_units = reservoir_num_units
-        self.max_delay = reservoir_reservoir_max_delay
-        self.spectral_radius = reservoir_reservoir_spectral_radius
-        self.weight_offset = reservoir_reservoir_weight_offset
+class StaticSpikingNet(network):
+    def __init__(self, parameters):
+        self.num_input_units = parameters['num_inputs']
+        self.num_reservoir_units = parameters['num_units']
+        self.spectral_radius = parameters['spectral_radius']
 
-        # simulation parameters
-        self.dt = 1.0
-        self.t = 0
+        n_units = self.num_reservoir_units
+        n_inputs = self.num_input_units
+        target_spectral_radius = self.spectral_radius
 
-        # depends on neural model
-        self.num_unit_state_vars = 1
-
-        # neuron model parameters (move elsewhere!)
+        # I&F parameters
         self.IF_C = 10.0
 
-        # define weight matrix
-        self.W = 2.0 * np.random.random((self.num_reservoir_units, self.num_reservoir_units * self.max_delay)) + self.weight_offset
+        #V = np.zeros(n_units)
+        self.V = np.random.random(n_units)
+        self.I = np.zeros(n_units)
 
-        # how is spectral radius defined for delayed matrix?
-        # for now, independently set spectral radius of each delay value
-        for delay in range(self.max_delay):
-            #print 'delay: '+str(delay)
-            w,v = np.linalg.eig(self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ])
-            #print np.amax(np.abs(w))
-            self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ] = self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ] * 1.0/(np.amax(np.abs(w))*(1.0/self.spectral_radius))
-            w,v = np.linalg.eig(self.W[:, self.num_reservoir_units * delay : self.num_reservoir_units * (delay+1) ])
-            #print np.amax(np.abs(w))
+        self.W = 2.0 * np.random.random((n_units, n_units)) - 1.0
+        w,v = np.linalg.eig(self.W)
+        
+        print np.amax(np.abs(w))
+        self.W = self.W * 1.0/(np.amax(np.abs(w))*(1.0/target_spectral_radius))
 
-        # input weights
+        w,v = np.linalg.eig(self.W)
+        print np.amax(np.abs(w))
 
+        self.W_in = np.random.random((n_units, n_inputs))*0.1 - 0.025
 
-        # unit input array and state variables
-        self.units_I = np.zeros((self.num_reservoir_units, 1))
-        self.units_S = np.zeros((self.num_unit_state_vars, self.num_reservoir_units))
+        self.last_active_W_in = -2000*np.ones((n_units, n_inputs))
+        self.last_active_W = -1000*np.ones((n_units, n_units))
 
-        # unit delayed activity matrix, and reshaped array (flattened matrix)
-        # can't have reshape of this activity array for now because we have to .roll it, which can't be done in place.
-        self.delayed_unit_activity_times = -1000 * np.ones((self.max_delay, self.num_reservoir_units))
-        self.delayed_unit_activity_spikes = np.zeros((self.max_delay, self.num_reservoir_units))
-        self.delayed_reservoir_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1))
+        self.store_input_spike_times = []
+        self.store_input_spike_units = []
+        self.store_unit_spike_times = []
+        self.store_unit_spike_units = []
 
-        # storing activity
-        self.record_spikes_begin = 0
-        self.store_spike_times = []
-        self.store_spike_units = []
+        self.last_no_spike_ms = -1000
+
+        self.dt = 1.0
 
         self.cluster_counts = []
         self.curr_cluster_count = 0
 
-        super(spiking_network, self).__init__()
+        self.ms = 0
 
     def step(self, input_spiked):
-        # if input is scalar: assigned to all units
-        # if input is array or list: assigned to individual units
+        ms = self.ms
+
+        if len(input_spiked) > 0:
+            spike_ineurons_step = input_spiked
+            spike_itimes_step = np.ones(len(input_spiked))*ms
+
+            self.store_input_spike_units.extend(spike_ineurons_step)
+            self.store_input_spike_times.extend(spike_itimes_step)
 
         # update I from input
-        self.units_I[:] = 0.0
-        self.units_I += input_I
+        self.I[:] = 0.0
+        self.I[:] = np.sum(np.multiply(self.W_in, alpha(ms - self.last_active_W_in)), axis=1)
 
-        delayed_reservoir_unit_activity_times_flat = self.delayed_unit_activity_times.reshape((self.num_reservoir_units * self.max_delay, 1))
-        self.delayed_reservoir_unit_activity_times_flat = delayed_reservoir_unit_activity_times_flat
+        # update I from lateral
+        self.I[:] = self.I[:] + np.sum(np.multiply(self.W, alpha(ms - self.last_active_W)), axis=1)
 
-        # update I from network with delayed connections
-        self.units_I += np.dot(self.W, alpha(self.t - delayed_reservoir_unit_activity_times_flat))
+        # update neural dynamics
 
-        # update neural dynamics (move to separate function!)
-
-        temp = self.units_I * (1.0/self.IF_C) * self.dt
-
-        self.units_S[0, :] = self.units_S[0, :] + temp[:, 0]
+        self.V[:] = self.V[:] + self.I * (1.0/self.IF_C) * self.dt
 
         # check if any fired
-        V = self.units_S[0, :].flatten()
-        spiked_units = np.nonzero(V >= 1.0)[0]
 
-        self.units_S[0, spiked_units] = 0.0
-
-        self.delayed_unit_activity_spikes = np.roll(self.delayed_unit_activity_spikes, 1, axis=0)
-        self.delayed_unit_activity_spikes[0, :] = 0
-        self.delayed_unit_activity_spikes[0, spiked_units] = 1
-
+        spiked_units = np.nonzero(self.V>=1.0)[0]
+        self.V[spiked_units] = 0.0
 
         self.curr_cluster_count += len(spiked_units)
 
         if len(spiked_units) > 0:
             spike_neurons_step = spiked_units
-            spike_times_step = np.ones(len(spiked_units))*self.t
+            spike_times_step = np.ones(len(spiked_units))*ms
 
-            if self.t > self.record_spikes_begin:
-                self.store_spike_units.extend(spike_neurons_step)
-                self.store_spike_times.extend(spike_times_step)
+            self.store_unit_spike_units.extend(spike_neurons_step)
+            self.store_unit_spike_times.extend(spike_times_step)
         else:
+            # if there have been no spikes for K steps, make a new bin to record incoming spikes
+
+            spike_neurons_step = []
+
             self.cluster_counts.append(self.curr_cluster_count)
             self.curr_cluster_count = 0
 
-        # delayed unit activity times store last time this synapse became 1 for activity spike, after a roll
-        # this works, because postsynatic arrival time is what matters- after delay
+        # do learning, if learning is on
 
-        self.delayed_unit_activity_times[np.nonzero(self.delayed_unit_activity_spikes)] = self.t
+        self.last_active_W_in[:, input_spiked] = ms
+        self.last_active_W[:, spiked_units] = ms
 
-        self.t = self.t + self.dt
+        self.ms += 1
 
-        super(spiking_network, self).step()
+        return spike_neurons_step
 
-    def print_avalanche_plot(self, folder, fig, ax, prefix=''):
+    def plot_results(self, outpath, add_str=''):
+        Fig = plt.figure(figsize=(20, 10))
+        ax = Fig.add_subplot(1, 1, 1)
+
+        n_inputs = self.num_input_units
+        n_units = self.num_reservoir_units
+        target_spectral_radius = self.spectral_radius
+
+        ax.plot(self.store_input_spike_times, self.store_input_spike_units, 'k.')
+        ax.plot(self.store_unit_spike_times, n_inputs+np.array(self.store_unit_spike_units), 'b.')
+        ax.set_ylim([-1, n_inputs+n_units])
+
+        Filename = outpath + '/1_spikes_sr_'+str(target_spectral_radius)+add_str+'.png'
+        Fig.savefig(Filename, dpi=100)
+
+        t = np.arange(0,50.0,0.01)
+
+        #ax.cla()
+        #ax.plot(t, alpha(t))
+        #Filename = outpath + '/1_alpha.png'
+        #Fig.savefig(Filename, dpi=100)
+
+
         ax.cla()
 
         ax.set_xscale('log')
         ax.set_yscale('log')
 
+        colors=['b', 'g', 'r']
+
         cluster_counts = np.array(self.cluster_counts)
         cluster_counts = cluster_counts[np.nonzero(cluster_counts>0)]
 
-        try:
-            # now we bin cluster_counts and find probability of each bin
-            max_count = np.amax(cluster_counts)
-            bins = 400
-            bin_size = max_count*1.0/(bins-1)
-            binned_cluster_counts = np.zeros(bins)
-            cluster_count_bins=np.arange(bins)*bin_size
+        # now we bin cluster_counts and find probability of each bin
+        max_count = np.amax(cluster_counts)
+        bins = 400
+        bin_size = max_count*1.0/(bins-1)
+        binned_cluster_counts = np.zeros(bins)
+        cluster_count_bins=np.arange(bins)*bin_size
 
-            for cluster in range(len(cluster_counts)):
-                # find bin
-                bin = math.floor(cluster_counts[cluster]/bin_size)
+        for cluster in range(len(cluster_counts)):
+            # find bin
+            bin = math.floor(cluster_counts[cluster]/bin_size)
 
-                binned_cluster_counts[bin] += 1
+            binned_cluster_counts[bin] += 1
 
-            p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
+        p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
 
-            ax.plot(cluster_count_bins, p_cluster_count_bins, '.')
+        ax.plot(cluster_count_bins, p_cluster_count_bins, colors[0]+'.')
 
-            ax.set_xlim([1e-2, 1e2])
+        ax.set_xlim([1e-2, 1e2])
 
-            filename = folder + '/clusters_' + prefix + '.png'
-            fig.savefig(filename, dpi=100)
-        except:
-            print 'Failed to make avalanche plot. Probably no spikes. cluster_counts: '
-            print cluster_counts
+        Filename = outpath + '/1_clusters_'+str(target_spectral_radius)+add_str+'.png'
+        Fig.savefig(Filename, dpi=100)
 
-    def print_spike_raster(self, folder, fig, ax, prefix=''):
 
-        ax.cla()
+if __name__ == '__main__':
 
-        ax.plot(self.store_spike_times, self.store_spike_units, 'k.')
+    folder = results_folder
 
-        ax.set_ylim([-1, self.num_reservoir_units])
+    for add_spike in [True, False]:
+        
+        rseed = 8
+        np.random.seed(rseed)
+        random.seed(rseed)
 
-        #filename = folder + '/spikes_sr_'+str(self.target_spectral_radius)+'_randspike_'+str(self.inject_random_spikes)+'_W_offset_'+str(self.W_offset)+prefix+'.png'
-        filename = folder + '/spikes_' + prefix + '.png'
-        fig.savefig(filename, dpi=100)
+        steps = 6000
+        input_firing_rate_hz = 10
+
+        parameters = {
+            'num_inputs': 15,
+            'num_units': 100,
+            'spectral_radius': 2.0
+        }
+
+        net = StaticSpikingNet(parameters)
+
+        for step in range(steps):
+            prob_fires = input_firing_rate_hz/1000.0
+            rand_array = np.random.random(parameters['num_inputs'])
+
+            if step == 3000:
+                if add_spike:
+                    rand_array[14] = 0.0
+                else:
+                    rand_array[14] = 1.0
+
+            input_spiked = np.nonzero(rand_array < prob_fires)[0]
+
+            net.step(input_spiked)
+
+        net.plot_results(folder, add_str='_add_spike_' + str(add_spike))
