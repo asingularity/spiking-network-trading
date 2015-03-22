@@ -50,8 +50,21 @@ class StaticSpikingNetPredictionRoutine(PredictionRoutine):
     def step(self, curr_data_in, curr_data_out):
         '''
         returns current_output
+
+        only start running network when enough delayed points for delay-embedded input
+        only train network when have enough training points stored (network reservoir activity)
+        only return non-None output when network is trained
+
         '''
         
         return curr_data_out
         
-        # use delay embedding
+
+        
+        
+        
+        
+        
+        
+        
+        
