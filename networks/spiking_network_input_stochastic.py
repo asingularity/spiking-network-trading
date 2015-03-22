@@ -56,9 +56,7 @@ class spiking_network_input_stochastic(spiking_network):
 
 
 
-
-
-if __name__ == '__main__':
+def old_demo():
     # test spiking_network with random input, measure criticality
 
     print 'initializing network...'
@@ -77,12 +75,11 @@ if __name__ == '__main__':
     net.print_spike_raster(folder, fig, ax, prefix='')
     net.print_avalanche_plot(folder, fig, ax, prefix='')
 
-
-
     # test spiking_network_readout_train_direct, spiking_network_readout_train_explore on chaotic time series
 
 
-
+if __name__ == '__main__':
+    old_demo()
 
 
 
