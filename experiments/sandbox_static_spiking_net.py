@@ -31,7 +31,7 @@ def run_experiment(exp_number, test_time_steps):
     if exp_number == 0:
         dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
         params_dict={'predict_steps_ahead': 7, 
-                     'embedding_m': 5, #15,
+                     'embedding_m': 15,
                      'embedding_d': 3,
                      'training_window_steps': 12,
                      'steps_between_training': 20,
@@ -103,7 +103,9 @@ def run_experiment(exp_number, test_time_steps):
             #ax.set_ylim([0.4, 1.6])
             Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
             fig.savefig(Filename, dpi=100)
-
+    
+    
+    p_routine.plot_results()
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
     
@@ -139,7 +141,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 1000 #1600
+    t_time_steps = 6000 #1600
     
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)

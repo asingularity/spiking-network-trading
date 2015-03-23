@@ -40,7 +40,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
             'spectral_radius': 2.0
         }
 
-        net = StaticSpikingNet(net_parameters)
+        self.net = StaticSpikingNet(net_parameters)
         
     def step(self, curr_data_in, curr_data_out):
         '''
@@ -50,23 +50,12 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
         self._update_history(curr_data_in, curr_data_out)
 
-        #print '*****'
         training_input_data = self._get_embedded_input_history_for_training()
-        #print training_input_data is not None
         training_desired_output_data = self._get_output_history_for_training()
-        #print training_desired_output_data is not None
-        #print training_input_data
-        #print training_desired_output_data
         
         if training_input_data is not None and training_desired_output_data is not None:
+            pass
             #self._au_net.train(training_input_data, training_desired_output_data)
-            print '****'
-            print 'INPUT:'
-            print training_input_data
-            print 'OUTPUT:'
-            print training_desired_output_data
-            
-            # does it make a difference if this runs for all data points from t-t_predict to now, or only for now?
         
         testing_input_data = self._get_embedded_input_history_for_testing()
 
@@ -74,10 +63,18 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
             pass
             #testing_output = self._au_net.run(testing_input_data)
             #current_output = testing_output[-1]
-
+        
+        input_firing_rate_hz = 10.0
+        prob_fires = input_firing_rate_hz/1000.0
+        rand_array = np.random.random(self.net.num_input_units)
+        input_spiked = np.nonzero(rand_array < prob_fires)[0]
+        
+        self.net.step(input_spiked)
+        
         return current_output
 
-
+    def plot_results(self):
+        self.net.plot_results(self._output_folder)
 
 
 
