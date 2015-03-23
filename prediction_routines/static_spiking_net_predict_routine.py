@@ -76,7 +76,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                 input_delays = (self._num_network_steps_per_input_step * 1.0 / 2.0) + testing_input_data *  (self._num_network_steps_per_input_step * 1.0 / 2.0)
                 input_delays = input_delays.astype(np.int)
                 
-                for net_step in range(self._num_network_steps_per_input_step):
+                for net_step in range(self._num_network_steps_per_input_step * 2):
                     input_spiked = np.nonzero(input_delays==net_step)[0]
                     self.net.step(input_spiked)
                 

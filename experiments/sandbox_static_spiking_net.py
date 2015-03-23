@@ -157,7 +157,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 1000 #1600
+    t_time_steps = 200 #1600
     
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
