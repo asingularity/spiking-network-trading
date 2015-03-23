@@ -29,12 +29,13 @@ def load_data_file(filename, normalize=False, skip_steps=0):
 
 def run_experiment(exp_number, test_time_steps):
     if exp_number == 0:
-        dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
-        params_dict={'predict_steps_ahead': 60, 
-                     'num_training_points': 1,
-                     'train_every_k_steps': 80,
-                     'delay_length_steps': 1,
-                     'num_delayed_inputs': 10}
+        dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
+        params_dict={'predict_steps_ahead': 7, 
+                     'embedding_m': 5, #15,
+                     'embedding_d': 3,
+                     'training_window_steps': 12,
+                     'steps_between_training': 20,
+                     'num_network_steps_per_input_step': 1}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50, 
@@ -67,7 +68,7 @@ def run_experiment(exp_number, test_time_steps):
     else:
         pass
 
-    max_time = params_dict['num_training_points'] + params_dict['predict_steps_ahead'] + test_time_steps
+    max_time = params_dict['training_window_steps'] + params_dict['predict_steps_ahead'] + test_time_steps
     predict_steps = params_dict['predict_steps_ahead']
     p_routine = StaticSpikingNetPredictionRoutine(params_dict, max_time=max_time)
     
@@ -138,7 +139,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 500 #1600
+    t_time_steps = 1000 #1600
     
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)

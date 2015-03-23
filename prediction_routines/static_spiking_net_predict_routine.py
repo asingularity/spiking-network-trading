@@ -5,66 +5,84 @@ import matplotlib.pyplot as plt
 
 from math import tanh
 import numpy as np
-from net.prediction_routines.prediction_routine import PredictionRoutine
+from net.prediction_routines.embedding_history_prediction_routine import EmbeddingHistoryPredictionRoutine
 from net.net_utils.set_results_folder import results_folder
+from net.networks.static_spiking_network import StaticSpikingNet
 
-class StaticSpikingNetPredictionRoutine(PredictionRoutine):
+class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
-    def __init__(self, params_dict, max_time):
+    def __init__(self, params_dict, max_time=None):
         '''
-        params_dict={'predict_steps_ahead': 50, 
-                     'num_training_points': 1800,
-                     'train_every_k_steps': 80,
-                     'delay_length_steps': 1,
-                     'num_delayed_inputs': 10}
-        
-        params (for example):
-            'predict_steps_ahead': 256
+            super class params:
+                'predict_steps_ahead': 256
+                'embedding_m': 16
+                    num delay coordinates
+                'embedding_d': 16
+                    unit delay (per coordinate)
+                'training_window_steps': 256
+                    (how many time steps is the training window)
+                'steps_between_training': 128
+                    (how many steps to run algorithm after each training)
+                    (i.e. how often to retrain)
+                    *** should we reset all network states / weights each training? ***
+            params:
+                'num_network_steps_per_input_step': 1
+
         '''
-        
-        self._predict_steps_ahead = params_dict['predict_steps_ahead']
-        self._num_training_points = params_dict['num_training_points']
-        self._train_every_k_steps = params_dict['train_every_k_steps']
-        self._d_length = params_dict['delay_length_steps']
-        self._num_delayed_inputs = params_dict['num_delayed_inputs']
-        
-        #self._max_delay_for_image = (self._im_pixels - 1) * self._d_length * 2 + 1
+        super(StaticSpikingNetPredictionRoutine, self).__init__(params_dict, max_time)
+            
+        self._num_network_steps_per_input_step = params_dict['num_network_steps_per_input_step']
         self._max_time = max_time
         
-        if False:
-            self._training_images_history = np.zeros((max_time, self._im_pixels * self._im_pixels))
-            self._input_history = np.zeros(self._max_delay_for_image)  # has to be enough points exatly to make an image, which is max_delay_for_image
-            self._output_history = np.zeros(self._num_training_points)  # used as desired output, for training. need num training points length.
+        net_parameters = {
+            'num_inputs': params_dict['embedding_m'],
+            'num_units': 100,
+            'spectral_radius': 2.0
+        }
 
-            self._plot_images_on = params_dict['plot_images']
-            self._plot_images_interval = params_dict['plot_images_interval']
-            self._fig = plt.figure(figsize=(20, 10))
-            self._ax_1 = self._fig.add_subplot(1, 2, 1)
-            self._ax_2 = self._fig.add_subplot(1, 2, 2)
+        net = StaticSpikingNet(net_parameters)
         
-            self._im = np.zeros((self._im_pixels * self._d_length, self._im_pixels))
-            self._W = np.zeros(self._im_pixels * self._im_pixels)
-        
-        self._t_step = 0
-
     def step(self, curr_data_in, curr_data_out):
         '''
-        returns current_output
-
-        only start running network when enough delayed points for delay-embedded input
-        only train network when have enough training points stored (network reservoir activity)
-        only return non-None output when network is trained
-
         '''
-        
-        return curr_data_out
-        
 
+        current_output = curr_data_in #None
+
+        self._update_history(curr_data_in, curr_data_out)
+
+        #print '*****'
+        training_input_data = self._get_embedded_input_history_for_training()
+        #print training_input_data is not None
+        training_desired_output_data = self._get_output_history_for_training()
+        #print training_desired_output_data is not None
+        #print training_input_data
+        #print training_desired_output_data
         
+        if training_input_data is not None and training_desired_output_data is not None:
+            #self._au_net.train(training_input_data, training_desired_output_data)
+            print '****'
+            print 'INPUT:'
+            print training_input_data
+            print 'OUTPUT:'
+            print training_desired_output_data
+            
+            # does it make a difference if this runs for all data points from t-t_predict to now, or only for now?
         
-        
-        
-        
-        
-        
-        
+        testing_input_data = self._get_embedded_input_history_for_testing()
+
+        if testing_input_data is not None:
+            pass
+            #testing_output = self._au_net.run(testing_input_data)
+            #current_output = testing_output[-1]
+
+        return current_output
+
+
+
+
+
+
+
+
+
+

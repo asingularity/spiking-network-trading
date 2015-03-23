@@ -10,7 +10,6 @@ import time
 import numpy as np
 
 from net.prediction_routines.prediction_routine import PredictionRoutine
-from au_net.au_net import AuNet
 
 
 class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
@@ -55,8 +54,6 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
         # data storage of desired output history
         self._output_data_history = np.zeros(self._training_window_steps + self._predict_steps)
 
-        self._au_net = AuNet(params_dict=params_dict)
-
         # ??? Still need these ???
         # no
         self._tmp_input_data = np.zeros((self._m, self._training_window_steps)).astype(np.double)
@@ -98,6 +95,7 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
 
         if training_embedded_input_history is not None:
             self._tmp_input_data[:, :] = training_embedded_input_history[:, :]
+            return self._tmp_input_data
         else:
             return None
 
