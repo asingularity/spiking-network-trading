@@ -60,17 +60,27 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         testing_input_data = self._get_embedded_input_history_for_testing()
 
         if testing_input_data is not None:
-            pass
+            rand_inputs = False
+            
             #testing_output = self._au_net.run(testing_input_data)
             #current_output = testing_output[-1]
+            if rand_inputs:
+                input_firing_rate_hz = 10.0
+                prob_fires = input_firing_rate_hz/1000.0
+                rand_array = np.random.random(self.net.num_input_units)
+                input_spiked = np.nonzero(rand_array < prob_fires)[0]
         
-        input_firing_rate_hz = 10.0
-        prob_fires = input_firing_rate_hz/1000.0
-        rand_array = np.random.random(self.net.num_input_units)
-        input_spiked = np.nonzero(rand_array < prob_fires)[0]
-        
-        self.net.step(input_spiked)
-        
+                self.net.step(input_spiked)
+            else:
+                # input to network- temporal coding
+                input_delays = (self._num_network_steps_per_input_step * 1.0 / 2.0) + testing_input_data *  (self._num_network_steps_per_input_step * 1.0 / 2.0)
+                input_delays = input_delays.astype(np.int)
+                
+                for net_step in range(self._num_network_steps_per_input_step):
+                    input_spiked = np.nonzero(input_delays==net_step)[0]
+                    self.net.step(input_spiked)
+                
+                
         return current_output
 
     def plot_results(self):

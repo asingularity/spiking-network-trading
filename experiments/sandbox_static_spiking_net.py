@@ -26,16 +26,32 @@ def load_data_file(filename, normalize=False, skip_steps=0):
         dat = dat * 1.0 / np.amax(dat)
     return dat[skip_steps::]
 
-
+def create_filtered_data_from_file(filename, filter_length, skip_steps=0):
+    dat = np.loadtxt(filename)
+    f_dat = np.zeros(len(dat))
+    
+    for k in range(filter_length, len(dat)):
+        range_0 = [k-filter_length, k-filter_length/2]
+        range_1 = [k-filter_length/2, k]
+        f_dat[k] = np.sum(dat[range_1[0]:range_1[1]]) - np.sum(dat[range_0[0]:range_0[1]])
+        
+    f_dat = f_dat[skip_steps::]
+    return f_dat
+    
 def run_experiment(exp_number, test_time_steps):
     if exp_number == 0:
-        dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
+        #dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
+        
+        dat = create_filtered_data_from_file('DATA/example_time_series/MackyG17.dat', filter_length=64)
+        dat = dat * 1.0 / 4.8
+        print 'data stats, first 500 points: '
+        print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
         params_dict={'predict_steps_ahead': 7, 
                      'embedding_m': 15,
                      'embedding_d': 3,
                      'training_window_steps': 12,
                      'steps_between_training': 20,
-                     'num_network_steps_per_input_step': 1}
+                     'num_network_steps_per_input_step': 10}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50, 
@@ -141,7 +157,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 6000 #1600
+    t_time_steps = 1000 #1600
     
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
