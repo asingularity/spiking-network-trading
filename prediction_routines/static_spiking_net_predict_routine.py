@@ -41,7 +41,27 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         }
 
         self.net = StaticSpikingNet(net_parameters)
+            
+        self._W = None
+        # data storage of reservoir state history for training (one-step prediction)
+        self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_reservoir_units)).astype(np.double)
+        self._linear_output_trained_once = False
+        
+    def _update_reservoir_state_history(self, current_reservoir_state):
+        self._reservoir_state_history = np.roll(self._reservoir_state_history, 1, axis=0)
+        self._reservoir_state_history[0, :] = current_reservoir_state[:]
 
+    def _get_reservoir_state_history_for_training(self):
+        training_reservoir_state_history = None
+
+        # this checking should be elsewhere?? in au_net or here? --  in EmbeddingHistoryPredictionRoutine
+        # CHECK THIS IS RIGHT
+        if self._t % self._steps_between_training == 0 and self._t > self._training_window_steps + self._predict_steps + self._m * self._d:
+            training_reservoir_state_history = self._reservoir_state_history[self._training_window_steps + self._predict_steps - 1:self._predict_steps - 1:-1, :]
+            self._trained_res_once = True
+
+        return training_reservoir_state_history
+        
     def step(self, curr_data_in, curr_data_out):
         '''
             if predicted time series is same as input:
@@ -59,7 +79,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         '''
         # (0) this is temporary
         
-        current_output = curr_data_out  # None
+        current_output = None #curr_data_out  # None
         
         # (1) update data histories
         
@@ -70,6 +90,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         testing_input_data = self._get_embedded_input_history_for_testing()
         
         if testing_input_data is not None:
+            
             rand_inputs = False
             
             if rand_inputs:
@@ -85,38 +106,42 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                 input_delays = input_delays.astype(np.int)
                 total_spike_neurons = np.zeros(self.net.num_reservoir_units)
 
-                for times in range(4):  # 12
+                for times in range(4):
                     for net_step in range(self._num_network_steps_per_input_step):
                         input_spiked = np.nonzero(input_delays == net_step)[0]
                         spike_neurons_step = self.net.step(input_spiked)
                         total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1
 
-                print '***'
-                print np.nonzero(total_spike_neurons)[0]
-                print total_spike_neurons[np.nonzero(total_spike_neurons)[0]]
+                #print '***'
+                #print np.nonzero(total_spike_neurons)[0]
+                #print total_spike_neurons[np.nonzero(total_spike_neurons)[0]]
         
-        # (3) update reservoir state history
-        
-        # (4) get reservoir history and data history for training linear network
-        
-        
-        training_input_data = self._get_embedded_input_history_for_training()
-        training_desired_output_data = self._get_output_history_for_training()
-
-        if training_input_data is not None and training_desired_output_data is not None:
-            pass
-            #self._au_net.train(training_input_data, training_desired_output_data)
-
-        testing_input_data = self._get_embedded_input_history_for_testing()
-
-        if testing_input_data is not None:
-            pass
-            #testing_output = self._au_net.run(testing_input_data)
-            #current_output = testing_output[-1]
+            # (3) use linear network if trained to get current prediction
             
+            if self._linear_output_trained_once:
+                current_output = np.dot(self._W, total_spike_neurons)
+            
+            # (4) update reservoir state history
+        
+            self._update_reservoir_state_history(total_spike_neurons)
+        
+            # (5) get reservoir history and data history for training linear network
+        
+            #training_input_data = self._get_embedded_input_history_for_training()
+            training_input_data = self._get_reservoir_state_history_for_training()
+            training_desired_output_data = self._get_output_history_for_training()
+
+            if training_input_data is not None and training_desired_output_data is not None:
+                #print training_input_data.shape
+                #print training_desired_output_data.shape
+                self._W = np.linalg.lstsq(training_input_data, training_desired_output_data.flatten())[0]
+                #self._au_net.train(training_input_data, training_desired_output_data)
+                self._linear_output_trained_once = True
+                
         return current_output
 
     def plot_results(self):
+        print 'TIME AT END OF SIM: ' + str(self._t)
         self.net.plot_results(self._output_folder)
 
 
