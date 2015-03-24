@@ -29,24 +29,24 @@ def load_data_file(filename, normalize=False, skip_steps=0):
 def create_filtered_data_from_file(filename, filter_length, skip_steps=0):
     dat = np.loadtxt(filename)
     f_dat = np.zeros(len(dat))
-    
+
     for k in range(filter_length, len(dat)):
         range_0 = [k-filter_length, k-filter_length/2]
         range_1 = [k-filter_length/2, k]
         f_dat[k] = np.sum(dat[range_1[0]:range_1[1]]) - np.sum(dat[range_0[0]:range_0[1]])
-        
+
     f_dat = f_dat[skip_steps::]
     return f_dat
-    
+
 def run_experiment(exp_number, test_time_steps):
     if exp_number == 0:
         #dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
-        
+
         dat = create_filtered_data_from_file('DATA/example_time_series/MackyG17.dat', filter_length=64)
         dat = dat * 1.0 / 4.8
         print 'data stats, first 500 points: '
         print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
-        params_dict={'predict_steps_ahead': 7, 
+        params_dict={'predict_steps_ahead': 7,
                      'embedding_m': 15,
                      'embedding_d': 3,
                      'training_window_steps': 12,
@@ -54,7 +54,7 @@ def run_experiment(exp_number, test_time_steps):
                      'num_network_steps_per_input_step': 10}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
-         params_dict={'predict_steps_ahead': 50, 
+         params_dict={'predict_steps_ahead': 50,
                       'num_training_points': 1800,
                       'train_every_k_steps': 80,
                       'delay_length_steps': 2,
@@ -62,21 +62,21 @@ def run_experiment(exp_number, test_time_steps):
     elif exp_number == 2:
        #dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 32, 
+       params_dict={'predict_steps_ahead': 32,
                     'num_training_points': 1800,
                     'train_every_k_steps': 80,
                     'delay_length_steps': 4,
                     'num_delayed_inputs': 10}
     elif exp_number == 3:
        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 16, 
+       params_dict={'predict_steps_ahead': 16,
                     'num_training_points': 1800,
                     'train_every_k_steps': 80,
                     'delay_length_steps': 8,
                     'num_delayed_inputs': 16}
     elif exp_number == 4:
        dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 64, 
+       params_dict={'predict_steps_ahead': 64,
                     'num_training_points': 1800,
                     'train_every_k_steps': 80,
                     'delay_length_steps': 16,
@@ -87,17 +87,17 @@ def run_experiment(exp_number, test_time_steps):
     max_time = params_dict['training_window_steps'] + params_dict['predict_steps_ahead'] + test_time_steps
     predict_steps = params_dict['predict_steps_ahead']
     p_routine = StaticSpikingNetPredictionRoutine(params_dict, max_time=max_time)
-    
+
     outpath = results_folder + '/sandbox_static_spiking_net'
     p_routine.set_output_folder(outpath)
 
     if not os.path.exists(outpath):
         os.mkdir(outpath)
-        
+
     p_output = []
     actual_output = []
     actual_output_past = []
-    
+
     fig = plt.figure(figsize=(20, 10))
     ax = fig.add_subplot(1, 1, 1)
 
@@ -119,15 +119,15 @@ def run_experiment(exp_number, test_time_steps):
             #ax.set_ylim([0.4, 1.6])
             Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
             fig.savefig(Filename, dpi=100)
-    
-    
+
+
     p_routine.plot_results()
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
-    
+
     #actual_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
     #p_output[np.nonzero(np.fabs(p_output) > 5.0)] = np.nan
-    
+
     corr_coef_future = np.corrcoef(np.array([list(p_output), list(actual_output)]))[0, 1]
     corr_coef_present = np.corrcoef(np.array([list(p_output), list(actual_output_past)]))[0, 1]
 
@@ -144,7 +144,7 @@ def run_experiment(exp_number, test_time_steps):
     print errors_info
 
     ax.cla()
-    
+
     ax.plot(p_output, 'b.-')
     ax.plot(actual_output, 'k.-')
     ax.set_title(str(corr_info) + ' ' + str(errors_info))
@@ -153,15 +153,15 @@ def run_experiment(exp_number, test_time_steps):
     Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
     fig.savefig(Filename, dpi=100)
 
-    plt.close()   
+    plt.close()
 
 
 if __name__ == '__main__':
-    t_time_steps = 200 #1600
-    
+    t_time_steps = 100 #1600
+
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
     #run_experiment(exp_number=2, test_time_steps=t_time_steps)
     #run_experiment(exp_number=3, test_time_steps=t_time_steps)
-    #run_experiment(exp_number=4, test_time_steps=t_time_steps)    
-    
+    #run_experiment(exp_number=4, test_time_steps=t_time_steps)
+

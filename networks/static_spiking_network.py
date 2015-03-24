@@ -30,7 +30,7 @@ class StaticSpikingNet(network):
 
         self.W = 2.0 * np.random.random((n_units, n_units)) - 1.0
         w,v = np.linalg.eig(self.W)
-        
+
         print np.amax(np.abs(w))
         self.W = self.W * 1.0/(np.amax(np.abs(w))*(1.0/target_spectral_radius))
 
@@ -168,7 +168,7 @@ if __name__ == '__main__':
     folder = results_folder
 
     for add_spike in [True, False]:
-        
+
         rseed = 8
         np.random.seed(rseed)
         random.seed(rseed)
