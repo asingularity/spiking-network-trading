@@ -42,13 +42,6 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
         self.net = StaticSpikingNet(net_parameters)
 
-    def _update_history(self, curr_data_in, curr_data_out, curr_reservoir_states):
-
-        # STORE curr_reservoir_states HERE
-        #     also modify functions returning history to return this too, appended
-
-        super(StaticSpikingNetPredictionRoutine, self)._update_history(curr_data_in, curr_data_out)
-
     def step(self, curr_data_in, curr_data_out):
         '''
             if predicted time series is same as input:
@@ -56,34 +49,29 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
             net should run in present, train on past
 
-            reservoir input uses time-delay embedding of data
+            reservoir input uses time-delay embedding of data, up to current (most recently recevied) curr_data_in
+                                        HAVE
 
             linear output network trains on:
-                history of reservoir states -> history of data
+                history of reservoir states to present-predict_time -> history of data to present
+                                                                            HAVE
 
         '''
-
+        # (0) this is temporary
+        
         current_output = curr_data_out  # None
-
-        self._update_history(curr_data_in, curr_data_out, None)
-
-        # NEED TO HAVE THIS INSTEAD
-        #self._update_history(curr_data_in, curr_data_out, curr_reservoir_states)
-
-        training_input_data = self._get_embedded_input_history_for_training()
-        training_desired_output_data = self._get_output_history_for_training()
-
-        if training_input_data is not None and training_desired_output_data is not None:
-            pass
-            #self._au_net.train(training_input_data, training_desired_output_data)
-
+        
+        # (1) update data histories
+        
+        self._update_history(curr_data_in, curr_data_out)
+        
+        # (2) step reservoir with current data, use linear network if trained to get current prediction
+        
         testing_input_data = self._get_embedded_input_history_for_testing()
-
+        
         if testing_input_data is not None:
             rand_inputs = False
-
-            #testing_output = self._au_net.run(testing_input_data)
-            #current_output = testing_output[-1]
+            
             if rand_inputs:
                 input_firing_rate_hz = 10.0
                 prob_fires = input_firing_rate_hz / 1000.0
@@ -106,7 +94,26 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                 print '***'
                 print np.nonzero(total_spike_neurons)[0]
                 print total_spike_neurons[np.nonzero(total_spike_neurons)[0]]
+        
+        # (3) update reservoir state history
+        
+        # (4) get reservoir history and data history for training linear network
+        
+        
+        training_input_data = self._get_embedded_input_history_for_training()
+        training_desired_output_data = self._get_output_history_for_training()
 
+        if training_input_data is not None and training_desired_output_data is not None:
+            pass
+            #self._au_net.train(training_input_data, training_desired_output_data)
+
+        testing_input_data = self._get_embedded_input_history_for_testing()
+
+        if testing_input_data is not None:
+            pass
+            #testing_output = self._au_net.run(testing_input_data)
+            #current_output = testing_output[-1]
+            
         return current_output
 
     def plot_results(self):
