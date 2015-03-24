@@ -46,12 +46,12 @@ def run_experiment(exp_number, test_time_steps):
         dat = dat * 1.0 / 4.8
         print 'data stats, first 500 points: '
         print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
-        params_dict={'predict_steps_ahead': 7,
-                     'embedding_m': 15,
-                     'embedding_d': 3,
-                     'training_window_steps': 12,
-                     'steps_between_training': 20,
-                     'num_network_steps_per_input_step': 10}
+        params_dict={'predict_steps_ahead': 1,
+                     'embedding_m': 16,
+                     'embedding_d': 16,
+                     'training_window_steps': 400,
+                     'steps_between_training': 40,
+                     'num_network_steps_per_input_step': 40}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,
@@ -84,7 +84,7 @@ def run_experiment(exp_number, test_time_steps):
     else:
         pass
 
-    max_time = params_dict['training_window_steps'] + params_dict['predict_steps_ahead'] + test_time_steps
+    max_time = params_dict['training_window_steps'] + params_dict['predict_steps_ahead'] + params_dict['embedding_m'] * params_dict['embedding_d'] + test_time_steps
     predict_steps = params_dict['predict_steps_ahead']
     p_routine = StaticSpikingNetPredictionRoutine(params_dict, max_time=max_time)
 
@@ -109,7 +109,8 @@ def run_experiment(exp_number, test_time_steps):
             p_output.append(p_routine_output)
             actual_output.append(dat[t + predict_steps])
             actual_output_past.append(dat[t])
-        if t % 200 == 0:
+        if t % 50 == 0:
+            p_routine.plot_results()
             print 't=' + str(t)
             ax.cla()
             ax.plot(p_output, 'b.-')
@@ -157,7 +158,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 100 #1600
+    t_time_steps = 200 #1600
 
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)

@@ -83,6 +83,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         
         # (1) update data histories
         
+        #print curr_data_in, curr_data_out
         self._update_history(curr_data_in, curr_data_out)
         
         # (2) step reservoir with current data, use linear network if trained to get current prediction
@@ -102,12 +103,14 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                 self.net.step(input_spiked)
             else:
                 # input to network- temporal coding
+                #print testing_input_data
                 input_delays = (self._num_network_steps_per_input_step * 1.0 / 2.0) + testing_input_data * (self._num_network_steps_per_input_step * 1.0 / 2.0)
                 input_delays = input_delays.astype(np.int)
                 total_spike_neurons = np.zeros(self.net.num_reservoir_units)
-
-                for times in range(4):
-                    for net_step in range(self._num_network_steps_per_input_step):
+                #print input_delays    
+                
+                for times in range(1):
+                    for net_step in range(self._num_network_steps_per_input_step * 1):
                         input_spiked = np.nonzero(input_delays == net_step)[0]
                         spike_neurons_step = self.net.step(input_spiked)
                         total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1

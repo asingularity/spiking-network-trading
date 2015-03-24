@@ -130,8 +130,9 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
         input_history_for_testing = None
 
         if self._t > self._m * self._d: #self._trained_once:
-            input_history_for_testing = self._delay_coord_history[-1, :].transpose()
-
+            input_history_for_testing = self._delay_coord_history[0, :].transpose()
+            #print input_history_for_testing
+            
         if input_history_for_testing is not None:
 
             self._tmp_curr_input_data_short[:, 0] = input_history_for_testing[:]

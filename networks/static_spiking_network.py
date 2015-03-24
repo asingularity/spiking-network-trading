@@ -141,26 +141,27 @@ class StaticSpikingNet(network):
         cluster_counts = cluster_counts[np.nonzero(cluster_counts>0)]
 
         # now we bin cluster_counts and find probability of each bin
-        max_count = np.amax(cluster_counts)
-        bins = 400
-        bin_size = max_count*1.0/(bins-1)
-        binned_cluster_counts = np.zeros(bins)
-        cluster_count_bins=np.arange(bins)*bin_size
+        if len(cluster_counts) > 0:
+            max_count = np.amax(cluster_counts)
+            bins = 400
+            bin_size = max_count*1.0/(bins-1)
+            binned_cluster_counts = np.zeros(bins)
+            cluster_count_bins=np.arange(bins)*bin_size
 
-        for cluster in range(len(cluster_counts)):
-            # find bin
-            bin = math.floor(cluster_counts[cluster]/bin_size)
+            for cluster in range(len(cluster_counts)):
+                # find bin
+                bin = math.floor(cluster_counts[cluster]/bin_size)
 
-            binned_cluster_counts[bin] += 1
+                binned_cluster_counts[bin] += 1
 
-        p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
+            p_cluster_count_bins = binned_cluster_counts / np.sum(binned_cluster_counts)
 
-        ax.plot(cluster_count_bins, p_cluster_count_bins, colors[0]+'.')
+            ax.plot(cluster_count_bins, p_cluster_count_bins, colors[0]+'.')
 
-        ax.set_xlim([1e-2, 1e2])
+            ax.set_xlim([1e-2, 1e2])
 
-        Filename = outpath + '/1_clusters_'+str(target_spectral_radius)+add_str+'.png'
-        Fig.savefig(Filename, dpi=100)
+            Filename = outpath + '/1_clusters_'+str(target_spectral_radius)+add_str+'.png'
+            Fig.savefig(Filename, dpi=100)
 
 
 if __name__ == '__main__':
