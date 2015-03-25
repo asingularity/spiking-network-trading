@@ -49,7 +49,8 @@ class EmbeddingHistoryPredictionRoutine(PredictionRoutine):
         self._input_data_history = np.zeros(self._training_window_steps + self._predict_steps + self._m * self._d).astype(np.double)
 
         # data storage of delay coordinates for training (one-step prediction)
-        self._delay_coord_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self._m)).astype(np.double)
+#        self._delay_coord_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self._m)).astype(np.double)
+        self._delay_coord_history = np.zeros((1 + 1, self._m)).astype(np.double)
 
         # data storage of desired output history
         self._output_data_history = np.zeros(self._training_window_steps + self._predict_steps)

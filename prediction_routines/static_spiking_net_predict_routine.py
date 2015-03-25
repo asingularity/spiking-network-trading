@@ -77,6 +77,11 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                                                                             HAVE
 
         '''
+        
+        print '********************************'
+        print 'curr_data_in, curr_data_out: '
+        print curr_data_in, curr_data_out
+        
         # (0) this is temporary
         
         current_output = None #curr_data_out  # None
@@ -92,15 +97,26 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         
         if testing_input_data is not None:
             
-            rand_inputs = False
+            print 'input data used for running reservoir:'
+            print testing_input_data
+            
+            rand_inputs = True
             
             if rand_inputs:
-                input_firing_rate_hz = 10.0
-                prob_fires = input_firing_rate_hz / 1000.0
-                rand_array = np.random.random(self.net.num_input_units)
-                input_spiked = np.nonzero(rand_array < prob_fires)[0]
-
-                self.net.step(input_spiked)
+                total_spike_neurons = np.zeros(self.net.num_reservoir_units)
+                for times in range(1):
+                    for net_step in range(self._num_network_steps_per_input_step * 1):                        
+                        input_firing_rate_hz = 10.0
+                        prob_fires = input_firing_rate_hz / 1000.0
+                        rand_array = np.random.random(self.net.num_input_units)
+                        input_spiked = np.nonzero(rand_array < prob_fires)[0]
+                        
+                        spike_neurons_step = self.net.step(input_spiked)
+                        total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1
+                
+                # FOR DEBUG:
+                total_spike_neurons[0:len(testing_input_data)] = testing_input_data.flatten()[:]
+                
             else:
                 # input to network- temporal coding
                 #print testing_input_data
@@ -135,10 +151,16 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
             training_desired_output_data = self._get_output_history_for_training()
 
             if training_input_data is not None and training_desired_output_data is not None:
+                
+                print 'TRAINING DATA'
+                print 'input'
+                print training_input_data
+                print 'output'
+                print training_desired_output_data
+                
                 #print training_input_data.shape
                 #print training_desired_output_data.shape
                 self._W = np.linalg.lstsq(training_input_data, training_desired_output_data.flatten())[0]
-                #self._au_net.train(training_input_data, training_desired_output_data)
                 self._linear_output_trained_once = True
                 
         return current_output
