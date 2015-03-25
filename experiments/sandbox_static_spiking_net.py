@@ -47,9 +47,11 @@ def run_experiment(exp_number, test_time_steps):
         #dat = create_filtered_data_from_file('DATA/example_time_series/MackyG17.dat', filter_length=64)
         #dat = dat * 1.0 / 4.8
         
+        #dat = (load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=True, skip_steps=512) - 0.5 )* 4.0
+        
         print 'data stats, first 500 points: '
         print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
-        params_dict={'predict_steps_ahead': 1,  # 1
+        params_dict={'predict_steps_ahead': 10,  # 1
                      'embedding_m': 15,  # 15
                      'embedding_d': 4,  # 4
                      'training_window_steps': 400,  # 800
@@ -57,14 +59,14 @@ def run_experiment(exp_number, test_time_steps):
                      'num_network_steps_per_input_step': 40,  # 20
                      'num_spiking_network_units': 200,  # 200
                      'debug_use_inputs': False,
-                     'spectral_radius': 1.0,  # 1.0
+                     'spectral_radius': 4.0,  # 1.0
                      'IF_C': 10.0,
                      'res_weight_scale': 2.0,
                      'res_weight_offset': -1.0,
                      'input_weight_scale': 1.0,
-                     'input_weight_offset': -0.1,
+                     'input_weight_offset': -0.2,
                      'clear_network_after_every_step': True,
-                     'step_multiplier': 1}
+                     'step_multiplier': 4}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,
@@ -163,7 +165,7 @@ def run_experiment(exp_number, test_time_steps):
     ax.plot(actual_output, 'k.-')
     ax.set_title(str(corr_info) + ' ' + str(errors_info))
     ax.axhline(y=0, color='g')
-    #ax.set_ylim([0.4, 1.6])
+    ax.set_ylim([-1.0, 1.0])
     Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
     fig.savefig(Filename, dpi=100)
 
