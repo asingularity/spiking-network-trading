@@ -36,8 +36,8 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
         net_parameters = {
             'num_inputs': params_dict['embedding_m'],
-            'num_units': 100,
-            'spectral_radius': 2.0
+            'num_units': 200,
+            'spectral_radius': 1.0
         }
 
         self.net = StaticSpikingNet(net_parameters)
@@ -78,9 +78,9 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
         '''
         
-        print '********************************'
-        print 'curr_data_in, curr_data_out: '
-        print curr_data_in, curr_data_out
+        #print '********************************'
+        #print 'curr_data_in, curr_data_out: '
+        #print curr_data_in, curr_data_out
         
         # (0) this is temporary
         
@@ -97,10 +97,10 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         
         if testing_input_data is not None:
             
-            print 'input data used for running reservoir:'
-            print testing_input_data
+            #print 'input data used for running reservoir:'
+            #print testing_input_data
             
-            rand_inputs = True
+            rand_inputs = False
             
             if rand_inputs:
                 total_spike_neurons = np.zeros(self.net.num_reservoir_units)
@@ -129,12 +129,15 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                     for net_step in range(self._num_network_steps_per_input_step * 1):
                         input_spiked = np.nonzero(input_delays == net_step)[0]
                         spike_neurons_step = self.net.step(input_spiked)
-                        total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1
-
+                        #total_spike_neurons[spike_neurons_step] = 1.0 / (net_step + 1)
+                        total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1.0 #100.0 / (net_step + 1)
+                
                 #print '***'
                 #print np.nonzero(total_spike_neurons)[0]
                 #print total_spike_neurons[np.nonzero(total_spike_neurons)[0]]
-        
+                
+                #print total_spike_neurons
+                
             # (3) use linear network if trained to get current prediction
             
             if self._linear_output_trained_once:
@@ -152,15 +155,17 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
             if training_input_data is not None and training_desired_output_data is not None:
                 
-                print 'TRAINING DATA'
-                print 'input'
-                print training_input_data
-                print 'output'
-                print training_desired_output_data
+                #print 'TRAINING DATA'
+                #print 'input'
+                #print training_input_data
+                #print 'output'
+                #print training_desired_output_data
                 
                 #print training_input_data.shape
                 #print training_desired_output_data.shape
+                print 'Training...'
                 self._W = np.linalg.lstsq(training_input_data, training_desired_output_data.flatten())[0]
+                print 'Finished Training.'
                 self._linear_output_trained_once = True
                 
         return current_output

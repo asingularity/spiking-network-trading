@@ -40,19 +40,21 @@ def create_filtered_data_from_file(filename, filter_length, skip_steps=0):
 
 def run_experiment(exp_number, test_time_steps):
     if exp_number == 0:
-        dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
-
+        #dat = load_data_file('DATA/example_time_series/increase.dat', normalize=False)
+        
+        dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True) - 0.5
+        
         #dat = create_filtered_data_from_file('DATA/example_time_series/MackyG17.dat', filter_length=64)
         #dat = dat * 1.0 / 4.8
         
         print 'data stats, first 500 points: '
         print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
-        params_dict={'predict_steps_ahead': 5,
-                     'embedding_m': 3,
+        params_dict={'predict_steps_ahead': 1,
+                     'embedding_m': 15,
                      'embedding_d': 4,
-                     'training_window_steps': 10,
-                     'steps_between_training': 4,
-                     'num_network_steps_per_input_step': 40}
+                     'training_window_steps': 800,
+                     'steps_between_training': 10,
+                     'num_network_steps_per_input_step': 20}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,

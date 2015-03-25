@@ -22,7 +22,7 @@ class StaticSpikingNet(network):
         target_spectral_radius = self.spectral_radius
 
         # I&F parameters
-        self.IF_C = 10.0
+        self.IF_C = 3.0
 
         #V = np.zeros(n_units)
         self.V = np.random.random(n_units)
