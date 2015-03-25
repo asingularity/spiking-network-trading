@@ -48,7 +48,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         }
         
         self._clear_after_step = params_dict['clear_network_after_every_step']
-        
+        self._step_multiplier = params_dict['step_multiplier']
         self.net = StaticSpikingNet(net_parameters)
             
         self._W = None
@@ -135,15 +135,19 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
             else:
                 # input to network- temporal coding
                 #print testing_input_data
+                
+                # allow network processing time
+                step_multiplier = self._step_multiplier
+                
                 input_delays = (self._num_network_steps_per_input_step * 1.0 / 2.0) + testing_input_data * (self._num_network_steps_per_input_step * 1.0 / 2.0)
                 input_delays = input_delays.astype(np.int)
                 total_spike_neurons = np.zeros(self.net.num_reservoir_units)
-                first_spike_time = np.ones(self.net.num_reservoir_units) * self._num_network_steps_per_input_step
+                first_spike_time = np.ones(self.net.num_reservoir_units) * self._num_network_steps_per_input_step * step_multiplier
                 
                 #print input_delays    
                 
                 for times in range(1):
-                    for net_step in range(self._num_network_steps_per_input_step * 1):
+                    for net_step in range(self._num_network_steps_per_input_step * step_multiplier):
                         input_spiked = np.nonzero(input_delays == net_step)[0]
                         spike_neurons_step = self.net.step(input_spiked)
                         #total_spike_neurons[spike_neurons_step] = 1.0 / (net_step + 1)

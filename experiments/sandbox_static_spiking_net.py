@@ -63,7 +63,8 @@ def run_experiment(exp_number, test_time_steps):
                      'res_weight_offset': -1.0,
                      'input_weight_scale': 1.0,
                      'input_weight_offset': -0.1,
-                     'clear_network_after_every_step': True}  # 3.0
+                     'clear_network_after_every_step': True,
+                     'step_multiplier': 1}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,
