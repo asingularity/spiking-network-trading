@@ -22,13 +22,16 @@ class StaticSpikingNet(network):
         target_spectral_radius = self.spectral_radius
 
         # I&F parameters
-        self.IF_C = 3.0
+        self.IF_C = parameters['IF_C']
 
         #V = np.zeros(n_units)
         self.V = np.random.random(n_units)
         self.I = np.zeros(n_units)
-
-        self.W = 2.0 * np.random.random((n_units, n_units)) - 1.0
+        
+        
+        
+        
+        self.W = parameters['res_weight_scale'] * np.random.random((n_units, n_units)) + parameters['res_weight_offset']    
         w,v = np.linalg.eig(self.W)
 
         print np.amax(np.abs(w))
@@ -37,7 +40,7 @@ class StaticSpikingNet(network):
         w,v = np.linalg.eig(self.W)
         print np.amax(np.abs(w))
 
-        self.W_in = np.random.random((n_units, n_inputs))*0.1 - 0.025
+        self.W_in = np.random.random((n_units, n_inputs))*parameters['input_weight_scale'] + parameters['input_weight_offset']  
 
         self.last_active_W_in = -2000*np.ones((n_units, n_inputs))
         self.last_active_W = -1000*np.ones((n_units, n_units))

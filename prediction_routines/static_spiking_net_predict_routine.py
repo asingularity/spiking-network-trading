@@ -33,18 +33,29 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
         self._num_network_steps_per_input_step = params_dict['num_network_steps_per_input_step']
         self._max_time = max_time
-
+        
+        self._debug_use_inputs = params_dict['debug_use_inputs']
+        
         net_parameters = {
             'num_inputs': params_dict['embedding_m'],
-            'num_units': 200,
-            'spectral_radius': 1.0
+            'num_units': params_dict['num_spiking_network_units'],
+            'spectral_radius': params_dict['spectral_radius'],
+            'IF_C': params_dict['IF_C'],
+            'res_weight_scale': params_dict['res_weight_scale'],
+            'res_weight_offset': params_dict['res_weight_offset'],
+            'input_weight_scale': params_dict['input_weight_scale'],
+            'input_weight_offset': params_dict['input_weight_offset']
         }
 
         self.net = StaticSpikingNet(net_parameters)
             
         self._W = None
         # data storage of reservoir state history for training (one-step prediction)
-        self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_reservoir_units)).astype(np.double)
+        if self._debug_use_inputs:
+            self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_input_units)).astype(np.double)
+        else:
+            self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_reservoir_units)).astype(np.double)
+            
         self._linear_output_trained_once = False
         
     def _update_reservoir_state_history(self, current_reservoir_state):
@@ -104,6 +115,8 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
             
             if rand_inputs:
                 total_spike_neurons = np.zeros(self.net.num_reservoir_units)
+                first_spike_time = np.ones(self.net.num_reservoir_units) * self._num_network_steps_per_input_step
+                
                 for times in range(1):
                     for net_step in range(self._num_network_steps_per_input_step * 1):                        
                         input_firing_rate_hz = 10.0
@@ -123,6 +136,8 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                 input_delays = (self._num_network_steps_per_input_step * 1.0 / 2.0) + testing_input_data * (self._num_network_steps_per_input_step * 1.0 / 2.0)
                 input_delays = input_delays.astype(np.int)
                 total_spike_neurons = np.zeros(self.net.num_reservoir_units)
+                first_spike_time = np.ones(self.net.num_reservoir_units) * self._num_network_steps_per_input_step
+                
                 #print input_delays    
                 
                 for times in range(1):
@@ -130,7 +145,14 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                         input_spiked = np.nonzero(input_delays == net_step)[0]
                         spike_neurons_step = self.net.step(input_spiked)
                         #total_spike_neurons[spike_neurons_step] = 1.0 / (net_step + 1)
-                        total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1.0 #100.0 / (net_step + 1)
+                        first_spike_time[spike_neurons_step] = np.minimum(first_spike_time[spike_neurons_step], net_step * np.ones(len(spike_neurons_step)))
+                        
+                        #total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1.0 #100.0 / (net_step + 1)
+                
+                if self._debug_use_inputs:
+                    total_spike_neurons = input_delays.flatten()
+                else:
+                    total_spike_neurons = first_spike_time
                 
                 #print '***'
                 #print np.nonzero(total_spike_neurons)[0]

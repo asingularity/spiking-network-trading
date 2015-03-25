@@ -49,12 +49,20 @@ def run_experiment(exp_number, test_time_steps):
         
         print 'data stats, first 500 points: '
         print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
-        params_dict={'predict_steps_ahead': 1,
-                     'embedding_m': 15,
-                     'embedding_d': 4,
-                     'training_window_steps': 800,
-                     'steps_between_training': 10,
-                     'num_network_steps_per_input_step': 20}
+        params_dict={'predict_steps_ahead': 1,  # 1
+                     'embedding_m': 15,  # 15
+                     'embedding_d': 4,  # 4
+                     'training_window_steps': 400,  # 800
+                     'steps_between_training': 10,  # 10
+                     'num_network_steps_per_input_step': 20,  # 20
+                     'num_spiking_network_units': 200,  # 200
+                     'debug_use_inputs': True,
+                     'spectral_radius': 1.0,  # 1.0
+                     'IF_C': 3.0,
+                     'res_weight_scale': 2.0,
+                     'res_weight_offset': -1.0,
+                     'input_weight_scale': 0.1,
+                     'input_weight_offset': -0.05}  # 3.0
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,
