@@ -29,8 +29,6 @@ class StaticSpikingNet(network):
         self.I = np.zeros(n_units)
         
         
-        
-        
         self.W = parameters['res_weight_scale'] * np.random.random((n_units, n_units)) + parameters['res_weight_offset']    
         w,v = np.linalg.eig(self.W)
 

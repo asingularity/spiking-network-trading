@@ -46,7 +46,9 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
             'input_weight_scale': params_dict['input_weight_scale'],
             'input_weight_offset': params_dict['input_weight_offset']
         }
-
+        
+        self._clear_after_step = params_dict['clear_network_after_every_step']
+        
         self.net = StaticSpikingNet(net_parameters)
             
         self._W = None
@@ -148,6 +150,9 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                         first_spike_time[spike_neurons_step] = np.minimum(first_spike_time[spike_neurons_step], net_step * np.ones(len(spike_neurons_step)))
                         
                         #total_spike_neurons[spike_neurons_step] = total_spike_neurons[spike_neurons_step] + 1.0 #100.0 / (net_step + 1)
+                
+                if self._clear_after_step:
+                    self.net.V[:] = 0.0
                 
                 if self._debug_use_inputs:
                     total_spike_neurons = input_delays.flatten()

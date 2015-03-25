@@ -54,15 +54,16 @@ def run_experiment(exp_number, test_time_steps):
                      'embedding_d': 4,  # 4
                      'training_window_steps': 400,  # 800
                      'steps_between_training': 10,  # 10
-                     'num_network_steps_per_input_step': 20,  # 20
+                     'num_network_steps_per_input_step': 40,  # 20
                      'num_spiking_network_units': 200,  # 200
-                     'debug_use_inputs': True,
+                     'debug_use_inputs': False,
                      'spectral_radius': 1.0,  # 1.0
-                     'IF_C': 3.0,
+                     'IF_C': 10.0,
                      'res_weight_scale': 2.0,
                      'res_weight_offset': -1.0,
-                     'input_weight_scale': 0.1,
-                     'input_weight_offset': -0.05}  # 3.0
+                     'input_weight_scale': 1.0,
+                     'input_weight_offset': -0.1,
+                     'clear_network_after_every_step': True}  # 3.0
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,
@@ -128,7 +129,7 @@ def run_experiment(exp_number, test_time_steps):
             ax.plot(actual_output, 'k.-')
             ax.set_title(str(np.corrcoef(np.array([list(p_output), list(actual_output)]))))
             ax.axhline(y=0, color='g')
-            #ax.set_ylim([0.4, 1.6])
+            ax.set_ylim([-1.0, 1.0])
             Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
             fig.savefig(Filename, dpi=100)
 
