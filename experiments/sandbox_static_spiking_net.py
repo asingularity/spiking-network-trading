@@ -54,19 +54,19 @@ def run_experiment(exp_number, test_time_steps):
         params_dict={'predict_steps_ahead': 10,  # 1
                      'embedding_m': 15,  # 15
                      'embedding_d': 4,  # 4
-                     'training_window_steps': 400,  # 800
+                     'training_window_steps': 1600,  # 800
                      'steps_between_training': 10,  # 10
                      'num_network_steps_per_input_step': 40,  # 20
-                     'num_spiking_network_units': 200,  # 200
+                     'num_spiking_network_units': 400,  # 200
                      'debug_use_inputs': False,
-                     'spectral_radius': 4.0,  # 1.0
+                     'spectral_radius': 2.0,  # 1.0
                      'IF_C': 10.0,
                      'res_weight_scale': 2.0,
                      'res_weight_offset': -1.0,
                      'input_weight_scale': 1.0,
                      'input_weight_offset': -0.2,
-                     'clear_network_after_every_step': True,
-                     'step_multiplier': 4}
+                     'clear_network_after_every_step': False,
+                     'step_multiplier': 2}
     elif exp_number == 1:
          dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
          params_dict={'predict_steps_ahead': 50,
