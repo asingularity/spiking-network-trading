@@ -18,6 +18,9 @@ from net.net_utils.set_results_folder import results_folder
 #    random_walk_7_days.dat_filtered_32.dat
 #    IWM__7_days.dat_filtered_32.dat
 
+NUMSRC = 40 # hardcoded in cbcheck7.c
+NUMRSVR = 6000
+NUMSINK = 200
 
 def load_data_file(filename, normalize=False, skip_steps=0):
     dat = np.loadtxt(filename)
@@ -26,17 +29,19 @@ def load_data_file(filename, normalize=False, skip_steps=0):
         dat = dat * 1.0 / np.amax(dat)
     return dat[skip_steps::]
 
+
 def create_filtered_data_from_file(filename, filter_length, skip_steps=0):
     dat = np.loadtxt(filename)
     f_dat = np.zeros(len(dat))
 
     for k in range(filter_length, len(dat)):
-        range_0 = [k-filter_length, k-filter_length/2]
-        range_1 = [k-filter_length/2, k]
+        range_0 = [k - filter_length, k - filter_length / 2]
+        range_1 = [k - filter_length / 2, k]
         f_dat[k] = np.sum(dat[range_1[0]:range_1[1]]) - np.sum(dat[range_0[0]:range_0[1]])
 
     f_dat = f_dat[skip_steps::]
     return f_dat
+
 
 def run_experiment(exp_number, test_time_steps):
     if exp_number == 0:
@@ -51,51 +56,51 @@ def run_experiment(exp_number, test_time_steps):
 
         print 'data stats, first 500 points: '
         print [len(dat), np.amin(dat[0:500]), np.amax(dat[0:500]), np.mean(dat[0:500])]
-        params_dict={'predict_steps_ahead': 10,  # 1
-                     'embedding_m': 15,  # 15
-                     'embedding_d': 4,  # 4
-                     'training_window_steps': 1600,  # 800
-                     'steps_between_training': 10,  # 10
-                     'num_network_steps_per_input_step': 40,  # 20
-                     'num_spiking_network_units': 400,  # 200
-                     'debug_use_inputs': False,
-                     'spectral_radius': 2.0,  # 1.0
-                     'IF_C': 10.0,
-                     'res_weight_scale': 2.0,
-                     'res_weight_offset': -1.0,
-                     'input_weight_scale': 1.0,
-                     'input_weight_offset': -0.2,
-                     'clear_network_after_every_step': False,
-                     'step_multiplier': 2}
+        params_dict = {'predict_steps_ahead': 10,  # 1
+                       'embedding_m': 15,  # 15
+                       'embedding_d': 4,  # 4
+                       'training_window_steps': 1600,  # 800
+                       'steps_between_training': 10,  # 10
+                       'num_network_steps_per_input_step': 40,  # 20
+                       'num_spiking_network_units': 400,  # 200
+                       'debug_use_inputs': False,
+                       'spectral_radius': 2.0,  # 1.0
+                       'IF_C': 10.0,
+                       'res_weight_scale': 2.0,
+                       'res_weight_offset': -1.0,
+                       'input_weight_scale': 1.0,
+                       'input_weight_offset': -0.2,
+                       'clear_network_after_every_step': False,
+                       'step_multiplier': 2}
     elif exp_number == 1:
-         dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
-         params_dict={'predict_steps_ahead': 50,
-                      'num_training_points': 1800,
-                      'train_every_k_steps': 80,
-                      'delay_length_steps': 2,
-                      'num_delayed_inputs': 10}
+        dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
+        params_dict = {'predict_steps_ahead': 50,
+                        'num_training_points': 1800,
+                        'train_every_k_steps': 80,
+                        'delay_length_steps': 2,
+                        'num_delayed_inputs': 10}
     elif exp_number == 2:
-       #dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
-       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 32,
-                    'num_training_points': 1800,
-                    'train_every_k_steps': 80,
-                    'delay_length_steps': 4,
-                    'num_delayed_inputs': 10}
+        #dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
+        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
+        params_dict = {'predict_steps_ahead': 32,
+                       'num_training_points': 1800,
+                       'train_every_k_steps': 80,
+                       'delay_length_steps': 4,
+                       'num_delayed_inputs': 10}
     elif exp_number == 3:
-       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 16,
-                    'num_training_points': 1800,
-                    'train_every_k_steps': 80,
-                    'delay_length_steps': 8,
-                    'num_delayed_inputs': 16}
+        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
+        params_dict = {'predict_steps_ahead': 16,
+                       'num_training_points': 1800,
+                       'train_every_k_steps': 80,
+                       'delay_length_steps': 8,
+                       'num_delayed_inputs': 16}
     elif exp_number == 4:
-       dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 64,
-                    'num_training_points': 1800,
-                    'train_every_k_steps': 80,
-                    'delay_length_steps': 16,
-                    'num_delayed_inputs': 64}
+        dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
+        params_dict = {'predict_steps_ahead': 64,
+                       'num_training_points': 1800,
+                       'train_every_k_steps': 80,
+                       'delay_length_steps': 16,
+                       'num_delayed_inputs': 64}
     else:
         pass
 
@@ -136,7 +141,6 @@ def run_experiment(exp_number, test_time_steps):
             Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
             fig.savefig(Filename, dpi=100)
 
-
     p_routine.plot_results()
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
@@ -173,7 +177,7 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 200 #1600
+    t_time_steps = 200
 
     run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)

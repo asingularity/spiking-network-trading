@@ -5,11 +5,12 @@ import matplotlib.pyplot as plt
 
 from math import tanh
 import numpy as np
-from net.prediction_routines.embedding_history_prediction_routine import EmbeddingHistoryPredictionRoutine
+from net.prediction_routines.prediction_routine import PredictionRoutine
 from net.net_utils.set_results_folder import results_folder
-from net.networks.static_spiking_network import StaticSpikingNet
+from rl_cb_net.rl_cb_net import cb_net
 
-class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
+
+class CbNetPredictionRoutine(PredictionRoutine):
 
     def __init__(self, params_dict, max_time=None):
         '''
@@ -25,11 +26,14 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
                     (how many steps to run algorithm after each training)
                     (i.e. how often to retrain)
                     *** should we reset all network states / weights each training? ***
-            params:
                 'num_network_steps_per_input_step': 1
-
+                'predict_steps_ahead': 256
+            net params:
+                NUMSRC
+                NUMRSVR
+                NUMSINK
         '''
-        super(StaticSpikingNetPredictionRoutine, self).__init__(params_dict, max_time)
+        super(CbNetPredictionRoutine, self).__init__(params_dict, max_time)
 
         self._num_network_steps_per_input_step = params_dict['num_network_steps_per_input_step']
         self._max_time = max_time
@@ -37,26 +41,12 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
         self._debug_use_inputs = params_dict['debug_use_inputs']
 
         net_parameters = {
-            'num_inputs': params_dict['embedding_m'],
-            'num_units': params_dict['num_spiking_network_units'],
-            'spectral_radius': params_dict['spectral_radius'],
-            'IF_C': params_dict['IF_C'],
-            'res_weight_scale': params_dict['res_weight_scale'],
-            'res_weight_offset': params_dict['res_weight_offset'],
-            'input_weight_scale': params_dict['input_weight_scale'],
-            'input_weight_offset': params_dict['input_weight_offset']
         }
 
-        self._clear_after_step = params_dict['clear_network_after_every_step']
-        self._step_multiplier = params_dict['step_multiplier']
-        self.net = StaticSpikingNet(net_parameters)
+        self.net = cb_net(net_parameters)
 
-        self._W = None
-        # data storage of reservoir state history for training (one-step prediction)
-        if self._debug_use_inputs:
-            self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_input_units)).astype(np.double)
-        else:
-            self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_reservoir_units)).astype(np.double)
+        # reservoir state history for training
+        self._reservoir_state_history = np.zeros((self._training_window_steps + self._predict_steps + 1, self.net.num_reservoir_units)).astype(np.double)
 
         self._linear_output_trained_once = False
 
@@ -97,7 +87,7 @@ class StaticSpikingNetPredictionRoutine(EmbeddingHistoryPredictionRoutine):
 
         # (0) this is temporary
 
-        current_output = None #curr_data_out  # None
+        current_output = None
 
         # (1) update data histories
 
