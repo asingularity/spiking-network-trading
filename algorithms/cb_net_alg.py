@@ -152,13 +152,21 @@ class CBNetAlgorithm(Algorithm):
             This is the function that determines network time per unit input time
         '''
 
+        min_ratio = 0.98
+        min_spikes = 10
+
+        max_ratio = 1.02
+        max_spikes = 20
+
         # for now, assert:
         assert num_units == len(input_vector), 'for now num input units ' + str(num_units) + ' must equal input vector length ' + str(len(input_vector)) + '! '
 
         sp_times = np.array([])
         sp_units = np.array([])
         for input_unit in range(len(input_vector)):
-            new_times = np.linspace(0, 1.0, int(10 * (input_vector[input_unit] / self.input_normalizing_factor)), endpoint=False)
+            ratio = input_vector[input_unit] / self.input_normalizing_factor
+            num_tmp_spikes = min_spikes + (max_spikes - min_spikes) * ((ratio - min_ratio) / (max_ratio - min_ratio))
+            new_times = np.linspace(0, 1.0, int(num_tmp_spikes), endpoint=False)
             sp_times = np.concatenate((sp_times, new_times))
             sp_units = np.concatenate((sp_units, input_unit * np.ones(new_times.shape[0])))
 
