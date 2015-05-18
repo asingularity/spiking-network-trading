@@ -14,9 +14,13 @@ class DataSourceFile(DataSource):
         data_file_list = params_dict['data_file_list']
         skip_steps = params_dict['skip_steps']
 
+        self.t = 0
+        if 'start_t' in params_dict:
+            self.t = params_dict['start_t']
+
         self.all_data = None
         self.data_names = []
-        self.t = 0
+
         self.UsedAlready = False
 
         index = 0
@@ -32,6 +36,7 @@ class DataSourceFile(DataSource):
             else:
                 if data_file == 'DATA/IWM_7_days.dat':
                     a = np.loadtxt(data_file)
+                    a = a[skip_steps::]
                 else:
                     a = np.loadtxt(data_file)
                     a = np.array(a['close'][skip_steps::]).flatten()
@@ -59,14 +64,15 @@ class DataSourceFile(DataSource):
     def get_current_time(self):
         return self.t
 
-    def get_past_values(self, data_row, steps=1, step_size=1, order=-1):
+    def get_past_values(self, data_row, steps=1, step_size=1, offset=0, order=-1):
         # how many steps into the past?
         # returns array
+        assert self.t >= step_size * steps + offset, 'Data request too long in past! t: ' + str(self.t) + ', req: ' + str(step_size * steps + offset)
 
         if order == -1:
-            return self.all_data[data_row, self.t:self.t - step_size * steps:-step_size]
+            return self.all_data[data_row, self.t - offset:self.t - offset - step_size * steps:-step_size]
         else:
-            return self.all_data[data_row, self.t - steps * step_size:self.t:step_size]
+            return self.all_data[data_row, self.t - steps * step_size - offset:self.t - offset:step_size]
 
     def get_past_value(self, data_row, steps_back=0):
         return self.all_data[data_row, self.t - steps_back]
