@@ -92,6 +92,7 @@ class CBNetAlgorithm(Algorithm):
         if self.mode == 'run' and self.time_in_mode > self.time_K:
             self.mode = 'train'
             self.time_in_mode = 0
+            action = 'close'
             print 'In train mode'
 
             # HERE we have to set a variable telling network to wait t_predict steps without doing anything
@@ -135,7 +136,7 @@ class CBNetAlgorithm(Algorithm):
             assert False, 'self.mode is invalid: ' + str(self.mode)
 
         if self._data_source.t % self.plot_every_k_steps == 0:
-            self.net.print_spike_raster(self._output_folder, self.fig, self.ax, prefix='')
+            self.net.print_spike_raster(self._output_folder, self.fig, self.ax, prefix=str(self._data_source.t))
 
         return action, self._trading_index
 
@@ -152,11 +153,56 @@ class CBNetAlgorithm(Algorithm):
             This is the function that determines network time per unit input time
         '''
 
-        min_ratio = 0.999
-        min_spikes = 10
+        self.input_normalizing_factor = input_vector[0]
 
-        max_ratio = 1.001
-        max_spikes = 20
+        min_ratio = 0.9998
+        min_spike_time = 0.1
+
+        max_ratio = 1.0002
+        max_spike_time = 0.9
+
+        #print '************************'
+        #print input_vector
+
+        # for now, assert:
+        assert num_units == len(input_vector), 'for now num input units ' + str(num_units) + ' must equal input vector length ' + str(len(input_vector)) + '! '
+
+        sp_times = []
+        sp_units = []
+        for input_unit in range(len(input_vector)):
+            ratio = input_vector[input_unit] / self.input_normalizing_factor
+            #print ratio
+            tmp_spike_time = min_spike_time + (max_spike_time - min_spike_time) * ((ratio - min_ratio) / (max_ratio - min_ratio))
+            tmp_spike_time = min(max(min_spike_time, tmp_spike_time), max_spike_time)
+            sp_times.append(tmp_spike_time)
+            sp_units.append(input_unit)
+            #print new_times
+        input_spike_times = np.array(sp_times)
+        input_spike_units = np.array(sp_units)
+        #print input_spike_times
+        # have to sort both arrays in order of input_spike_times
+        sorted_indices = np.argsort(input_spike_times)
+        input_spike_units = input_spike_units[sorted_indices]
+        input_spike_times = input_spike_times[sorted_indices]
+
+        #print input_spike_times
+
+        time_to_run_after_last_input_spike = 1.0 - np.amax(input_spike_times)
+
+        return input_spike_times, input_spike_units, time_to_run_after_last_input_spike
+
+    def _convert_input_vector_to_input_spikes_CRAP(self, num_units, input_vector):
+        '''
+            This is the function that determines network time per unit input time
+        '''
+
+        self.input_normalizing_factor = input_vector[0]
+
+        min_ratio = 0.9998
+        min_spikes = 2
+
+        max_ratio = 1.0002
+        max_spikes = 4
 
         #print '************************'
         #print input_vector
@@ -170,6 +216,7 @@ class CBNetAlgorithm(Algorithm):
             ratio = input_vector[input_unit] / self.input_normalizing_factor
             #print ratio
             num_tmp_spikes = min_spikes + (max_spikes - min_spikes) * ((ratio - min_ratio) / (max_ratio - min_ratio))
+            num_tmp_spikes = min(max(min_spikes, num_tmp_spikes), max_spikes)
             new_times = np.linspace(0, 1.0, int(num_tmp_spikes), endpoint=False)
             sp_times = np.concatenate((sp_times, new_times))
             sp_units = np.concatenate((sp_units, input_unit * np.ones(new_times.shape[0])))

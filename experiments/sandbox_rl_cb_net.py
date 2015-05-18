@@ -37,22 +37,22 @@ def run_one_sim():
     NUMRSVR = 3000
     NUMSINK = 200
 
-    max_time = 4000
+    max_time = 6000
     skip_steps = 0 * 23400
-    time_train = 200
-    time_run = 200
+    time_train = 1000
+    time_run = 1000
     t_predict = 32
-    embedding_d = 1
+    embedding_d = 2
     embedding_m = NUMSRC
 
     training_threshold_ratio = 0.001
-    trading_sink_unit_diff_threshold = NUMSINK / 10
+    trading_sink_unit_diff_threshold = 4
 
-    raster_plot_src = True
-    raster_plot_rsvr = False
-    raster_plot_sink = False
+    raster_plot_src = 1
+    raster_plot_rsvr = 1
+    raster_plot_sink = 1
 
-    plot_every_k_steps = 5
+    plot_every_k_steps = 200
 
     start_t = t_predict + embedding_m * embedding_d
 
