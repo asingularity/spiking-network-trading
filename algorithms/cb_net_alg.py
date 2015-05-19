@@ -155,10 +155,10 @@ class CBNetAlgorithm(Algorithm):
 
         self.input_normalizing_factor = input_vector[0]
 
-        min_ratio = 0.9998
+        min_ratio = 0.9999
         min_spike_time = 0.1
 
-        max_ratio = 1.0002
+        max_ratio = 1.0001
         max_spike_time = 0.9
 
         #print '************************'
@@ -179,6 +179,10 @@ class CBNetAlgorithm(Algorithm):
             #print new_times
         input_spike_times = np.array(sp_times)
         input_spike_units = np.array(sp_units)
+
+        input_spike_times = np.concatenate((input_spike_times, 1.0 + input_spike_times))
+        input_spike_units = np.concatenate((input_spike_units, input_spike_units))
+
         #print input_spike_times
         # have to sort both arrays in order of input_spike_times
         sorted_indices = np.argsort(input_spike_times)
@@ -198,10 +202,10 @@ class CBNetAlgorithm(Algorithm):
 
         self.input_normalizing_factor = input_vector[0]
 
-        min_ratio = 0.9998
+        min_ratio = 0.9999
         min_spikes = 2
 
-        max_ratio = 1.0002
+        max_ratio = 1.0001
         max_spikes = 4
 
         #print '************************'

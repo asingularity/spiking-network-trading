@@ -39,18 +39,18 @@ def run_one_sim():
 
     max_time = 6000
     skip_steps = 0 * 23400
-    time_train = 1000
-    time_run = 1000
-    t_predict = 32
+    time_train = 100
+    time_run = 100
+    t_predict = 16
     embedding_d = 2
     embedding_m = NUMSRC
 
-    training_threshold_ratio = 0.001
-    trading_sink_unit_diff_threshold = 4
+    training_threshold_ratio = 0.000000001
+    trading_sink_unit_diff_threshold = 3
 
-    raster_plot_src = 1
-    raster_plot_rsvr = 1
-    raster_plot_sink = 1
+    raster_plot_src = 0
+    raster_plot_rsvr = 0
+    raster_plot_sink = 0
 
     plot_every_k_steps = 200
 
