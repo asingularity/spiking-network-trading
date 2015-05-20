@@ -18,7 +18,7 @@ class DataSourceSumOfSines(DataSource):
         super(DataSourceSumOfSines, self).__init__(params_dict, max_time)
 
         #def __init__(self, amplitude_list, period_list, phase_list, offset, num_points):
-        num_points = max_time
+        num_points = max(params_dict['num_points'], max_time)
         amplitude_list = params_dict['amplitude_list']
         period_list = params_dict['period_list']
         phase_list = params_dict['phase_list']
@@ -26,6 +26,9 @@ class DataSourceSumOfSines(DataSource):
 
         self.all_data = None
         self.t = 0
+        if 'start_t' in params_dict:
+            self.t = params_dict['start_t']
+
         self.UsedAlready = False
 
         self.all_data = np.zeros((1, num_points))
@@ -51,14 +54,16 @@ class DataSourceSumOfSines(DataSource):
     def get_current_time(self):
         return self.t
 
-    def get_past_values(self, data_row, steps=1, step_size=1, order=-1):
+    def get_past_values(self, data_row, steps=1, step_size=1, offset=0, order=-1):
         # how many steps into the past?
         # returns array
 
+        assert self.t >= step_size * steps + offset, 'Data request too long in past! t: ' + str(self.t) + ', req: ' + str(step_size * steps + offset)
+
         if order == -1:
-            return self.all_data[data_row, self.t:self.t - step_size * steps:-step_size]
+            return self.all_data[data_row, self.t - offset:self.t - offset - step_size * steps:-step_size]
         else:
-            return self.all_data[data_row, self.t - steps * step_size:self.t:step_size]
+            return self.all_data[data_row, self.t - steps * step_size - offset:self.t - offset:step_size]
 
     def get_past_value(self, data_row, steps_back=0):
         return self.all_data[data_row, self.t - steps_back]

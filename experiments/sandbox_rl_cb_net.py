@@ -12,6 +12,7 @@
 
 from net.batch_analyses.batch_analysis import BatchAnalysis
 #from net.net_utils.set_results_folder import results_folder
+from math import pi
 
 # use in batch analysis instead
 # from multiprocessing import Pool
@@ -34,25 +35,25 @@ def run_one_sim():
     num_processes = 1
 
     NUMSRC = 40
-    NUMRSVR = 3000
+    NUMRSVR = 1000
     NUMSINK = 200
 
-    max_time = 6000
+    max_time = 1600 * 2
     skip_steps = 0 * 23400
-    time_train = 100
-    time_run = 100
+    time_train = 400
+    time_run = 400
     t_predict = 16
-    embedding_d = 2
+    embedding_d = 1
     embedding_m = NUMSRC
 
-    training_threshold_ratio = 0.000000001
-    trading_sink_unit_diff_threshold = 3
+    training_threshold_ratio = 0.00000000
+    trading_sink_unit_diff_threshold = 0
 
     raster_plot_src = 0
     raster_plot_rsvr = 0
     raster_plot_sink = 0
 
-    plot_every_k_steps = 200
+    plot_every_k_steps = 100
 
     start_t = t_predict + embedding_m * embedding_d
 
@@ -62,8 +63,10 @@ def run_one_sim():
     interface_params_dicts_list = [{'use_commissions': False, 'trading_delay': 1, 'spread': 0.0}]
     #interface_params_dicts_list = [{'use_commissions': True, 'trading_delay': 1, 'spread': 0.08}]
 
-    data_source_classnames_list = ['data_source_file.DataSourceFile']
-    data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
+    #data_source_classnames_list = ['data_source_file.DataSourceFile']
+    #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
+    data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
+    data_source_params_dicts_list = [{'amplitude_list': [1.0], 'period_list': [128.0], 'phase_list': [0.0], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
 
     algorithm_classnames_list = ['cb_net_alg.CBNetAlgorithm']
     algorithm_params_dicts_list = [{'training_threshold_ratio': training_threshold_ratio, 'trading_sink_unit_diff_threshold': trading_sink_unit_diff_threshold,
