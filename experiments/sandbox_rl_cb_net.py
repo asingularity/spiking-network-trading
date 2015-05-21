@@ -34,15 +34,15 @@ from math import pi
 def run_one_sim():
     num_processes = 1
 
-    NUMSRC = 40
+    NUMSRC = 100
     NUMRSVR = 1000
     NUMSINK = 200
 
-    max_time = 1600 * 2
+    max_time = 3200 * 4
     skip_steps = 0 * 23400
     time_train = 400
     time_run = 400
-    t_predict = 16
+    t_predict = 8
     embedding_d = 1
     embedding_m = NUMSRC
 
@@ -53,7 +53,7 @@ def run_one_sim():
     raster_plot_rsvr = 0
     raster_plot_sink = 0
 
-    plot_every_k_steps = 100
+    plot_every_k_steps = 200
 
     start_t = t_predict + embedding_m * embedding_d
 

@@ -111,8 +111,10 @@ class CBNetAlgorithm(Algorithm):
 
                 if price_current / input_delay_vector[-1] > (1.0 + self.training_threshold_ratio):
                     rew = 1.0
+                    #print 'TRAINING BUY!'
                 elif price_current / input_delay_vector[-1] < (1.0 - self.training_threshold_ratio):
                     rew = -1.0
+                    #print 'TRAINING S SELL!'
                 else:
                     rew = 0
 
@@ -126,12 +128,22 @@ class CBNetAlgorithm(Algorithm):
         elif self.mode == 'run':
             input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
             num_out_buy, num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
-            if num_out_buy > num_out_sell + self.trading_sink_unit_diff_threshold:
-                action = 'buy'
-            elif num_out_sell > num_out_buy + self.trading_sink_unit_diff_threshold:
-                action = 'short_sell'
-            else:
-                action = None
+            
+            action = None
+            if holding and holding_time > self.t_predict:
+                action = 'close'
+            if not holding:
+                # BUG HERE ERROR!!!!!!!!!!!!!! THESE ARE REVERSED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                if num_out_buy > num_out_sell + self.trading_sink_unit_diff_threshold:
+                    #action = 'buy'
+                    action = 'short_sell'
+                    print 'BUY!'
+                elif num_out_sell > num_out_buy + self.trading_sink_unit_diff_threshold:
+                    #action = 'short_sell'
+                    action = 'buy'
+                    print 'SH SELL!'
+                else:
+                    action = None
 
             self.time_in_mode += 1
 
@@ -148,7 +160,8 @@ class CBNetAlgorithm(Algorithm):
         input_spike_times, input_spike_units, time_to_run_after_last_input_spike = self._convert_input_vector_to_input_spikes(num_units=self.NUMSRC, input_vector=input_delay_vector)
 
         num_out_buy, num_out_sell = self.net.step(input_spike_times, input_spike_units, reward_buy_1_sell_n1_none_0, time_to_run_after_last_input_spike)
-
+        #print num_out_buy, num_out_sell
+        #assert num_out_sell == 0, 'WOAODJNFJAOS'
         return num_out_buy, num_out_sell
 
     def _convert_input_vector_to_input_spikes(self, num_units, input_vector):
