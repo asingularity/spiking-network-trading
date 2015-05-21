@@ -91,8 +91,10 @@ class System(object):
             trading_stats['prop_ratios_greater_than_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios > 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
             trading_stats['prop_ratios_less_than_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios < 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
             trading_stats['prop_ratios_equal_to_one'] = len(self._interface.ratios[np.nonzero(self._interface.ratios == 1.0)]) * 1.0 / (len(self._interface.ratios) * 1.0)
-            trading_stats['mean_holding_time'] = np.mean(np.diff(self._interface.ratio_times))
-            trading_stats['median_holding_time'] = np.median(np.diff(self._interface.ratio_times))
+            trading_stats['mean_holding_time'] = np.mean(self._interface.holding_times)
+            trading_stats['median_holding_time'] = np.median(self._interface.holding_times)
+            trading_stats['min_holding_time'] = np.amin(self._interface.holding_times)
+            trading_stats['max_holding_time'] = np.amax(self._interface.holding_times)
 
             trading_stats['ratios'] = self._interface.ratios
             trading_stats['ratio_times'] = self._interface.ratio_times
@@ -104,7 +106,7 @@ class System(object):
         pickle.dump(trading_stats, f)
         f.close()
 
-        f = open(self._output_folder + '/trading_stats.txt', 'w')        
+        f = open(self._output_folder + '/trading_stats.txt', 'w')
         if trading_stats is not None:
             for stat in trading_stats:
                 if stat is not 'ratios' and stat is not 'ratio_times':

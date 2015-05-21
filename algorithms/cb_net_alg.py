@@ -75,6 +75,10 @@ class CBNetAlgorithm(Algorithm):
                 2. copy of a network running in real time
 
         '''
+        action = None
+
+        if holding_time > 17:
+            assert holding_time < 18, 'ERROR!!!! HOLDING TIME = ' + str(holding_time) + ', mode: ' + str(self.mode) + ', time in mode: ' + str(self.time_in_mode)
 
         if self._data_source.t % 100 == 0:
             print 'Time: ' + str(self._data_source.t)
@@ -94,6 +98,8 @@ class CBNetAlgorithm(Algorithm):
             self.mode = 'train'
             self.time_in_mode = 0
             action = 'close'
+            print 'close because switching to train'
+            print 'holding: ' + str(holding_time)
             print 'Switching to train mode: ' + str(self._data_source.t)
 
             # HERE we have to set a variable telling network to wait t_predict steps without doing anything
@@ -121,27 +127,31 @@ class CBNetAlgorithm(Algorithm):
                 #print price_current, input_delay_vector[-1], price_current / input_delay_vector[-1], (1.0 - self.training_threshold_ratio), rew
                 _, _ = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=rew)
 
-            action = None
-
             self.time_in_mode += 1
 
         elif self.mode == 'run':
             input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
             num_out_buy, num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
-            
+
             action = None
             if holding and holding_time > self.t_predict:
                 action = 'close'
+                print 'close because over t_predict'
+                print 'holding: ' + str(holding_time)
+
             if not holding:
                 # BUG HERE ERROR!!!!!!!!!!!!!! THESE ARE REVERSED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 if num_out_buy > num_out_sell + self.trading_sink_unit_diff_threshold:
-                    #action = 'buy'
-                    action = 'short_sell'
-                    print 'BUY!'
-                elif num_out_sell > num_out_buy + self.trading_sink_unit_diff_threshold:
-                    #action = 'short_sell'
+
                     action = 'buy'
-                    print 'SH SELL!'
+                    #action = 'short_sell'
+                    print 'holding: ' + str(holding_time)
+                    print 'BUY! ' + str(num_out_buy - num_out_sell)
+                elif num_out_sell > num_out_buy + self.trading_sink_unit_diff_threshold:
+                    action = 'short_sell'
+                    print 'holding: ' + str(holding_time)
+                    #action = 'buy'
+                    print 'SH SELL! ' + str(num_out_sell - num_out_buy)
                 else:
                     action = None
 

@@ -40,14 +40,14 @@ def run_one_sim():
 
     max_time = 3200 * 4
     skip_steps = 0 * 23400
-    time_train = 400
-    time_run = 400
-    t_predict = 8
+    time_train = 800
+    time_run = 64
+    t_predict = 16
     embedding_d = 1
     embedding_m = NUMSRC
 
     training_threshold_ratio = 0.00000000
-    trading_sink_unit_diff_threshold = 0
+    trading_sink_unit_diff_threshold = 70
 
     raster_plot_src = 0
     raster_plot_rsvr = 0

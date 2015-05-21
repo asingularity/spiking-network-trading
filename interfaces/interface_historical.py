@@ -31,6 +31,8 @@ class InterfaceHistorical(Interface):
         self.ratios = []
         self.ratio_times = []
 
+        self.holding_times = []
+
     def _close(self):
         if self.holding:
             self.holding = False
@@ -43,20 +45,24 @@ class InterfaceHistorical(Interface):
                     commissions = max(0.01 * self.shares, 2.0)
                     self.ratios.append((self.open_price * self.shares - commissions - self.spread_amount * self.shares) / (self.close_price * self.shares))
                     self.ratio_times.append(self.data_source.get_current_time())
+                    self.holding_times.append(self.data_source.get_current_time() - self.open_time)
                 else:
                     #print 'ratio: ' + str(self.open_price / self.close_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
                     self.ratios.append(self.open_price / self.close_price)
                     self.ratio_times.append(self.data_source.get_current_time())
+                    self.holding_times.append(self.data_source.get_current_time() - self.open_time)
             else:
                 if self.use_commissions:
 
                     commissions = max(0.01 * self.shares, 2.0)
                     self.ratios.append((self.close_price * self.shares - commissions - self.spread_amount * self.shares) / (self.open_price * self.shares))
                     self.ratio_times.append(self.data_source.get_current_time())
+                    self.holding_times.append(self.data_source.get_current_time() - self.open_time)
                 else:
                     #print 'ratio: ' + str(self.close_price / self.open_price) + ', dt: ' + str(self.data_source.get_current_time() - self.open_time)
                     self.ratios.append(self.close_price / self.open_price)
                     self.ratio_times.append(self.data_source.get_current_time())
+                    self.holding_times.append(self.data_source.get_current_time() - self.open_time)
 
     def _buy(self, data_index):
 
