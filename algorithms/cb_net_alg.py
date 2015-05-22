@@ -183,10 +183,10 @@ class CBNetAlgorithm(Algorithm):
             This is the function that determines network time per unit input time
         '''
 
-        min_val = 1.0 #-1.0
+        min_val = np.amin(input_vector) #-1.0
         min_spike_time = 0.1
 
-        max_val = 3.0
+        max_val = np.amax(input_vector)
         max_spike_time = 0.9
 
         max_input_run_time = 1.0
@@ -199,6 +199,7 @@ class CBNetAlgorithm(Algorithm):
         for input_unit in range(len(input_vector)):
             val = input_vector[input_unit]
             #print ratio
+            #assert val
             tmp_spike_time = min_spike_time + (max_spike_time - min_spike_time) * ((val - min_val) / (max_val - min_val))
             tmp_spike_time = min(max(min_spike_time, tmp_spike_time), max_spike_time)
             sp_times.append(tmp_spike_time)  # + (1e-3 * input_unit))

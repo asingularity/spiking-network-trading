@@ -47,7 +47,7 @@ class DataSourceFile(DataSource):
             self.all_data[index, :] = a[:]
 
             self.data_names.append(data_file)
-
+            print np.amax(a), np.amin(a)
             if max_time is None:
                 self._max_time = a.shape[0] - 1
             else:

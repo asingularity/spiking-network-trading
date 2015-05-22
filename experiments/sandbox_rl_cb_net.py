@@ -41,7 +41,7 @@ def run_one_sim():
 
     timescale_factor = 1
 
-    max_time = 15000 * max(1, timescale_factor / 2)
+    max_time = 15000 * 4 #max(1, timescale_factor / 2)
     time_train = 2000 * timescale_factor
     time_run = 100 * timescale_factor
     t_predict = 4 * timescale_factor
@@ -67,10 +67,10 @@ def run_one_sim():
     interface_params_dicts_list = [{'use_commissions': False, 'trading_delay': 1, 'spread': 0.0}]
     #interface_params_dicts_list = [{'use_commissions': True, 'trading_delay': 1, 'spread': 0.08}]
 
-    #data_source_classnames_list = ['data_source_file.DataSourceFile']
-    #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
-    data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
-    data_source_params_dicts_list = [{'amplitude_list': [1.0, 0.5], 'period_list': [signal_period, signal_period * 2], 'phase_list': [0.0, 121.17], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
+    data_source_classnames_list = ['data_source_file.DataSourceFile']
+    data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
+    #data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
+    #data_source_params_dicts_list = [{'amplitude_list': [1.0, 0.5], 'period_list': [signal_period, signal_period * 2], 'phase_list': [0.0, 121.17], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
 
     algorithm_classnames_list = ['cb_net_alg.CBNetAlgorithm']
     algorithm_params_dicts_list = [{'training_threshold_ratio': training_threshold_ratio, 'trading_sink_unit_diff_threshold': trading_sink_unit_diff_threshold,
