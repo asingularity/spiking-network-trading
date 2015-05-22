@@ -99,7 +99,7 @@ class CBNetAlgorithm(Algorithm):
         if self.mode == 'run' and self.time_in_mode > self.time_K:
             self.mode = 'train'
             self.time_in_mode = 0
-            action = 'close'
+            #action = 'close'
             #print 'close because switching to train'
             #print 'holding: ' + str(holding_time)
             print 'Switching to train mode: ' + str(self._data_source.t)
@@ -108,6 +108,8 @@ class CBNetAlgorithm(Algorithm):
             self.wait_steps = self.t_predict
 
         if self.mode == 'train':
+            if holding and holding_time > self.t_predict:
+                action = 'close'
 
             if self.wait_steps > 0:
                 self.wait_steps -= 1
