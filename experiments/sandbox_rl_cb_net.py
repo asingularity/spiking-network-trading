@@ -32,28 +32,30 @@ from math import pi
 #    AuNetPredictionRoutine: takes a signal and creates a prediction, but leaves it up to the algorithm to trade on that.
 
 def run_one_sim():
+    skip_steps = 0 * 23400
     num_processes = 1
 
-    NUMSRC = 100
+    NUMSRC = 40
     NUMRSVR = 1000
     NUMSINK = 200
 
-    max_time = 3200 * 4
-    skip_steps = 0 * 23400
-    time_train = 800
-    time_run = 64
-    t_predict = 16
+    max_time = 24 * 384
+    time_train = 64 * 4
+    time_run = 64 * 2
+    t_predict = 8
     embedding_d = 1
     embedding_m = NUMSRC
 
-    training_threshold_ratio = 0.00000000
-    trading_sink_unit_diff_threshold = 70
+    signal_period = 64
+
+    training_threshold_ratio = 0.0
+    trading_sink_unit_diff_threshold = 1
 
     raster_plot_src = 0
     raster_plot_rsvr = 0
     raster_plot_sink = 0
 
-    plot_every_k_steps = 200
+    plot_every_k_steps = 10
 
     start_t = t_predict + embedding_m * embedding_d
 
@@ -66,7 +68,7 @@ def run_one_sim():
     #data_source_classnames_list = ['data_source_file.DataSourceFile']
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
     data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
-    data_source_params_dicts_list = [{'amplitude_list': [1.0], 'period_list': [128.0], 'phase_list': [0.0], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
+    data_source_params_dicts_list = [{'amplitude_list': [1.0], 'period_list': [signal_period], 'phase_list': [0.0], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
 
     algorithm_classnames_list = ['cb_net_alg.CBNetAlgorithm']
     algorithm_params_dicts_list = [{'training_threshold_ratio': training_threshold_ratio, 'trading_sink_unit_diff_threshold': trading_sink_unit_diff_threshold,

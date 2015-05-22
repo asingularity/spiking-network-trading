@@ -77,8 +77,8 @@ class CBNetAlgorithm(Algorithm):
         '''
         action = None
 
-        if holding_time > 17:
-            assert holding_time < 18, 'ERROR!!!! HOLDING TIME = ' + str(holding_time) + ', mode: ' + str(self.mode) + ', time in mode: ' + str(self.time_in_mode)
+        #if holding_time > 17:
+        #    assert holding_time < 18, 'ERROR!!!! HOLDING TIME = ' + str(holding_time) + ', mode: ' + str(self.mode) + ', time in mode: ' + str(self.time_in_mode)
 
         if self._data_source.t % 100 == 0:
             print 'Time: ' + str(self._data_source.t)
@@ -98,8 +98,8 @@ class CBNetAlgorithm(Algorithm):
             self.mode = 'train'
             self.time_in_mode = 0
             action = 'close'
-            print 'close because switching to train'
-            print 'holding: ' + str(holding_time)
+            #print 'close because switching to train'
+            #print 'holding: ' + str(holding_time)
             print 'Switching to train mode: ' + str(self._data_source.t)
 
             # HERE we have to set a variable telling network to wait t_predict steps without doing anything
@@ -115,10 +115,10 @@ class CBNetAlgorithm(Algorithm):
                 input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=self.t_predict)
                 price_current = self._data_source.get_current_value(self._trading_index)
 
-                if price_current / input_delay_vector[-1] > (1.0 + self.training_threshold_ratio):
+                if price_current / input_delay_vector[0] > (1.0 + self.training_threshold_ratio):
                     rew = 1.0
                     #print 'TRAINING BUY!'
-                elif price_current / input_delay_vector[-1] < (1.0 - self.training_threshold_ratio):
+                elif price_current / input_delay_vector[0] < (1.0 - self.training_threshold_ratio):
                     rew = -1.0
                     #print 'TRAINING S SELL!'
                 else:
@@ -136,8 +136,8 @@ class CBNetAlgorithm(Algorithm):
             action = None
             if holding and holding_time > self.t_predict:
                 action = 'close'
-                print 'close because over t_predict'
-                print 'holding: ' + str(holding_time)
+                #print 'close because over t_predict'
+                #print 'holding: ' + str(holding_time)
 
             if not holding:
                 # BUG HERE ERROR!!!!!!!!!!!!!! THESE ARE REVERSED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -145,11 +145,11 @@ class CBNetAlgorithm(Algorithm):
 
                     action = 'buy'
                     #action = 'short_sell'
-                    print 'holding: ' + str(holding_time)
+                    #print 'holding: ' + str(holding_time)
                     print 'BUY! ' + str(num_out_buy - num_out_sell)
                 elif num_out_sell > num_out_buy + self.trading_sink_unit_diff_threshold:
                     action = 'short_sell'
-                    print 'holding: ' + str(holding_time)
+                    #print 'holding: ' + str(holding_time)
                     #action = 'buy'
                     print 'SH SELL! ' + str(num_out_sell - num_out_buy)
                 else:
@@ -219,7 +219,7 @@ class CBNetAlgorithm(Algorithm):
         #print input_spike_times
 
         time_to_run_after_last_input_spike = max_input_run_time - np.amax(input_spike_times)
-        assert np.amin(input_spike_times) >= 0.0 and np.amin(input_spike_times) < np.amax(input_spike_times) and np.amax(input_spike_times) <= 1.0, 'asdfaojsfnas'
+        assert np.amin(input_spike_times) >= 0.0 and np.amin(input_spike_times) < np.amax(input_spike_times) and np.amax(input_spike_times) <= max_input_run_time, 'asdfaojsfnas'
         return input_spike_times, input_spike_units, time_to_run_after_last_input_spike
 
     def finalize_outputs(self):
