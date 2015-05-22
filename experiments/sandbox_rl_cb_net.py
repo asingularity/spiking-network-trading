@@ -39,14 +39,14 @@ def run_one_sim():
     NUMRSVR = 1000
     NUMSINK = 200
 
-    max_time = 24 * 384
-    time_train = 64 * 4
-    time_run = 64 * 2
-    t_predict = 8
+    max_time = 15000
+    time_train = 2000
+    time_run = 100
+    t_predict = 4
     embedding_d = 1
     embedding_m = NUMSRC
 
-    signal_period = 64
+    signal_period = 16
 
     training_threshold_ratio = 0.0
     trading_sink_unit_diff_threshold = 1
@@ -68,7 +68,7 @@ def run_one_sim():
     #data_source_classnames_list = ['data_source_file.DataSourceFile']
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
     data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
-    data_source_params_dicts_list = [{'amplitude_list': [1.0], 'period_list': [signal_period], 'phase_list': [0.0], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
+    data_source_params_dicts_list = [{'amplitude_list': [1.0, 0.5], 'period_list': [signal_period, signal_period * 2], 'phase_list': [0.0, 121.17], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
 
     algorithm_classnames_list = ['cb_net_alg.CBNetAlgorithm']
     algorithm_params_dicts_list = [{'training_threshold_ratio': training_threshold_ratio, 'trading_sink_unit_diff_threshold': trading_sink_unit_diff_threshold,
