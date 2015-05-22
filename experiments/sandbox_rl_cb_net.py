@@ -35,23 +35,21 @@ def run_one_sim():
     skip_steps = 0 * 23400
     num_processes = 1
 
-    NUMSRC = 40
+    NUMSRC = 100
     NUMRSVR = 1000
     NUMSINK = 200
 
-    timescale_factor = 1
-
-    max_time = 23400 * 8 #max(1, timescale_factor / 2)
-    time_train = 4000 * timescale_factor
-    time_run = 2000 * timescale_factor
-    t_predict = 4 * timescale_factor
-    embedding_d = 1
+    max_time = 23400 * 10 #23400 * 1 #max(1, timescale_factor / 2)
+    time_train = 1000
+    time_run = 200
+    t_predict = 8 
+    embedding_d = 2
     embedding_m = NUMSRC
 
-    signal_period = 16 * timescale_factor
+    signal_period = 16
 
-    training_threshold_ratio = 0.0
-    trading_sink_unit_diff_threshold = 30 # 60
+    training_threshold_ratio = 0.00
+    trading_sink_unit_diff_threshold = 0 # 70
 
     raster_plot_src = 0
     raster_plot_rsvr = 0

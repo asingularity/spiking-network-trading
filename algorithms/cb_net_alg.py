@@ -38,7 +38,7 @@ class CBNetAlgorithm(Algorithm):
         self.time_in_mode = 0
 
         self.wait_steps = 0
-
+        
         # this is temporary. must be a better way to normalize input
         # or, should slowly change / use a running average
         # self.input_normalizing_factor = data_source.get_current_value(self._trading_index)
@@ -76,7 +76,7 @@ class CBNetAlgorithm(Algorithm):
 
         '''
         action = None
-
+        
         #if holding_time > 17:
         #    assert holding_time < 18, 'ERROR!!!! HOLDING TIME = ' + str(holding_time) + ', mode: ' + str(self.mode) + ', time in mode: ' + str(self.time_in_mode)
 
@@ -89,10 +89,10 @@ class CBNetAlgorithm(Algorithm):
             self.time_in_mode = 0
             print 'Switching to run mode: ' + str(self._data_source.t)
 
-            if False:
+            if True:
                 for tmp_step in range(self.t_predict):
                     # correct indexing for offset?
-                    input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
+                    input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
                     _, _ = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
                     self.net.signal_restart_spike_files = True
 
@@ -116,13 +116,14 @@ class CBNetAlgorithm(Algorithm):
                 self.net.signal_restart_spike_files = True
             else:
                 # does offset work correctly in data source?
-                input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=self.t_predict)
+                input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=self.t_predict)
+                price_past = self._data_source.get_past_value(self._trading_index, steps_back=self.t_predict)
                 price_current = self._data_source.get_current_value(self._trading_index)
 
-                if price_current / input_delay_vector[0] > (1.0 + self.training_threshold_ratio):
+                if price_current / price_past > (1.0 + self.training_threshold_ratio):
                     rew = 1.0
                     #print 'TRAINING BUY!'
-                elif price_current / input_delay_vector[0] < (1.0 - self.training_threshold_ratio):
+                elif price_current / price_past < (1.0 - self.training_threshold_ratio):
                     rew = -1.0
                     #print 'TRAINING S SELL!'
                 else:
@@ -134,7 +135,7 @@ class CBNetAlgorithm(Algorithm):
             self.time_in_mode += 1
 
         elif self.mode == 'run':
-            input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
+            input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
             num_out_buy, num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
 
             action = None
@@ -167,6 +168,9 @@ class CBNetAlgorithm(Algorithm):
         if self._data_source.t % self.plot_every_k_steps == 0:
             self.net.print_spike_raster(self._output_folder, self.fig, self.ax, prefix=str(self._data_source.t))
 
+        if (self._data_source.t % 23400) > (23400 - self.t_predict):
+            action = 'close'
+            
         return action, self._trading_index
 
     def _step_network_one_data_pt(self, input_delay_vector, reward_buy_1_sell_n1_none_0):
@@ -183,10 +187,10 @@ class CBNetAlgorithm(Algorithm):
             This is the function that determines network time per unit input time
         '''
 
-        min_val = np.amin(input_vector) #-1.0
+        min_val = -0.9 #np.amin(input_vector) #-1.0
         min_spike_time = 0.1
 
-        max_val = np.amax(input_vector)
+        max_val = 0.9 #np.amax(input_vector)
         max_spike_time = 0.9
 
         max_input_run_time = 1.0

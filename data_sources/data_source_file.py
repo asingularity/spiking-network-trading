@@ -1,5 +1,9 @@
 # Copyright ME
 
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
 import numpy as np
 import os
 import scipy.io as sio
@@ -43,7 +47,8 @@ class DataSourceFile(DataSource):
 
             if self.all_data is None:
                 self.all_data = np.zeros((len(data_file_list), a.shape[0]))
-
+                self.filtered_data = np.zeros((len(data_file_list), a.shape[0]))
+                
             self.all_data[index, :] = a[:]
 
             self.data_names.append(data_file)
@@ -52,6 +57,12 @@ class DataSourceFile(DataSource):
                 self._max_time = a.shape[0] - 1
             else:
                 self._max_time = min(a.shape[0] - 1, max_time)
+
+            filter_half_period = 32
+            for k in range(filter_half_period * 2, a.shape[0]):
+                less_recent = self.all_data[index, k-filter_half_period * 2:k-filter_half_period]
+                more_recent = self.all_data[index, k-filter_half_period:k]
+                self.filtered_data[index, k] = (np.sum(more_recent) - np.sum(less_recent)) / (filter_half_period * 2.0)
 
             index += 1
 
@@ -80,6 +91,24 @@ class DataSourceFile(DataSource):
     def get_current_value(self, data_row):
         return self.all_data[data_row, self.t]
 
+
+    def get_past_f_values(self, data_row, steps=1, step_size=1, offset=0, order=-1):
+        # how many steps into the past?
+        # returns array
+        assert self.t >= step_size * steps + offset, 'Data request too long in past! t: ' + str(self.t) + ', req: ' + str(step_size * steps + offset)
+
+        if order == -1:
+            return self.filtered_data[data_row, self.t - offset:self.t - offset - step_size * steps:-step_size]
+        else:
+            return self.filtered_data[data_row, self.t - steps * step_size - offset:self.t - offset:step_size]
+
+    def get_past_f_value(self, data_row, steps_back=0):
+        return self.filtered_data[data_row, self.t - steps_back]
+
+    def get_current_f_value(self, data_row):
+        return self.filtered_data[data_row, self.t]
+
+
     # should not be used except for sanity checks:
     def get_future_values(self, data_row, start_steps_ahead=1, steps=1, step_size=1):
         if not self.UsedAlready:
@@ -93,3 +122,37 @@ class DataSourceFile(DataSource):
 
     def get_future_value(self, data_row, steps_ahead=0):
         return self.get_future_values(data_row, start_steps_ahead=steps_ahead)
+
+    def plot_filtered_data(self, folder, data_row=0, start_time=0, end_time=-1, additional_data=None, additional_v_lines=None, normalize_data=False, postfix=None):
+
+        if postfix is None:
+            postfix = ''
+
+        fig1 = plt.figure(figsize=(20, 10))
+        ax1 = fig1.add_subplot(1, 1, 1)
+
+        ax1.plot(self.filtered_data[data_row, start_time:end_time], 'b-')
+
+        if additional_data is not None:
+            ax1.plot(additional_data, 'r-')
+
+        if additional_v_lines is not None:
+            for t in additional_v_lines:
+                ax1.axvline(x=t, color='g')
+
+        fig1.savefig(folder + '/' + 'DataSource' + postfix + '.png', dpi=100)
+
+
+    def plot_all_data(self, folder, start_time=0, end_time=None):
+        super(DataSourceFile, self).plot_all_data(folder, start_time, end_time)
+        if end_time is None and self._max_time is None:
+            pass
+        else:
+            if end_time is None:
+                end_time = self._max_time
+            else:
+                end_time = min(end_time, self._max_time)
+
+            for r in range(self.all_data.shape[0]):
+                self.plot_filtered_data(folder, data_row=r, start_time=start_time, end_time=end_time, postfix='filtered_' + str(r))
+                plt.close('all')
