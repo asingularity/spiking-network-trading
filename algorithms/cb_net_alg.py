@@ -88,11 +88,13 @@ class CBNetAlgorithm(Algorithm):
             self.mode = 'run'
             self.time_in_mode = 0
             print 'Switching to run mode: ' + str(self._data_source.t)
-            for tmp_step in range(self.t_predict):
-                # correct indexing for offset?
-                input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
-                _, _ = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
-                self.net.signal_restart_spike_files = True
+
+            if False:
+                for tmp_step in range(self.t_predict):
+                    # correct indexing for offset?
+                    input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
+                    _, _ = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
+                    self.net.signal_restart_spike_files = True
 
         if self.mode == 'run' and self.time_in_mode > self.time_K:
             self.mode = 'train'
