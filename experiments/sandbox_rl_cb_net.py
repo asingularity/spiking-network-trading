@@ -39,14 +39,16 @@ def run_one_sim():
     NUMRSVR = 1000
     NUMSINK = 200
 
-    max_time = 15000
-    time_train = 2000
-    time_run = 100
-    t_predict = 4
+    timescale_factor = 1
+
+    max_time = 15000 * max(1, timescale_factor / 2)
+    time_train = 2000 * timescale_factor
+    time_run = 100 * timescale_factor
+    t_predict = 4 * timescale_factor
     embedding_d = 1
     embedding_m = NUMSRC
 
-    signal_period = 16
+    signal_period = 16 * timescale_factor
 
     training_threshold_ratio = 0.0
     trading_sink_unit_diff_threshold = 1
