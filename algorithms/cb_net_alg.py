@@ -291,13 +291,14 @@ class CBNetAlgorithm(Algorithm):
             Filename = self._output_folder + '/debug_s_ratio_RUN_' + str(self._data_source.t) + '_steps.png'
             self.fig.savefig(Filename, dpi=100)
 
-            self.ax.cla()
-            self.ax.plot(g, 'g.-')
-            self.ax.set_title(str(corr_coef))
-            self.ax.axhline(y=0, color='r')
-            #self.ax.set_ylim([-1.0, 1.0])
-            Filename = self._output_folder + '/debug_g_ratio_RUN_' + str(self._data_source.t) + '_steps.png'
-            self.fig.savefig(Filename, dpi=100)
+            if False:
+                self.ax.cla()
+                self.ax.plot(g, 'g.-')
+                self.ax.set_title(str(corr_coef))
+                self.ax.axhline(y=0, color='r')
+                #self.ax.set_ylim([-1.0, 1.0])
+                Filename = self._output_folder + '/debug_g_ratio_RUN_' + str(self._data_source.t) + '_steps.png'
+                self.fig.savefig(Filename, dpi=100)
 
             self.debug_run_steps = 0
 

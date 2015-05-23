@@ -40,8 +40,8 @@ def run_one_sim():
     NUMSINK = 800
 
     max_time = 19000  # 23400 * 1 #max(1, timescale_factor / 2)
-    time_train = 50000
-    time_run = 500
+    time_train = 2000
+    time_run = 1000
     t_predict = 16
     embedding_d = 2
     embedding_m = NUMSRC
