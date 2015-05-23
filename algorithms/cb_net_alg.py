@@ -275,7 +275,7 @@ class CBNetAlgorithm(Algorithm):
                 Filename = self._output_folder + '/debug_g_TRAIN_' + str(self._data_source.t) + '_steps.png'
                 self.fig.savefig(Filename, dpi=100)
 
-                self.debug_train_steps = 0
+            self.debug_train_steps = 0
 
         if self.debug_run_steps > 0:
 

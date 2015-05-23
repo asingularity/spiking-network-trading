@@ -35,15 +35,15 @@ def run_one_sim():
     skip_steps = 0 * 23400
     num_processes = 1
 
-    NUMSRC = 40
-    NUMRSVR = 1000
-    NUMSINK = 200
+    NUMSRC = 160
+    NUMRSVR = 12000
+    NUMSINK = 800
 
     max_time = 19000  # 23400 * 1 #max(1, timescale_factor / 2)
     time_train = 50000
     time_run = 500
-    t_predict = 8
-    embedding_d = 1
+    t_predict = 16
+    embedding_d = 2
     embedding_m = NUMSRC
 
     signal_period = 16
