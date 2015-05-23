@@ -37,6 +37,11 @@ class DataSourceFile(DataSource):
                     a = np.array(a['FAS_short'][skip_steps::]).flatten()
                 else:
                     a = np.array(a['close'][skip_steps::]).flatten()
+            elif fileExtension == '.dat' and not data_file == 'DATA/IWM_7_days.dat':
+                a = np.loadtxt(data_file)
+                a = a[skip_steps::]
+                if np.amin(a) < 0.0:
+                    a += (-4.0 * np.amin(a))
             else:
                 if data_file == 'DATA/IWM_7_days.dat':
                     a = np.loadtxt(data_file)
@@ -48,7 +53,7 @@ class DataSourceFile(DataSource):
             if self.all_data is None:
                 self.all_data = np.zeros((len(data_file_list), a.shape[0]))
                 self.filtered_data = np.zeros((len(data_file_list), a.shape[0]))
-                
+
             self.all_data[index, :] = a[:]
 
             self.data_names.append(data_file)
@@ -58,7 +63,7 @@ class DataSourceFile(DataSource):
             else:
                 self._max_time = min(a.shape[0] - 1, max_time)
 
-            filter_half_period = 32
+            filter_half_period = params_dict['filter_period'] / 2
             for k in range(filter_half_period * 2, a.shape[0]):
                 less_recent = self.all_data[index, k-filter_half_period * 2:k-filter_half_period]
                 more_recent = self.all_data[index, k-filter_half_period:k]

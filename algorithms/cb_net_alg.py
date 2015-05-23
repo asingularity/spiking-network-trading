@@ -34,11 +34,25 @@ class CBNetAlgorithm(Algorithm):
 
         self._trading_index = params_dict['trading_index']
 
+        # we want to correlate future ratio with current sink spikes
+        # we will need to distinguish training / testing periods
+        self.debug_all_net_sink_spike_ratio = np.ones(23400 * 20)
+        self.debug_all_future_gain = np.ones(23400 * 20)
+        self.debug_all_steps = 0
+
+        self.debug_train_net_sink_spike_ratio = np.ones(23400 * 20)
+        self.debug_train_future_gain = np.ones(23400 * 20)
+        self.debug_train_steps = 0
+
+        self.debug_run_net_sink_spike_ratio = np.ones(23400 * 20)
+        self.debug_run_future_gain = np.ones(23400 * 20)
+        self.debug_run_steps = 0
+
         self.mode = 'train'
         self.time_in_mode = 0
 
         self.wait_steps = 0
-        
+
         # this is temporary. must be a better way to normalize input
         # or, should slowly change / use a running average
         # self.input_normalizing_factor = data_source.get_current_value(self._trading_index)
@@ -76,9 +90,11 @@ class CBNetAlgorithm(Algorithm):
 
         '''
         action = None
-        
+
         #if holding_time > 17:
         #    assert holding_time < 18, 'ERROR!!!! HOLDING TIME = ' + str(holding_time) + ', mode: ' + str(self.mode) + ', time in mode: ' + str(self.time_in_mode)
+
+        use_filtered_data = False
 
         if self._data_source.t % 100 == 0:
             print 'Time: ' + str(self._data_source.t)
@@ -92,7 +108,11 @@ class CBNetAlgorithm(Algorithm):
             if True:
                 for tmp_step in range(self.t_predict):
                     # correct indexing for offset?
-                    input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
+                    if use_filtered_data:
+                        input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
+                    else:
+                        input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=(self.t_predict - tmp_step))
+
                     _, _ = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
                     self.net.signal_restart_spike_files = True
 
@@ -116,7 +136,11 @@ class CBNetAlgorithm(Algorithm):
                 self.net.signal_restart_spike_files = True
             else:
                 # does offset work correctly in data source?
-                input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=self.t_predict)
+                if use_filtered_data:
+                    input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=self.t_predict)
+                else:
+                    input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=self.t_predict)
+
                 price_past = self._data_source.get_past_value(self._trading_index, steps_back=self.t_predict)
                 price_current = self._data_source.get_current_value(self._trading_index)
 
@@ -130,13 +154,40 @@ class CBNetAlgorithm(Algorithm):
                     rew = 0
 
                 #print price_current, input_delay_vector[-1], price_current / input_delay_vector[-1], (1.0 - self.training_threshold_ratio), rew
-                _, _ = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=rew)
+                #print np.amin(input_delay_vector), np.amax(input_delay_vector), len(input_delay_vector)
+                debug_num_out_buy, debug_num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=rew)
+
+                if debug_num_out_buy + debug_num_out_sell > 0:
+                    self.debug_all_net_sink_spike_ratio[self.debug_all_steps] = (debug_num_out_buy * 1.0 - debug_num_out_sell * 1.0) / (debug_num_out_buy * 1.0 + debug_num_out_sell * 1.0)
+                    self.debug_all_future_gain[self.debug_all_steps] = price_current / price_past
+                    self.debug_all_steps += 1
+
+                    self.debug_train_net_sink_spike_ratio[self.debug_train_steps] = (debug_num_out_buy * 1.0 - debug_num_out_sell * 1.0) / (debug_num_out_buy * 1.0 + debug_num_out_sell * 1.0)
+                    self.debug_train_future_gain[self.debug_train_steps] = price_current / price_past
+                    self.debug_train_steps += 1
 
             self.time_in_mode += 1
 
         elif self.mode == 'run':
-            input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
+
+            price_current = self._data_source.get_current_value(self._trading_index)
+            price_future = self._data_source.get_future_value(self._trading_index, steps_ahead=self.t_predict)
+
+            if use_filtered_data:
+                input_delay_vector = self._data_source.get_past_f_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
+            else:
+                input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
+
             num_out_buy, num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
+
+            if num_out_buy + num_out_sell > 0:
+                self.debug_all_net_sink_spike_ratio[self.debug_all_steps] = (num_out_buy * 1.0 - num_out_sell * 1.0) / (num_out_buy * 1.0 + num_out_sell * 1.0)
+                self.debug_all_future_gain[self.debug_all_steps] = price_future / price_current
+                self.debug_all_steps += 1
+
+                self.debug_run_net_sink_spike_ratio[self.debug_run_steps] = (num_out_buy * 1.0 - num_out_sell * 1.0) / (num_out_buy * 1.0 + num_out_sell * 1.0)
+                self.debug_run_future_gain[self.debug_run_steps] = price_future / price_current
+                self.debug_run_steps += 1
 
             action = None
             if holding and holding_time > self.t_predict:
@@ -151,12 +202,12 @@ class CBNetAlgorithm(Algorithm):
                     action = 'buy'
                     #action = 'short_sell'
                     #print 'holding: ' + str(holding_time)
-                    print 'BUY! ' + str(num_out_buy - num_out_sell)
+                    #print 'BUY! ' + str(num_out_buy - num_out_sell)
                 elif num_out_sell > num_out_buy + self.trading_sink_unit_diff_threshold:
                     action = 'short_sell'
                     #print 'holding: ' + str(holding_time)
                     #action = 'buy'
-                    print 'SH SELL! ' + str(num_out_sell - num_out_buy)
+                    #print 'SH SELL! ' + str(num_out_sell - num_out_buy)
                 else:
                     action = None
 
@@ -166,12 +217,91 @@ class CBNetAlgorithm(Algorithm):
             assert False, 'self.mode is invalid: ' + str(self.mode)
 
         if self._data_source.t % self.plot_every_k_steps == 0:
+            self._plot_corr()
             self.net.print_spike_raster(self._output_folder, self.fig, self.ax, prefix=str(self._data_source.t))
 
         if (self._data_source.t % 23400) > (23400 - self.t_predict):
             action = 'close'
-            
+
         return action, self._trading_index
+
+    def _plot_corr(self):
+
+        if False:  # "self.debug_all_steps > 0:
+
+            s = self.debug_all_net_sink_spike_ratio[0:self.debug_all_steps]
+            g = self.debug_all_future_gain[0:self.debug_all_steps] - 1.0
+
+            corr_coef = np.corrcoef(np.array([list(s), list(g)]))[0, 1]
+
+            self.ax.cla()
+            self.ax.plot(s, 'k.-')
+            self.ax.set_title(str(corr_coef))
+            self.ax.axhline(y=0, color='r')
+            #self.ax.set_ylim([-1.0, 1.0])
+            Filename = self._output_folder + '/debug_s_ratio_ALL_' + str(self._data_source.t) + '_steps.png'
+            self.fig.savefig(Filename, dpi=100)
+
+            self.ax.cla()
+            self.ax.plot(g, 'g.-')
+            self.ax.set_title(str(corr_coef))
+            self.ax.axhline(y=0, color='r')
+            #self.ax.set_ylim([-1.0, 1.0])
+            Filename = self._output_folder + '/debug_g_ratio_ALL_' + str(self._data_source.t) + '_steps.png'
+            self.fig.savefig(Filename, dpi=100)
+
+            self.debug_all_steps = 0
+
+        if self.debug_train_steps > 0:
+
+            s = self.debug_train_net_sink_spike_ratio[0:self.debug_train_steps]
+            g = self.debug_train_future_gain[0:self.debug_train_steps] - 1.0
+
+            self.ax.cla()
+            corr_coef = np.corrcoef(np.array([list(s), list(g)]))[0, 1]
+            self.ax.plot(s, 'k.-')
+            self.ax.set_title(str(corr_coef))
+            self.ax.axhline(y=0, color='r')
+            #self.ax.set_ylim([-1.0, 1.0])
+            Filename = self._output_folder + '/debug_s_TRAIN_' + str(self._data_source.t) + '_steps.png'
+            self.fig.savefig(Filename, dpi=100)
+
+            if False:
+                self.ax.cla()
+                self.ax.plot(g, 'g.-')
+                self.ax.set_title(str(corr_coef))
+                self.ax.axhline(y=0, color='r')
+                #self.ax.set_ylim([-1.0, 1.0])
+                Filename = self._output_folder + '/debug_g_TRAIN_' + str(self._data_source.t) + '_steps.png'
+                self.fig.savefig(Filename, dpi=100)
+
+                self.debug_train_steps = 0
+
+        if self.debug_run_steps > 0:
+
+            s = self.debug_run_net_sink_spike_ratio[0:self.debug_run_steps]
+            g = self.debug_run_future_gain[0:self.debug_run_steps] - 1.0
+
+            corr_coef = np.corrcoef(np.array([list(s), list(g)]))[0, 1]
+            self.ax.cla()
+            self.ax.plot(s, 'k.-')
+            self.ax.set_title(str(corr_coef))
+            self.ax.axhline(y=0, color='r')
+            #self.ax.set_ylim([-1.0, 1.0])
+            Filename = self._output_folder + '/debug_s_ratio_RUN_' + str(self._data_source.t) + '_steps.png'
+            self.fig.savefig(Filename, dpi=100)
+
+            self.ax.cla()
+            self.ax.plot(g, 'g.-')
+            self.ax.set_title(str(corr_coef))
+            self.ax.axhline(y=0, color='r')
+            #self.ax.set_ylim([-1.0, 1.0])
+            Filename = self._output_folder + '/debug_g_ratio_RUN_' + str(self._data_source.t) + '_steps.png'
+            self.fig.savefig(Filename, dpi=100)
+
+            self.debug_run_steps = 0
+
+        plt.close()
 
     def _step_network_one_data_pt(self, input_delay_vector, reward_buy_1_sell_n1_none_0):
 
@@ -187,11 +317,11 @@ class CBNetAlgorithm(Algorithm):
             This is the function that determines network time per unit input time
         '''
 
-        min_val = -0.9 #np.amin(input_vector) #-1.0
-        min_spike_time = 0.1
+        min_val = 0.4  # np.amin(input_vector) #-1.0
+        min_spike_time = 0.01
 
-        max_val = 0.9 #np.amax(input_vector)
-        max_spike_time = 0.9
+        max_val = 1.4  # np.amax(input_vector)
+        max_spike_time = 0.99
 
         max_input_run_time = 1.0
 

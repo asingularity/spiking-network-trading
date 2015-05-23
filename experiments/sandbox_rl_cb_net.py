@@ -35,27 +35,27 @@ def run_one_sim():
     skip_steps = 0 * 23400
     num_processes = 1
 
-    NUMSRC = 100
+    NUMSRC = 40
     NUMRSVR = 1000
     NUMSINK = 200
 
-    max_time = 23400 * 10 #23400 * 1 #max(1, timescale_factor / 2)
-    time_train = 1000
-    time_run = 200
-    t_predict = 8 
-    embedding_d = 2
+    max_time = 19000  # 23400 * 1 #max(1, timescale_factor / 2)
+    time_train = 50000
+    time_run = 500
+    t_predict = 8
+    embedding_d = 1
     embedding_m = NUMSRC
 
     signal_period = 16
 
     training_threshold_ratio = 0.00
-    trading_sink_unit_diff_threshold = 0 # 70
+    trading_sink_unit_diff_threshold = 100
 
     raster_plot_src = 0
     raster_plot_rsvr = 0
     raster_plot_sink = 0
 
-    plot_every_k_steps = 10
+    plot_every_k_steps = 2000
 
     start_t = t_predict + embedding_m * embedding_d
 
@@ -66,7 +66,8 @@ def run_one_sim():
     #interface_params_dicts_list = [{'use_commissions': True, 'trading_delay': 1, 'spread': 0.08}]
 
     data_source_classnames_list = ['data_source_file.DataSourceFile']
-    data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t}]
+    #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
+    data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/MackyG17.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
     #data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
     #data_source_params_dicts_list = [{'amplitude_list': [1.0, 0.5], 'period_list': [signal_period, signal_period * 2], 'phase_list': [0.0, 121.17], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]
 
