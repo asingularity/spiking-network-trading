@@ -33,7 +33,10 @@ class CBNetAlgorithm(Algorithm):
         self.plot_every_k_steps = params_dict['plot_every_k_steps']
 
         self._trading_index = params_dict['trading_index']
-
+        
+        self.debug_data_input = np.zeros(23400 * 20)
+        self.debug_data_steps = 0
+        
         # we want to correlate future ratio with current sink spikes
         # we will need to distinguish training / testing periods
         self.debug_all_net_sink_spike_ratio = np.ones(23400 * 20)
@@ -156,7 +159,10 @@ class CBNetAlgorithm(Algorithm):
                 #print price_current, input_delay_vector[-1], price_current / input_delay_vector[-1], (1.0 - self.training_threshold_ratio), rew
                 #print np.amin(input_delay_vector), np.amax(input_delay_vector), len(input_delay_vector)
                 debug_num_out_buy, debug_num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=rew)
-
+                
+                self.debug_data_input[self.debug_data_steps] = price_past
+                self.debug_data_steps += 1
+                
                 if debug_num_out_buy + debug_num_out_sell > 0:
                     self.debug_all_net_sink_spike_ratio[self.debug_all_steps] = (debug_num_out_buy * 1.0 - debug_num_out_sell * 1.0) / (debug_num_out_buy * 1.0 + debug_num_out_sell * 1.0)
                     self.debug_all_future_gain[self.debug_all_steps] = price_current / price_past
@@ -179,6 +185,9 @@ class CBNetAlgorithm(Algorithm):
                 input_delay_vector = self._data_source.get_past_values(self._trading_index, steps=self.m, step_size=self.d, offset=0)
 
             num_out_buy, num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=0)
+
+            self.debug_data_input[self.debug_data_steps] = price_current
+            self.debug_data_steps += 1
 
             if num_out_buy + num_out_sell > 0:
                 self.debug_all_net_sink_spike_ratio[self.debug_all_steps] = (num_out_buy * 1.0 - num_out_sell * 1.0) / (num_out_buy * 1.0 + num_out_sell * 1.0)
@@ -227,7 +236,14 @@ class CBNetAlgorithm(Algorithm):
 
     def _plot_corr(self):
 
-        if False:  # "self.debug_all_steps > 0:
+        self.ax.cla()
+        self.ax.plot(self.debug_data_input[0:self.debug_data_steps])
+        Filename = self._output_folder + '/debug_data_' + str(self._data_source.t) + '_steps.png'
+        self.fig.savefig(Filename, dpi=100)
+        
+        self.debug_data_steps = 0
+        
+        if True:  # "self.debug_all_steps > 0:
 
             s = self.debug_all_net_sink_spike_ratio[0:self.debug_all_steps]
             g = self.debug_all_future_gain[0:self.debug_all_steps] - 1.0
@@ -266,7 +282,7 @@ class CBNetAlgorithm(Algorithm):
             Filename = self._output_folder + '/debug_s_TRAIN_' + str(self._data_source.t) + '_steps.png'
             self.fig.savefig(Filename, dpi=100)
 
-            if False:
+            if True:
                 self.ax.cla()
                 self.ax.plot(g, 'g.-')
                 self.ax.set_title(str(corr_coef))
@@ -291,7 +307,7 @@ class CBNetAlgorithm(Algorithm):
             Filename = self._output_folder + '/debug_s_ratio_RUN_' + str(self._data_source.t) + '_steps.png'
             self.fig.savefig(Filename, dpi=100)
 
-            if False:
+            if True:
                 self.ax.cla()
                 self.ax.plot(g, 'g.-')
                 self.ax.set_title(str(corr_coef))
