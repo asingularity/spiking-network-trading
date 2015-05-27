@@ -27,6 +27,8 @@ class DataSourceFile(DataSource):
 
         self.UsedAlready = False
 
+        use_filtered_data = False
+
         index = 0
         for data_file in data_file_list:
 
@@ -63,11 +65,12 @@ class DataSourceFile(DataSource):
             else:
                 self._max_time = min(a.shape[0] - 1, max_time)
 
-            filter_half_period = params_dict['filter_period'] / 2
-            for k in range(filter_half_period * 2, a.shape[0]):
-                less_recent = self.all_data[index, k-filter_half_period * 2:k-filter_half_period]
-                more_recent = self.all_data[index, k-filter_half_period:k]
-                self.filtered_data[index, k] = (np.sum(more_recent) - np.sum(less_recent)) / (filter_half_period * 2.0)
+            if use_filtered_data:
+                filter_half_period = params_dict['filter_period'] / 2
+                for k in range(filter_half_period * 2, a.shape[0]):
+                    less_recent = self.all_data[index, k-filter_half_period * 2:k-filter_half_period]
+                    more_recent = self.all_data[index, k-filter_half_period:k]
+                    self.filtered_data[index, k] = (np.sum(more_recent) - np.sum(less_recent)) / (filter_half_period * 2.0)
 
             index += 1
 

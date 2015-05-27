@@ -41,6 +41,26 @@ def run_one_sim():
 
     detailed_short_sim = False
 
+    if False: # good sim:
+        max_time = 19000
+        time_train = 2000
+        time_run = 1000
+        t_predict = 16
+        embedding_d = 1
+        embedding_m = NUMSRC
+
+        signal_period = 16
+
+        training_threshold_ratio = 0.00
+        trading_sink_unit_diff_threshold = 100
+
+        raster_plot_src = 0
+        raster_plot_rsvr = 0
+        raster_plot_sink = 0
+
+        plot_every_k_steps = 500
+
+
     if detailed_short_sim:
         max_time = 3005
         time_train = 2000
@@ -54,17 +74,17 @@ def run_one_sim():
         training_threshold_ratio = 0.00
         trading_sink_unit_diff_threshold = 100
 
-        raster_plot_src = 0
+        raster_plot_src = 1
         raster_plot_rsvr = 0
-        raster_plot_sink = 0
+        raster_plot_sink = 1
 
-        plot_every_k_steps = 200
+        plot_every_k_steps = 20
     else:
-        max_time = 19000
+        max_time = 23400 * 6 #19000
         time_train = 2000
         time_run = 1000
         t_predict = 16
-        embedding_d = 2
+        embedding_d = 1
         embedding_m = NUMSRC
 
         signal_period = 16
@@ -76,7 +96,7 @@ def run_one_sim():
         raster_plot_rsvr = 0
         raster_plot_sink = 0
 
-        plot_every_k_steps = 2000
+        plot_every_k_steps = 500
 
     start_t = t_predict + embedding_m * embedding_d
 
@@ -88,7 +108,8 @@ def run_one_sim():
 
     data_source_classnames_list = ['data_source_file.DataSourceFile']
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
-    #data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/IWM__7_days.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
+    #data_source_params_dicts_list = [{'data_file_list': ['DATA/options/IWM/IWM__7_days.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
+    #data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/IWM__7_days.dat_filtered_32.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
     data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/MackyG17.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
     #data_source_classnames_list = ['data_source_sum_of_sines.DataSourceSumOfSines']
     #data_source_params_dicts_list = [{'amplitude_list': [1.0, 0.5], 'period_list': [signal_period, signal_period * 2], 'phase_list': [0.0, 121.17], 'num_points': max_time * 2, 'offset': 2.00, 'start_t': start_t}]

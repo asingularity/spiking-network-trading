@@ -33,10 +33,10 @@ class CBNetAlgorithm(Algorithm):
         self.plot_every_k_steps = params_dict['plot_every_k_steps']
 
         self._trading_index = params_dict['trading_index']
-        
+
         self.debug_data_input = np.zeros(23400 * 20)
         self.debug_data_steps = 0
-        
+
         # we want to correlate future ratio with current sink spikes
         # we will need to distinguish training / testing periods
         self.debug_all_net_sink_spike_ratio = np.ones(23400 * 20)
@@ -51,8 +51,8 @@ class CBNetAlgorithm(Algorithm):
         self.debug_run_future_gain = np.ones(23400 * 20)
         self.debug_run_steps = 0
 
-        self.mode = 'train'
-        self.time_in_mode = 0
+        self.mode = 'run'
+        self.time_in_mode = self.time_K + self.time_J + 1
 
         self.wait_steps = 0
 
@@ -130,6 +130,17 @@ class CBNetAlgorithm(Algorithm):
             # HERE we have to set a variable telling network to wait t_predict steps without doing anything
             self.wait_steps = self.t_predict
 
+            # we will cheat here. algorithm would technically have to wait until having all training data without doing anything, then do all training at once
+            #    so that data can be normalized
+
+            data_for_training = self._data_source.get_future_values(self._trading_index, steps=self.time_J)
+            self.data_min = np.amin(data_for_training)
+            self.data_max = np.amax(data_for_training)
+            print 'data min max: ' + str((self.data_min, self.data_max))
+            # we will use future data and assert our trading takes place later than last data point used here.
+
+            # self.time_J is training time steps
+
         if self.mode == 'train':
             if holding and holding_time > self.t_predict:
                 action = 'close'
@@ -159,10 +170,10 @@ class CBNetAlgorithm(Algorithm):
                 #print price_current, input_delay_vector[-1], price_current / input_delay_vector[-1], (1.0 - self.training_threshold_ratio), rew
                 #print np.amin(input_delay_vector), np.amax(input_delay_vector), len(input_delay_vector)
                 debug_num_out_buy, debug_num_out_sell = self._step_network_one_data_pt(input_delay_vector=input_delay_vector, reward_buy_1_sell_n1_none_0=rew)
-                
+
                 self.debug_data_input[self.debug_data_steps] = price_past
                 self.debug_data_steps += 1
-                
+
                 if debug_num_out_buy + debug_num_out_sell > 0:
                     self.debug_all_net_sink_spike_ratio[self.debug_all_steps] = (debug_num_out_buy * 1.0 - debug_num_out_sell * 1.0) / (debug_num_out_buy * 1.0 + debug_num_out_sell * 1.0)
                     self.debug_all_future_gain[self.debug_all_steps] = price_current / price_past
@@ -240,10 +251,10 @@ class CBNetAlgorithm(Algorithm):
         self.ax.plot(self.debug_data_input[0:self.debug_data_steps])
         Filename = self._output_folder + '/debug_data_' + str(self._data_source.t) + '_steps.png'
         self.fig.savefig(Filename, dpi=100)
-        
+
         self.debug_data_steps = 0
-        
-        if True:  # "self.debug_all_steps > 0:
+
+        if self.debug_all_steps > 0:
 
             s = self.debug_all_net_sink_spike_ratio[0:self.debug_all_steps]
             g = self.debug_all_future_gain[0:self.debug_all_steps] - 1.0
@@ -334,10 +345,10 @@ class CBNetAlgorithm(Algorithm):
             This is the function that determines network time per unit input time
         '''
 
-        min_val = 0.4  # np.amin(input_vector) #-1.0
+        min_val = self.data_min  # np.amin(input_vector) #-1.0
         min_spike_time = 0.01
 
-        max_val = 1.4  # np.amax(input_vector)
+        max_val = self.data_max  # np.amax(input_vector)
         max_spike_time = 0.99
 
         max_input_run_time = 1.0
