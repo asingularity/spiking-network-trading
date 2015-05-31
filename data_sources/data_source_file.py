@@ -39,11 +39,11 @@ class DataSourceFile(DataSource):
                     a = np.array(a['FAS_short'][skip_steps::]).flatten()
                 else:
                     a = np.array(a['close'][skip_steps::]).flatten()
-            elif fileExtension == '.dat' and not data_file == 'DATA/IWM_7_days.dat':
+            elif (fileExtension == '.dat' or fileExtension == '.DAT') and not data_file == 'DATA/IWM_7_days.dat':
                 a = np.loadtxt(data_file)
                 a = a[skip_steps::]
                 if np.amin(a) < 0.0:
-                    a += (-4.0 * np.amin(a))
+                    a += (-np.amin(a))
             else:
                 if data_file == 'DATA/IWM_7_days.dat':
                     a = np.loadtxt(data_file)
@@ -73,6 +73,10 @@ class DataSourceFile(DataSource):
                     self.filtered_data[index, k] = (np.sum(more_recent) - np.sum(less_recent)) / (filter_half_period * 2.0)
 
             index += 1
+
+        hack = False
+        if hack:
+            self.all_data[0, :] = np.divide(self.all_data[1, :], self.all_data[2, :])
 
     def step(self):
         self.t += 1

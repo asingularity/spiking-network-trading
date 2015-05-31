@@ -340,6 +340,52 @@ class CBNetAlgorithm(Algorithm):
         #assert num_out_sell == 0, 'WOAODJNFJAOS'
         return num_out_buy, num_out_sell
 
+    def _convert_input_vector_to_input_spikes_ISI(self, num_units, input_vector):
+        '''
+            This is the function that determines network time per unit input time
+        '''
+
+        min_val = 4.0 #self.data_min  # np.amin(input_vector) #-1.0
+        min_isi = 0.1
+
+        max_val = 7.0 #self.data_max  # np.amax(input_vector)
+        max_isi = 0.5
+
+        max_input_run_time = 1.0
+
+        # for now, assert:
+        assert num_units == len(input_vector), 'for now num input units ' + str(num_units) + ' must equal input vector length ' + str(len(input_vector)) + '! '
+
+        sp_times = []
+        sp_units = []
+        for input_unit in range(len(input_vector)):
+            val = input_vector[input_unit]
+            #print ratio
+            #assert val
+            tmp_isi = min_isi + (max_isi - min_isi) * ((val - min_val) / (max_val - min_val))
+            tmp_isi = min(max(min_isi, tmp_isi), max_isi)
+
+            tmp_spike_time = 0
+            while tmp_spike_time < max_input_run_time:
+                sp_times.append(tmp_spike_time)  # + (1e-3 * input_unit))
+                sp_units.append(input_unit)
+
+                tmp_spike_time += tmp_isi
+
+            #print new_times
+        input_spike_times = np.array(sp_times)
+        input_spike_units = np.array(sp_units)
+
+        #print input_spike_times
+        # have to sort both arrays in order of input_spike_times
+        sorted_indices = np.argsort(input_spike_times)
+        input_spike_units = input_spike_units[sorted_indices]
+        input_spike_times = input_spike_times[sorted_indices]
+
+        time_to_run_after_last_input_spike = max_input_run_time - np.amax(input_spike_times)
+        assert np.amin(input_spike_times) >= 0.0 and np.amin(input_spike_times) <= np.amax(input_spike_times) and np.amax(input_spike_times) <= max_input_run_time, 'asdfaojsfnas'
+        return input_spike_times, input_spike_units, time_to_run_after_last_input_spike
+
     def _convert_input_vector_to_input_spikes(self, num_units, input_vector):
         '''
             This is the function that determines network time per unit input time
