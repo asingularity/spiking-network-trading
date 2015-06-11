@@ -401,7 +401,7 @@ class CBNetAlgorithm(Algorithm):
 
         # for now, assert:
         assert num_units == len(input_vector), 'for now num input units ' + str(num_units) + ' must equal input vector length ' + str(len(input_vector)) + '! '
-
+        
         sp_times = []
         sp_units = []
         for input_unit in range(len(input_vector)):
@@ -415,7 +415,7 @@ class CBNetAlgorithm(Algorithm):
             #print new_times
         input_spike_times = np.array(sp_times)
         input_spike_units = np.array(sp_units)
-
+        
         # DEBUGGING ONLY
         #input_spike_times = np.arange(len(input_vector)) * (1.0 / len(input_vector))
         #input_spike_units = np.arange(len(input_vector))
@@ -430,7 +430,6 @@ class CBNetAlgorithm(Algorithm):
         input_spike_times = input_spike_times[sorted_indices]
 
         #print input_spike_times
-
         time_to_run_after_last_input_spike = max_input_run_time - np.amax(input_spike_times)
         assert np.amin(input_spike_times) >= 0.0 and np.amin(input_spike_times) <= np.amax(input_spike_times) and np.amax(input_spike_times) <= max_input_run_time, 'asdfaojsfnas'
         return input_spike_times, input_spike_units, time_to_run_after_last_input_spike

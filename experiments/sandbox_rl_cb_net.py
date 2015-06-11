@@ -35,9 +35,9 @@ def run_one_sim():
     skip_steps = 0 * 23400
     num_processes = 1
 
-    NUMSRC = 160 * 1
-    NUMRSVR = 12000 * 1
-    NUMSINK = 800 * 1
+    NUMSRC = 80
+    NUMRSVR = 6000
+    NUMSINK = 400
 
     detailed_short_sim = False
 
@@ -80,23 +80,23 @@ def run_one_sim():
 
         plot_every_k_steps = 20
     else:
-        max_time = 23400 * 6 #19000
-        time_train = 2000
-        time_run = 1000
-        t_predict = 8
-        embedding_d = 3
+        max_time = 23400 * 5 #19000
+        time_train = 400
+        time_run = 100
+        t_predict = 64
+        embedding_d = 1
         embedding_m = NUMSRC
 
         signal_period = 16
 
         training_threshold_ratio = 0.00
-        trading_sink_unit_diff_threshold = 100
+        trading_sink_unit_diff_threshold = 10
 
         raster_plot_src = 0
         raster_plot_rsvr = 0
         raster_plot_sink = 0
 
-        plot_every_k_steps = 500
+        plot_every_k_steps = 2000
 
     start_t = t_predict + embedding_m * embedding_d
 
@@ -109,12 +109,12 @@ def run_one_sim():
     data_source_classnames_list = ['data_source_file.DataSourceFile']
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/AAPL_20_days'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/options/IWM/IWM__7_days.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
-    data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/IWM__7_days.dat_filtered_32.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
+    #data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/IWM__7_days.dat_filtered_32.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
 
-    #data_source_params_dicts_list = [{'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
-    #                                                     'DATA/HLF_21_days', 'DATA/HOLX_21_days',
-    #                                                     'DATA/JNJ_21_days', 'DATA/MRK_21_days',
-    #                                                     'DATA/PFE_21_days'], 'skip_steps': 2 * 23400, 'start_t': start_t, 'filter_period': signal_period}]
+    data_source_params_dicts_list = [{'data_file_list': ['DATA/ABT_21_days', 'DATA/ESRX_21_days',
+                                                         'DATA/HLF_21_days', 'DATA/HOLX_21_days',
+                                                         'DATA/JNJ_21_days', 'DATA/MRK_21_days',
+                                                         'DATA/PFE_21_days'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
 
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/MackyG17.dat'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]
     #data_source_params_dicts_list = [{'data_file_list': ['DATA/example_time_series/EXPTQP3.DAT'], 'skip_steps': skip_steps, 'start_t': start_t, 'filter_period': signal_period}]

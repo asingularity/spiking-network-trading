@@ -76,7 +76,8 @@ class DataSourceFile(DataSource):
 
         hack = False
         if hack:
-            self.all_data[0, :] = np.divide(self.all_data[1, :], self.all_data[2, :])
+            #self.all_data[0, :] = np.divide(self.all_data[1, :], self.all_data[2, :])
+            self.all_data[0, :] = np.sum(self.all_data, axis=0) * 1.0 / 7.0
 
     def step(self):
         self.t += 1
