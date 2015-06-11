@@ -78,6 +78,8 @@ def run_experiment(exp_number, test_time_steps):
     else:
         pass
 
+    plot_images_interval = 200
+
     max_time = params_dict['num_training_points'] + params_dict['predict_steps_ahead'] + (params_dict['im_pixels'] - 1) * params_dict['d_length'] * 2 + test_time_steps
     predict_steps = params_dict['predict_steps_ahead']
     p_routine = ImPredictionRoutine(params_dict, max_time=max_time)
@@ -103,16 +105,38 @@ def run_experiment(exp_number, test_time_steps):
             p_output.append(p_routine_output)
             actual_output.append(dat[t + predict_steps])
             actual_output_past.append(dat[t])
-        if t % 200 == 0:
+        if t % plot_images_interval == 0 and t > 0:
             print 't=' + str(t)
+
             ax.cla()
-            ax.plot(p_output, 'b.-')
-            ax.plot(actual_output, 'k.-')
-            ax.set_title(str(np.corrcoef(np.array([list(p_output), list(actual_output)]))))
+            ax.plot(p_output[-plot_images_interval::], 'b.-')
+            ax.plot(actual_output[-plot_images_interval::], 'k.-')
+            ax.set_title(str(np.corrcoef(np.array([list(p_output[-plot_images_interval::]), list(actual_output[-plot_images_interval::])]))))
             ax.axhline(y=0, color='g')
             #ax.set_ylim([0.4, 1.6])
-            Filename = outpath + '/exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
+            Filename = outpath + '/t_' + str(t) + '_exp_' + str(exp_number) + '_prediction_' + str(predict_steps) + '_steps.png'
             fig.savefig(Filename, dpi=100)
+
+            if len(p_output) > 1:
+
+                p_output_T = np.array(p_output[-plot_images_interval::])
+                actual_output_T = np.array(actual_output[-plot_images_interval::])
+                actual_output_past_T = np.array(actual_output_past[-plot_images_interval::])
+
+                corr_coef_future = np.corrcoef(np.array([list(p_output_T), list(actual_output_T)]))[0, 1]
+                corr_coef_present = np.corrcoef(np.array([list(p_output_T), list(actual_output_past_T)]))[0, 1]
+
+                error_future = np.sqrt(np.sum(np.multiply(p_output_T - actual_output_T, p_output_T - actual_output_T)))
+                error_present = np.sqrt(np.sum(np.multiply(p_output_T - actual_output_past_T, p_output_T - actual_output_past_T)))
+
+                corr_coef_ratio = corr_coef_future / corr_coef_present
+                error_ratio = error_present / error_future
+
+                corr_info = [corr_coef_future, corr_coef_present, corr_coef_ratio]
+                errors_info = [error_future, error_present, error_ratio]
+
+                print corr_info
+                print errors_info
 
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
