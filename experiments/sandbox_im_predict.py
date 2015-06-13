@@ -49,12 +49,15 @@ def run_experiment(exp_number, test_time_steps):
                       'plot_images_interval': 200}
     elif exp_number == 2:
        #dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
+       #dat = load_data_file('DATA/example_time_series/IWM__7_days.dat', normalize=True)
        dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 8,
-                    'im_pixels': 30,
+       #dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
+       #dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
+       params_dict={'predict_steps_ahead': 8,  # 8 (good)
+                    'im_pixels': 5,  # 10, 5
                     'num_training_points': 800,
                     'train_every_k_steps': 80,
-                    'd_length': 1,
+                    'd_length': 4, # 8
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 3:
@@ -111,6 +114,7 @@ def run_experiment(exp_number, test_time_steps):
             ax.cla()
             ax.plot(p_output[-plot_images_interval::], 'b.-')
             ax.plot(actual_output[-plot_images_interval::], 'k.-')
+            ax.plot(actual_output_past[-plot_images_interval::], 'g.-')
             ax.set_title(str(np.corrcoef(np.array([list(p_output[-plot_images_interval::]), list(actual_output[-plot_images_interval::])]))))
             ax.axhline(y=0, color='g')
             #ax.set_ylim([0.4, 1.6])
@@ -136,7 +140,7 @@ def run_experiment(exp_number, test_time_steps):
                 errors_info = [error_future, error_present, error_ratio]
 
                 print corr_info
-                print errors_info
+                #print errors_info
 
     p_output = np.array(p_output)
     actual_output = np.array(actual_output)
