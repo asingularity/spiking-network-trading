@@ -54,10 +54,10 @@ def run_experiment(exp_number, test_time_steps):
        #dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
        #dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
        params_dict={'predict_steps_ahead': 8,  # 8 (good)
-                    'im_pixels': 5,  # 10, 5
-                    'num_training_points': 800,
+                    'im_pixels': 5,  # 20
+                    'num_training_points': 800,  # 5000
                     'train_every_k_steps': 80,
-                    'd_length': 4, # 8
+                    'd_length': 4,
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 3:
