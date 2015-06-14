@@ -29,7 +29,7 @@ class ImPredictionRoutine(PredictionRoutine):
         self._train_every_k_steps = params_dict['train_every_k_steps']
         self._max_delay_for_image = (self._im_pixels - 1) * self._d_length * 2 + 1
         self._max_time = max_time
-        
+
         self._training_images_history = np.zeros((max_time, self._im_pixels * self._im_pixels))
         self._input_history = np.zeros(self._max_delay_for_image)  # has to be enough points exatly to make an image, which is max_delay_for_image
         self._output_history = np.zeros(self._num_training_points)  # used as desired output, for training. need num training points length.
@@ -39,10 +39,10 @@ class ImPredictionRoutine(PredictionRoutine):
         self._fig = plt.figure(figsize=(20, 10))
         self._ax_1 = self._fig.add_subplot(1, 2, 1)
         self._ax_2 = self._fig.add_subplot(1, 2, 2)
-        
+
         self._im = np.zeros((self._im_pixels * self._d_length, self._im_pixels))
         self._W = np.zeros(self._im_pixels * self._im_pixels)
-        
+
         self._t_step = 0
 
     def step(self, curr_data_in, curr_data_out):
@@ -68,45 +68,45 @@ class ImPredictionRoutine(PredictionRoutine):
         # store output data
         self._output_history = np.roll(self._output_history, 1)
         self._output_history[0] = curr_data_out
-        
+
         if self._t_step < self._max_delay_for_image:
             # THIS DOES NOT WORK- how can we make roll + any d_length work?
             # *d_length pixels in one axis, then [::d_length] indexing for that axis, always roll by 1
             self._im = np.roll(self._im, 1, axis=0)
             self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(1, self._im_pixels + 1)]) * 10.0)
-        
+
         # create image
         if self._t_step >= self._max_delay_for_image:
             self._im = np.roll(self._im, 1, axis=0)
             self._im[0, :] = np.tanh(self._G(self._input_history[0], self._input_history[self._d_length * np.arange(1, self._im_pixels + 1)]) * 10.0)
-            
+
             im = self._im.copy()
             im = im[::self._d_length, :]
             im -= np.amin(im)
-            im = im * 1.0 / np.amax(im)
-            
+            im = im * 1.0 / (np.amax(im) + 1e-9)
+
             # plot input image
             if self._plot_images_on and self._t_step % self._plot_images_interval == 0:
                 self._ax_1.cla()
                 self._ax_1.imshow(im, interpolation='nearest')
-                    
+
                 self._ax_2.cla()
                 W_im = self._W.copy().reshape((self._im_pixels, self._im_pixels))
                 W_im -= np.amin(W_im)
                 W_im = W_im * 1.0 / np.amax(W_im)
 
                 self._ax_2.imshow(W_im, interpolation="nearest")
-                
+
                 Filename = self._output_folder + '/out_' + str(self._t_step) + '.png'
                 self._fig.savefig(Filename, dpi=100)
 
             self._training_images_history[self._t_step, :] = im.flatten()
-            
+
         # train on {assemble training images, desired outputs array}
         if self._t_step >= train_start_time:
 
             training_input = self._training_images_history[self._t_step - self._num_training_points - self._predict_steps_ahead + 1:self._t_step - self._predict_steps_ahead + 1, :]
-            
+
             training_output = self._output_history[self._num_training_points - 1::-1]
 
             if self._t_step == train_start_time or self._t_step % self._train_every_k_steps == 0:

@@ -61,14 +61,18 @@ def run_experiment(exp_number, test_time_steps):
                     'plot_images': True,
                     'plot_images_interval': 200}
     elif exp_number == 3:
-       dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_32.dat', normalize=False, skip_steps=512)
-       params_dict={'predict_steps_ahead': 16,
-                    'im_pixels': 16, # 64
-                    'num_training_points': 400,
-                    'train_every_k_steps': 20,
-                    'd_length': 8,
+       #dat = load_data_file('DATA/example_time_series/EXPTCHAO.DAT', normalize=True)
+       #dat = load_data_file('DATA/example_time_series/IWM__7_days.dat', normalize=True)
+       #dat = load_data_file('DATA/example_time_series/IWM__7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
+       #dat = load_data_file('DATA/example_time_series/MackyG17.dat', normalize=True)
+       dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
+       params_dict={'predict_steps_ahead': 8 * (256/32),  # 8 (good)
+                    'im_pixels': 5,  # 20
+                    'num_training_points': 800,  # 5000
+                    'train_every_k_steps': 80,
+                    'd_length': 4 * (256/32),
                     'plot_images': True,
-                    'plot_images_interval': 200}
+                    'plot_images_interval': 200 * 8}
     elif exp_number == 4:
        dat = load_data_file('DATA/example_time_series/random_walk_7_days.dat_filtered_256.dat', normalize=False, skip_steps=512)
        params_dict={'predict_steps_ahead': 64,
@@ -81,7 +85,7 @@ def run_experiment(exp_number, test_time_steps):
     else:
         pass
 
-    plot_images_interval = 200
+    plot_images_interval = 200 * 8
 
     max_time = params_dict['num_training_points'] + params_dict['predict_steps_ahead'] + (params_dict['im_pixels'] - 1) * params_dict['d_length'] * 2 + test_time_steps
     predict_steps = params_dict['predict_steps_ahead']
@@ -177,13 +181,13 @@ def run_experiment(exp_number, test_time_steps):
 
 
 if __name__ == '__main__':
-    t_time_steps = 2000 * 10 #1600
+    t_time_steps = 23400 * 6 #1600
 
     #run_experiment(exp_number=0, test_time_steps=t_time_steps)
     #run_experiment(exp_number=1, test_time_steps=t_time_steps)
 
-    run_experiment(exp_number=2, test_time_steps=t_time_steps)
+    #run_experiment(exp_number=2, test_time_steps=t_time_steps)
 
-    #run_experiment(exp_number=3, test_time_steps=t_time_steps)
+    run_experiment(exp_number=3, test_time_steps=t_time_steps)
     #run_experiment(exp_number=4, test_time_steps=t_time_steps)
 
