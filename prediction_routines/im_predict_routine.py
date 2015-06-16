@@ -110,7 +110,7 @@ class ImPredictionRoutine(PredictionRoutine):
             training_output = self._output_history[self._num_training_points - 1::-1]
 
             if self._t_step == train_start_time or self._t_step % self._train_every_k_steps == 0:
-                print 'Training, step: ' + str(self._t_step)
+                #print 'Training, step: ' + str(self._t_step)
                 self._W = np.linalg.lstsq(training_input, training_output)[0]
             current_output = np.dot(self._W, im.flatten())
 
